@@ -265,20 +265,20 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Needs feel
 
 ## Came To My Rescue
-- Progression (PCO: Josh Baldwin, Key D, 72 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (Josh Baldwin chart, Key D, 72 tempo, 4/4): Chorus (Piano, Acoustic Guitar, Pad & Bass) → Chorus → Chorus (A Little Bigger, More Layers) → Chorus (Quarter-Note Kick) → Bridge (Tom Groove, Gradual Build) → Bridge (Keep Building Slowly) → Bridge (Big Driving Groove, Build) → Bridge (Full Groove, Huge Dynamics) → Chorus → Chorus (Breakdown on Last Chord) → Tag (Softly) → Tag → Ending
+- Feel: 72 tempo; intimate, prayerful response — "I called, You answered, and You came to my rescue." Starts soft on the chorus, layers in, then the bridge ("In my life be lifted high") builds slowly over four passes to a full, huge-dynamics peak before breaking down to a soft tag. Used twice on Nov 22: a 1:00 flow out of With Everything in the first worship set, and the response song after the altar call.
 
 ## King Of Kings
-- Progression (PCO: Default Arrangement, Key D, 68 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (Hillsong Worship chart, Key D, 68 tempo, 4/4): Intro (Piano Only, Pad Slowly Enters) → Verse 1 → Turnaround → Chorus (A Little Bigger, More Layers) → Turnaround → Verse 2 (Full Band In, Tom Groove) → Turnaround → Chorus (Increase Dynamics) → Turnaround → Verse 3 (Breakdown, Gradual Build) → Verse 4 (All In, Big Groove) → Turnaround (Build to Chorus) → Chorus (Even Bigger, Full Groove) → Tag (Breakdown) → Outro → Ending
+- Feel: 68 tempo; reverent, storytelling hymn-anthem of the gospel — "Praise the Father, praise the Son, praise the Spirit three in one." Piano-only open, grows verse by verse, breaks down for the resurrection verse, then goes all in on "the church of Christ was born" into an even bigger final chorus and a soft tag.
 
 ## [Flow] Doxology
-- Progression (PCO: Cody Carnes, Key D, 74 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (Cody Carnes chart, Key D, 74 tempo, 4/4): Intro (Piano, Pad & Keys, Soft Electric Guitar Line) → Verse 1 → Turnaround → Verse 2 (Bass In) → Turnaround (Drums In, Soft Tom Groove) → Verse 3 → Turnaround → Chorus → Turnaround (Softly) → Verse 4 (Light Groove) → Verse 5 (Build, Bigger on Last Bar) → Chorus (Full Intensity) → Vamp (Breakdown, 2 Bars) → Verse 6 (Rolling Snare, Build on Last Bar) → Verse 7 (Add Cymbals, Build from Bar 5) → Turnaround (Build) → Chorus (Full Intensity) → Refrain (Huge Energy) → Refrain (Breakdown — Piano, Pad, Keys & Strings Only) → Ending
+- Feel: 74 tempo; reverent, hymn-rooted corporate praise (Doxology / "All Praise") — "Praise God from whom all blessings flow." Seven short verses tell the gospel story; starts soft on keys, adds bass then drums, peaks at full intensity on the choruses and a huge "Amen" refrain, then breaks down to piano and strings. Flow version (3:00) opens the worship flow on Nov 22, co-led.
 
 ## [Flow] With Everything
-- Progression (PCO: Hillsong Worship, Key D, 137 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (Hillsong Worship chart, Key D, 137 tempo, 4/4): Intro (Kick, Synth & Electric Guitar) → Verse 1 → Verse 2 → Pre-Chorus (Build, All In on "Jesus") → Verse 3 → Pre-Chorus → Interlude (Breakdown) → Chorus x2 → Bridge → Chorus (Continue to Build) → Instrumental (Full Groove, "Whoa") → Chorus x2 → Outro x3 → Ending
+- Feel: 137 tempo; driving, anthemic shout of praise — "With everything, we will shout for Your glory." Pulsing kick-and-synth open, all in on "Jesus" in the pre-chorus, keeps building through the bridge into a full-groove "Whoa" instrumental and big repeated choruses. Flow version (2:00) between Doxology and Came To My Rescue on Nov 22.
 
 ## Firm Foundation (He Won't) / Great Are You Lord (Live From Europe)
 - Progression (PCO: Kari Jobe, Key C#, 75 tempo, 6/8): Needs progression

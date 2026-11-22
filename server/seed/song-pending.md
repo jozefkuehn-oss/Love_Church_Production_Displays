@@ -1,13 +1,9 @@
 # Song Pending List
-Updated 2026-11-19 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-11-21 22:10 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Sun Nov 22 · ES | Sunday Encounters — [Flow] Doxology: needs progression; needs feel
-- Sun Nov 22 · ES | Sunday Encounters — [Flow] With Everything: needs progression; needs feel
-- Sun Nov 22 · ES | Sunday Encounters — Came To My Rescue: needs progression; needs feel
 - Sun Nov 22 · LCNO | Ezekiel — Firm Foundation (He Won't) / Great Are You Lord (Live From Europe): needs progression; needs feel
 - Sun Nov 22 · LCNO | Ezekiel — Freedom In This House (Gospel): needs progression; needs feel
-- Sun Nov 22 · ES | Sunday Encounters — King Of Kings: needs progression; needs feel
 - Sun Nov 22 · LCNO | Ezekiel — Mighty Name Of Jesus: Feel doesn't start with a number tempo
 - Sun Nov 22 · ES | Sunday Encounters — WASHED: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Sun Nov 29 · LCNO | Ezekiel — But God: needs progression; needs feel
