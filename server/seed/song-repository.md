@@ -295,3 +295,23 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## Holy Forever (Live)
 - Progression (PCO: Bethel Music, Key F, 72 tempo, 4/4): Needs progression
 - Feel: Needs feel
+
+## [Flow] The Blood
+- Progression (PCO: Bethel Music, Key F, 75 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## Repeat The Sounding Joy
+- Progression (PCO: Charity Gayle, Key Db, 113 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## Anchor
+- Progression (PCO: Hillsong Worship, Key E, 73 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## The Joy / Joy to the World
+- Progression (PCO: The Belonging Co, Key B, 132 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## Move Your Heart
+- Progression (PCO: Maverick City Music, Key B, 68 tempo, 4/4): Needs progression
+- Feel: Needs feel
