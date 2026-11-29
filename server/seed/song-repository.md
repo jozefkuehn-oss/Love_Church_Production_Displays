@@ -289,8 +289,8 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Needs feel
 
 ## In Christ Alone
-- Progression (PCO: Passion, Key E, 68 tempo, 3/4): Needs progression
-- Feel: Needs feel
+- Progression (Passion chart, Key F, 68 tempo, 3/4): Intro (Piano Only) → Verse 1 → Chorus → Interlude (Add "Ohs") → Verse 2 (Marching Snare Groove, Build to Chorus) → Chorus (Full Groove) → Interlude (Add "Ohs") → Verse 3 (Breakdown, Build Last Bar) → Chorus (Full Groove) → Interlude (Add "Ohs") → Bridge (Building with Hits) → Bridge (Keep Building) → Outro (Full Groove) → Outro (Breakdown, 6-Bar Outro) → Verse 4 (Softly) → Ending
+- Feel: 68 tempo, 3/4; reverent, hymn-rooted corporate declaration of hope in Christ through His death, resurrection and return. Opens piano-only and grows verse by verse. A marching snare builds into a full-groove chorus. Verse 3 breaks down, then two building bridges ("Christ alone") climb into a full-groove outro before dropping to a soft final verse.
 
 ## Holy Forever (Live)
 - Progression (PCO: Bethel Music, Key F, 72 tempo, 4/4): Needs progression
@@ -315,3 +315,11 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## Move Your Heart
 - Progression (PCO: Maverick City Music, Key B, 68 tempo, 4/4): Needs progression
 - Feel: Needs feel
+
+## [Reprise] Praise
+- Progression (Elevation Worship chart, Key G, 127 tempo, 4/4): Intro (Drums, Percussion & Loop) → Refrain (Keys & Electric Guitar Gradually In) → Refrain → Verse 1 (Piano & Acoustic Guitar In) → Verse 2 (Tom Groove) → Pre-Chorus (Bass In, Break Last Bar) → Chorus 1 (All In, High Dynamics) → Verse 3 (Dynamics Down a Bit) → Verse 4 → Pre-Chorus (Break Last Bar) → Chorus 1 (Dynamics Up) → Chorus 2 → Interlude (Dynamics Down) → Interlude → Bridge → Bridge (Tom Groove) → Chorus 1 (Breakdown, All In on 2nd Half, Build Last 2 Bars) → Chorus 1 (High Dynamics) → Chorus 2 → Chorus 2 → Instrumental (Keep Energy Up, Electric Melodic Line) → Instrumental → Refrain (Drums, Loop & Percussion Only) → Refrain → Refrain → Refrain → Ending
+- Feel: 127 tempo; high energy; quicker speeds, pushes/pulls. Anticipate jumping, active crowd, vocalist movement — favor front rows, push aisles. Opens on EG riff; quieter/stirring verses, bigger choruses, back down for verses 3–4. Bridges build to a breakdown (EG riff) into an all-in jam through the end. Aggressive EG in the instrumental.
+
+## Worthy Of It All
+- Progression (CeCe Winans chart, Key Eb, 71 tempo, 4/4): Intro (Piano, Electric Guitar & Pad) → Intro → Verse 1 → Chorus (A Little Bigger, More Layers) → Turnaround (Intro Melody) → Verse 1 (Full Band In, Kick & Snare Groove) → Chorus (Bigger) → Chorus → Interlude (Breakdown, Worship Freely) → Interlude → Bridge (Start Gradual Build) → Bridge (Full Band In, Tom Groove, Keep Building) → Vamp (Big Drum Fill into Chorus) → Chorus (All In, Full Groove) → Chorus (Crashes in Last Bar) → Ending
+- Feel: 71 tempo; reverent, adoring throne-room worship. Opens soft on piano, electric guitar and pad, then fills in with kick and snare on the second verse. Breaks down to a free-worship interlude. The bridge ("day and night") builds gradually into a big drum fill and all-in final choruses.
