@@ -323,3 +323,15 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## Worthy Of It All
 - Progression (CeCe Winans chart, Key Eb, 71 tempo, 4/4): Intro (Piano, Electric Guitar & Pad) → Intro → Verse 1 → Chorus (A Little Bigger, More Layers) → Turnaround (Intro Melody) → Verse 1 (Full Band In, Kick & Snare Groove) → Chorus (Bigger) → Chorus → Interlude (Breakdown, Worship Freely) → Interlude → Bridge (Start Gradual Build) → Bridge (Full Band In, Tom Groove, Keep Building) → Vamp (Big Drum Fill into Chorus) → Chorus (All In, Full Groove) → Chorus (Crashes in Last Bar) → Ending
 - Feel: 71 tempo; reverent, adoring throne-room worship. Opens soft on piano, electric guitar and pad, then fills in with kick and snare on the second verse. Breaks down to a free-worship interlude. The bridge ("day and night") builds gradually into a big drum fill and all-in final choruses.
+
+## O Come All Ye Faithful / All Hail King Jesus
+- Progression (PCO: Garett & Kate, Key Gb, 79 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## [Shortened] Touch of Heaven
+- Progression (PCO: David Funk, Key G, 67.5 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## [Shortened] Jireh
+- Progression (PCO: Elevation Worship, Key D, 70 tempo, 4/4): Needs progression
+- Feel: Needs feel

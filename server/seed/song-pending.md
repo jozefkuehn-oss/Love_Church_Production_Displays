@@ -1,46 +1,48 @@
 # Song Pending List
-Updated 2026-11-26 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-05 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Sun Nov 29 · ES | Sunday Encounters — [Flow] The Blood: needs progression; needs feel (also Sun Dec 6)
-- Sun Nov 29 · LCNO | Ezekiel — But God: needs progression; needs feel (also Sun Dec 6)
-- Sun Nov 29 · LCNO | Ezekiel — He Shall Be Praised: Feel doesn't start with a number tempo
-- Sun Nov 29 · LCNO | Ezekiel — Holy Forever (Live): needs progression; needs feel
-- Sun Nov 29 · ES | Sunday Encounters — In Christ Alone: needs progression; needs feel
-- Sun Nov 29 · ES | Sunday Encounters — Praise: Feel doesn't start with a number tempo
-- Sun Nov 29 · LCNO | Ezekiel — Thank God I'm Free: Feel doesn't start with a number tempo
-- Sun Nov 29 · ES | Sunday Encounters — Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
+- Sun Dec 6 · LCNO | Ezekiel — [Flow] The Blood: needs progression; needs feel
+- Sun Dec 6 · ES | Sunday Encounters — [Tag] God Of Revival: needs progression; needs feel
 - Sun Dec 6 · LCNO | Ezekiel — Alleluia: Feel doesn't start with a number tempo
-- Sun Dec 6 · ES | Sunday Encounters — Anchor: needs progression; needs feel
 - Sun Dec 6 · LCNO | Ezekiel — Move Your Heart: needs progression; needs feel
-- Sun Dec 6 · ES | Sunday Encounters — Repeat The Sounding Joy: needs progression; needs feel
+- Sun Dec 6 · ES | Sunday Encounters — Repeat The Sounding Joy: needs progression; needs feel (also Sun Dec 13)
 - Sun Dec 6 · LCNO | Ezekiel — The Joy / Joy to the World: needs progression; needs feel
+- Wed Dec 9 · REV Rally — [Shortened] Touch of Heaven: needs progression; needs feel
+- Wed Dec 9 · REV Rally — Jesus The Only: Feel doesn't start with a number tempo
+- Wed Dec 9 · REV Rally — O Come All Ye Faithful / All Hail King Jesus: needs progression; needs feel
+- Wed Dec 9 · REV Rally — Thank God I'm Free: Feel doesn't start with a number tempo
+- Wed Dec 9 · REV Rally — WASHED: says "four-on-the-floor" (should be "steady kick-driven groove")
+- Wed Dec 9 · REV Rally — Wild Rushing Wind: Feel doesn't start with a number tempo
+- Sun Dec 13 · ES | Sunday Encounters — [Shortened] Jireh: needs progression; needs feel
+- Sun Dec 13 · LCNO | Ezekiel — [Tag] Center: Feel doesn't start with a number tempo
+- Sun Dec 13 · LCNO | Ezekiel — Center (Live): Feel doesn't start with a number tempo
+- Sun Dec 13 · ES | Sunday Encounters — God I'm Just Grateful: Feel doesn't start with a number tempo
+- Sun Dec 13 · LCNO | Ezekiel — GOODBYE YESTERDAY: needs progression; needs feel
 
 ## Other incomplete songs
 - (Shortened) TAKEOVER: needs progression; needs feel
 - (Shortened) TAKEOVER PT. 2: needs progression; needs feel
 - [Flow] Jesus At The Center: Feel doesn't start with a number tempo
 - [Shortened] Welcome Home: needs feel
-- [Tag] Center: Feel doesn't start with a number tempo
-- [Tag] God Of Revival: needs progression; needs feel
 - [Tag] Jesus We Love You: needs feel
 - [Tag] Living Proof (Live): needs progression; needs feel
 - [Tag] Midst: Feel doesn't start with a number tempo
 - [Tag] O Praise The Name (Anástasis): Feel doesn't start with a number tempo
 - Always On Time (feat. Bella Cordero): needs progression; needs feel
 - AMAZING!: says "four-on-the-floor" (should be "steady kick-driven groove")
+- Anchor: needs progression; needs feel
 - Battle Belongs: Feel doesn't start with a number tempo
-- Center (Live): Feel doesn't start with a number tempo
+- But God: needs progression; needs feel
 - Firm Foundation (He Won't): Feel doesn't start with a number tempo
 - Firm Foundation (He Won't) / Great Are You Lord (Live From Europe): needs progression; needs feel
 - Freedom In This House (Gospel): needs progression; needs feel
-- God I'm Just Grateful: Feel doesn't start with a number tempo
-- GOODBYE YESTERDAY: needs progression; needs feel
 - Goodness of God: Feel doesn't start with a number tempo
+- He Shall Be Praised: Feel doesn't start with a number tempo
+- Holy Forever (Live): needs progression; needs feel
 - How Awesome: Feel doesn't start with a number tempo
 - How Great Is Our God: needs progression; needs feel
 - Jehovah: needs progression; needs feel
-- Jesus The Only: Feel doesn't start with a number tempo
 - Lace Up Your Boots (Spontaneous) [Live]: needs progression; needs feel
 - Let The Light In: needs progression; needs feel
 - Living Hope: Feel doesn't start with a number tempo
@@ -51,13 +53,13 @@ Updated 2026-11-26 14:39 Central. Fix songs in server/seed/song-repository.md (S
 - No Body: Feel doesn't start with a number tempo
 - No One Like The Lord (Live): needs progression; needs feel
 - No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
+- Praise: Feel doesn't start with a number tempo
 - Praise You Now: needs feel
 - Room: needs progression; needs feel
 - Shout to the Lord: Feel doesn't start with a number tempo
 - Sing Of Your Love: needs progression; needs feel
 - Take You At Your Word: Feel doesn't start with a number tempo
 - That's My King: Feel doesn't start with a number tempo
-- WASHED: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Way Maker: needs progression; needs feel
-- Wild Rushing Wind: Feel doesn't start with a number tempo
+- Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
 - You Are Good: Feel doesn't start with a number tempo

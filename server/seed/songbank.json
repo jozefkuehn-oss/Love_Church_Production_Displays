@@ -4,7 +4,7 @@
   "lead": "",
   "feel": "High energy; quicker speeds, pushes/pulls. Anticipate jumping, active crowd, vocalist movement — favor front rows, push aisles. Opens on EG riff; quieter/stirring verses, bigger choruses, back down for verses 3–4. Bridges build to a breakdown (EG riff) into an all-in jam through the end. Aggressive EG in the instrumental.",
   "progression": "Intro (EG) → Verse 1 (Keys) → Verse 2 (Acoustic/Keys) → Pre-Chorus → Chorus 1 (EG) → Verse 3 (Acoustic/Keys) → Verse 4 (Acoustic/Keys) → Pre-Chorus → Chorus 1 (EG) → Chorus 2 → Interlude → Interlude → Bridge (Keys) → Bridge (Bass) → Chorus 1 Breakdown (EG) → Chorus 1 All In → Chorus 2 → Chorus 2 → Instrumental (EG) → Instrumental → Refrain x4 → Ending",
-  "notes": ""
+  "notes": "Tag version ([Reprise] Praise): Intro (Drums, Percussion & Loop) → Refrain (Keys & Electric Guitar Gradually In) → Refrain → Verse 1 (Piano & Acoustic Guitar In) → Verse 2 (Tom Groove) → Pre-Chorus (Bass In, Break Last Bar) → Chorus 1 (All In, High Dynamics) → Verse 3 (Dynamics Down a Bit) → Verse 4 → Pre-Chorus (Break Last Bar) → Chorus 1 (Dynamics Up) → Chorus 2 → Interlude (Dynamics Down) → Interlude → Bridge → Bridge (Tom Groove) → Chorus 1 (Breakdown, All In on 2nd Half, Build Last 2 Bars) → Chorus 1 (High Dynamics) → Chorus 2 → Chorus 2 → Instrumental (Keep Energy Up, Electric Melodic Line) → Instrumental → Refrain (Drums, Loop & Percussion Only) → Refrain → Refrain → Refrain → Ending"
  },
  "wild rushing wind": {
   "title": "Wild Rushing Wind",
@@ -382,7 +382,7 @@
   "lead": "",
   "feel": "Needs feel",
   "progression": "Needs progression",
-  "notes": "Chart: PCO: CeCe Winans, Key D, 71 tempo, 4/4"
+  "notes": "Chart: PCO: CeCe Winans, Key D, 71 tempo, 4/4 Tag version (Worthy Of It All): Intro (Piano, Electric Guitar & Pad) → Intro → Verse 1 → Chorus (A Little Bigger, More Layers) → Turnaround (Intro Melody) → Verse 1 (Full Band In, Kick & Snare Groove) → Chorus (Bigger) → Chorus → Interlude (Breakdown, Worship Freely) → Interlude → Bridge (Start Gradual Build) → Bridge (Full Band In, Tom Groove, Keep Building) → Vamp (Big Drum Fill into Chorus) → Chorus (All In, Full Groove) → Chorus (Crashes in Last Bar) → Ending"
  },
  "no one like the lord": {
   "title": "No One Like The Lord (Live)",
@@ -485,9 +485,9 @@
  "in christ alone": {
   "title": "In Christ Alone",
   "lead": "",
-  "feel": "Needs feel",
-  "progression": "Needs progression",
-  "notes": "Chart: PCO: Passion, Key E, 68 tempo, 3/4"
+  "feel": "68 tempo, 3/4; reverent, hymn-rooted corporate declaration of hope in Christ through His death, resurrection and return. Opens piano-only and grows verse by verse. A marching snare builds into a full-groove chorus. Verse 3 breaks down, then two building bridges (\"Christ alone\") climb into a full-groove outro before dropping to a soft final verse.",
+  "progression": "Intro (Piano Only) → Verse 1 → Chorus → Interlude (Add \"Ohs\") → Verse 2 (Marching Snare Groove, Build to Chorus) → Chorus (Full Groove) → Interlude (Add \"Ohs\") → Verse 3 (Breakdown, Build Last Bar) → Chorus (Full Groove) → Interlude (Add \"Ohs\") → Bridge (Building with Hits) → Bridge (Keep Building) → Outro (Full Groove) → Outro (Breakdown, 6-Bar Outro) → Verse 4 (Softly) → Ending",
+  "notes": "Chart: Passion chart, Key F, 68 tempo, 3/4"
  },
  "holy forever": {
   "title": "Holy Forever (Live)",
@@ -530,5 +530,26 @@
   "feel": "Needs feel",
   "progression": "Needs progression",
   "notes": "Chart: PCO: Maverick City Music, Key B, 68 tempo, 4/4"
+ },
+ "o come all ye faithful all hail king jesus": {
+  "title": "O Come All Ye Faithful / All Hail King Jesus",
+  "lead": "",
+  "feel": "Needs feel",
+  "progression": "Needs progression",
+  "notes": "Chart: PCO: Garett & Kate, Key Gb, 79 tempo, 4/4"
+ },
+ "touch of heaven": {
+  "title": "[Shortened] Touch of Heaven",
+  "lead": "",
+  "feel": "Needs feel",
+  "progression": "Needs progression",
+  "notes": "Chart: PCO: David Funk, Key G, 67.5 tempo, 4/4"
+ },
+ "jireh": {
+  "title": "[Shortened] Jireh",
+  "lead": "",
+  "feel": "Needs feel",
+  "progression": "Needs progression",
+  "notes": "Chart: PCO: Elevation Worship, Key D, 70 tempo, 4/4"
  }
 }
