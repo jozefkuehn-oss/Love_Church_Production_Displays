@@ -112,6 +112,7 @@ LCD_DATA_DIR=/tmp/x PORT=8099 node server/index.js   # throwaway test instance
 | The Dock (Wi-Fi) | Samsung UN65TU850D `.205` (was .232; address is automatic, ask David to reserve it), MAC 4C:C9:5E:80:1E:CF | Tizen app | The Dock |
 | Green Room | Samsung UN55TU8000 | Tizen app (**not set up yet**) | The Greenroom |
 | Pre-/Post-Show | 2016 Fire TV Stick + Dell monitor | Fully Kiosk 1.59.2 (last for Android 5) | Pre-/Post-Show Teleprompter |
+| Service Producer (+ other new sticks, TBD) | Fire TV Stick HD (2nd gen), **Vega OS** 2.x | Built-in browser (no Fully Kiosk on Vega); not on the Mac's TV schedule; keep-awake in the page | Service Producer |
 
 Samsung signing: Tizen Studio is on the Mac. A certificate's distributor device-ID list
 can't be edited: make a new profile (LoveChurch2, 3…) reusing
@@ -212,8 +213,10 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   keep-screen-on API unknown; the app probably **can't start on its own**; a web view inside the app
   probably works (same engine as Silk), so it could load the dashboard like the Samsung app; install
   ourselves (developer mode, not the Appstore); TV power via HDMI-CEC probably works. Check each in
-  Amazon's Vega developer docs before building. Still to confirm: which screens are Vega sticks, and
-  whether the Pre-/Post-Show stick (table above) was replaced.
+  Amazon's Vega developer docs before building. Pre-/Post-Show is still the old 2016 stick (Fully Kiosk).
+  Service Producer is a Vega stick; which other screens are Vega is still to confirm. Jozef (Dec 6): when a
+  Vega stick wakes up it lands on the home screen, so the dashboard has to be reopened by hand. That makes
+  staying awake essential, and an app that can't start itself wouldn't fix the wake-up case.
 - Reserve IPs: Mac .193 (Wi-Fi MAC), Dock .205, and Green Room / Preshow once set up.
 - Moved to the church's Claude account (Nov 6): photo task and song sync run there; delete the
   old tasks on Jozef's personal account. If the repo is ever transferred to a church org, update
