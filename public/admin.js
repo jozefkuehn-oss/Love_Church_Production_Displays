@@ -807,9 +807,9 @@
                 .filter(([, p]) => !String(p.location || '').startsWith('_'))
                 .map(([id, p]) => `<option value="${id}" ${id === d.profile ? 'selected' : ''}>${esc((p.location || 'Other') + ' — ' + p.name)}</option>`)
                 .join('')}</select></label><div class="dim" style="align-self:end">${esc(d.address || '')}</div></div>
-              <div class="grid2"><label title="Keeps streaming sticks from going to Ambient or sleep. Strong is what keeps the Vega Fire TV Sticks awake.">Keep awake<select data-ka="${esc(d.id)}">${[
+              <div class="grid2"><label title="Keeps sticks and TVs from going to Ambient, a screen saver or sleep. Strong is what keeps the Vega Fire TV Sticks awake. Samsungs skip it unless you pick one here.">Keep awake<select data-ka="${esc(d.id)}">${[
                 ['1', 'Normal (tiny hidden video)'],
-                ['2', 'Strong (for Vega Fire TV Sticks)'],
+                ['2', 'Strong (full-screen; Vega sticks)'],
                 ['0', 'Off'],
               ]
                 .map(([v, t]) => `<option value="${v}" ${(d.keepAwakeMode || '') === v ? 'selected' : ''}>${t}</option>`)

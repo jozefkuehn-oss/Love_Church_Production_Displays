@@ -20,8 +20,9 @@
    On by default. Add ?keepawake=0 to a screen's address to turn it off for
    that screen (remembered, like ?lock=1); ?keepawake=1 turns it back on.
    Skipped for admin previews (?preview=1) and the Mac's own Roku stream page
-   (?stream=1). In the Samsung app the video is skipped: the app already turns
-   the TV's screen saver off itself.
+   (?stream=1). In the Samsung app the video is skipped unless a mode is picked
+   in Admin → Displays: the app turns the TV's screen saver off itself, but the
+   Dock still went to a black "Samsung" screen (Dec 6).
 
    Status: console lines starting "[keep-awake]", window.LCDKeepAwake.status(),
    and Admin → Displays → Screens (sent by display.js). */
@@ -78,11 +79,17 @@
     state.off = preview ? 'admin preview' : 'Roku stream page';
     return report();
   }
+  // A mode picked in Admin → Displays also applies in the Samsung app, which
+  // otherwise relies on the TV's own screen-saver switch.
+  var explicit = false;
+  var samsung = /tizen/i.test(tv);
   window.LCDKeepAwake.setMode = function (m) {
     m = String(m);
     if (['0', '1', '2'].indexOf(m) < 0) return;
     store.set('lcd_keepawake', m);
-    if (m !== mode) applyMode(m);
+    var first = !explicit;
+    explicit = true;
+    if (m !== mode || (first && samsung)) applyMode(m);
   };
 
   // ---- 1. Screen Wake Lock ----
@@ -265,7 +272,7 @@
     state.off = '';
     if (!started) return start();
     requestLock();
-    if (/tizen/i.test(tv)) return report();
+    if (samsung && !explicit) return report();
     if (!v) return startVideo();
     v.style.cssText = videoCss();
     play();
@@ -276,7 +283,7 @@
   function start() {
     started = true;
     requestLock();
-    if (/tizen/i.test(tv)) {
+    if (samsung && !explicit) {
       state.video = 'not needed (Samsung app keeps the TV on)';
       report();
     } else startVideo();

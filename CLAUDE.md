@@ -150,7 +150,11 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   well past its 5-min Ambient and 15-min sleep timers). Admin → Displays → Screens now has a per-screen
   **Keep awake** dropdown (Normal / Strong (for Vega Fire TV Sticks) / Off; stored as
   `devices[id].keepAwakeMode`, sent to the screen on every connect as `keepawake-mode`, so it doesn't rely on
-  the stick's local storage). Use Strong for every Vega stick. A woken or restarted Vega stick still lands on the
+  the stick's local storage). Use Strong for every Vega stick. Dec 6: the Dock (Samsung) still went to a black
+  screen with "Samsung" on it, even though the Tizen app turns the screen saver off once at start; the page's
+  keep-awake now also runs in the Samsung app when a mode is picked in the dropdown (default there is still
+  skipped). Try Normal first on Samsungs; Strong only if needed (untested on Tizen: a full-screen video could
+  in theory show as a black layer). Result: pending. A woken or restarted Vega stick still lands on the
   home screen; someone has to reopen the dashboard.
 - **Messages** clear after 1 minute by default.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
