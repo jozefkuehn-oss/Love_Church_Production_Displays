@@ -146,7 +146,12 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   Dec 6 test (Service Producer Vega stick): status "video playing", but the stick still went blank at its
   5-minute Ambient timer, so the tiny muted video isn't enough there. Added `?keepawake=2` (test mode,
   remembered): video full-screen at 1% opacity on top (no pointer events), with sound on (silent track;
-  muted until a key press if the browser blocks sound). Result of that test: pending.
+  muted until a key press if the browser blocks sound). **Result: it works** (stick stayed on the dashboard
+  well past its 5-min Ambient and 15-min sleep timers). Admin → Displays → Screens now has a per-screen
+  **Keep awake** dropdown (Normal / Strong (for Vega Fire TV Sticks) / Off; stored as
+  `devices[id].keepAwakeMode`, sent to the screen on every connect as `keepawake-mode`, so it doesn't rely on
+  the stick's local storage). Use Strong for every Vega stick. A woken or restarted Vega stick still lands on the
+  home screen; someone has to reopen the dashboard.
 - **Messages** clear after 1 minute by default.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
   messages + all mics/IEMs + speaking mics; producers more; Recording the 11:45 =
@@ -212,8 +217,8 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
 - Offered, not decided: "Add a communicator for today" on Live → Subs (subs only replace
   people today); a manual IEM battery check-off (Lectrosonics Duet is one-way, no data); a
   per-dashboard "Ignore midweek" switch for browser-driven screens.
-- Vega OS sticks: test the keep-awake (shortest Ambient/screen-saver timeout, see if it holds). If it
-  doesn't, a Vega app is the fallback. Jozef's first take (Dec 6, not verified in Amazon's docs):
+- Vega OS sticks: keep-awake Strong mode works (Dec 6); set it for each new Vega stick. A Vega app is only
+  worth it if it could reopen the dashboard after a restart. Jozef's first take (Dec 6, not verified in Amazon's docs):
   keep-screen-on API unknown; the app probably **can't start on its own**; a web view inside the app
   probably works (same engine as Silk), so it could load the dashboard like the Samsung app; install
   ourselves (developer mode, not the Appstore); TV power via HDMI-CEC probably works. Check each in

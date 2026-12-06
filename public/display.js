@@ -241,6 +241,7 @@
         store.set('lcd_room', msg.profile);
         location.replace('/display/' + encodeURIComponent(msg.profile));
       }
+      else if (msg.type === 'keepawake-mode' && window.LCDKeepAwake) window.LCDKeepAwake.setMode(msg.mode);
       else if (msg.type === 'missing') screen.innerHTML = `<div class="missing" style="grid-column:1/-1;grid-row:1/-1;font-size:32px">No display profile called “${profileId}”. ${locked ? 'Ask an admin to move this screen in Admin → Displays.' : 'Press R to pick this screen’s room.'}</div>`;
     };
     ws.onclose = () => {

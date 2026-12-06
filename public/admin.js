@@ -807,7 +807,14 @@
                 .filter(([, p]) => !String(p.location || '').startsWith('_'))
                 .map(([id, p]) => `<option value="${id}" ${id === d.profile ? 'selected' : ''}>${esc((p.location || 'Other') + ' — ' + p.name)}</option>`)
                 .join('')}</select></label><div class="dim" style="align-self:end">${esc(d.address || '')}</div></div>
-              ${d.online && d.keepAwake ? `<div class="dim" title="Keeps streaming sticks from going to sleep. Add ?keepawake=0 to the screen's address to turn it off.">Keep awake: ${esc(d.keepAwake)}</div>` : ''}
+              <div class="grid2"><label title="Keeps streaming sticks from going to Ambient or sleep. Strong is what keeps the Vega Fire TV Sticks awake.">Keep awake<select data-ka="${esc(d.id)}">${[
+                ['1', 'Normal (tiny hidden video)'],
+                ['2', 'Strong (for Vega Fire TV Sticks)'],
+                ['0', 'Off'],
+              ]
+                .map(([v, t]) => `<option value="${v}" ${(d.keepAwakeMode || '') === v ? 'selected' : ''}>${t}</option>`)
+                .join('')}${d.keepAwakeMode ? '' : '<option value="" selected>Screen’s own setting</option>'}</select></label>
+              <div class="dim" style="align-self:end">${d.online && d.keepAwake ? 'Now: ' + esc(d.keepAwake) : d.online ? '' : 'Applies when the screen is back online'}</div></div>
               <div class="row"><button class="small ghost" data-forget="${esc(d.id)}">Forget this screen</button></div></div>`
               )
               .join('')
@@ -851,6 +858,15 @@
         (s.onchange = async () => {
           await api('/api/devices/' + s.dataset.dev, { method: 'PUT', body: { profile: s.value } }).catch(fail);
           toast('Screen moved');
+        })
+    );
+    $$('[data-ka]').forEach(
+      (s) =>
+        (s.onchange = async () => {
+          if (!s.value) return;
+          await api('/api/devices/' + s.dataset.ka, { method: 'PUT', body: { keepAwakeMode: s.value } }).catch(fail);
+          toast('Keep awake updated');
+          setTimeout(viewDisplays, 1500);
         })
     );
     $$('[data-dn]').forEach(

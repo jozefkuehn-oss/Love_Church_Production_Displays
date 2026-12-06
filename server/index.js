@@ -1395,6 +1395,13 @@ app.put('/api/devices/:id', auth.requireAdmin, (req, res) => {
   if (!d) return bad(res, 'Screen not found.', 404);
   const b = req.body || {};
   if (b.name !== undefined) d.name = String(b.name).slice(0, 40);
+  if (b.keepAwakeMode !== undefined) {
+    // '1' normal (tiny video), '2' strong (full-screen video with sound), '0' off.
+    if (!['0', '1', '2'].includes(String(b.keepAwakeMode))) return bad(res, 'Unknown keep-awake mode.');
+    d.keepAwakeMode = String(b.keepAwakeMode);
+    for (const ws of wss.clients)
+      if (ws.device === req.params.id && ws.readyState === 1) ws.send(JSON.stringify({ type: 'keepawake-mode', mode: d.keepAwakeMode }));
+  }
   if (b.profile !== undefined) {
     if (!db.data.profiles[b.profile]) return bad(res, 'Unknown room.');
     d.profile = b.profile;
@@ -1460,8 +1467,11 @@ wss.on('connection', (ws, req) => {
       profile: ws.profile,
       lastSeen: Date.now(),
       address: (req.socket.remoteAddress || '').replace('::ffff:', ''),
+      ...(known.keepAwakeMode ? { keepAwakeMode: known.keepAwakeMode } : {}),
     };
     db.save();
+    // Keep-awake mode chosen in Admin → Displays (public/keepawake.js).
+    if (known.keepAwakeMode) ws.send(JSON.stringify({ type: 'keepawake-mode', mode: known.keepAwakeMode }));
   }
   sendTo(ws, ws.isStream ? engine.snapshot(undefined, streamLeadMs()) : engine.snapshot());
 });

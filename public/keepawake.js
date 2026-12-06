@@ -14,6 +14,9 @@
    ?keepawake=2 is a stronger test mode: the video covers the whole screen
    at 1% opacity and plays with sound on (the sound is silence).
 
+   Admin → Displays → Screens has a Keep awake choice per screen (Normal /
+   Strong / Off); the Mac sends it whenever the screen connects.
+
    On by default. Add ?keepawake=0 to a screen's address to turn it off for
    that screen (remembered, like ?lock=1); ?keepawake=1 turns it back on.
    Skipped for admin previews (?preview=1) and the Mac's own Roku stream page
@@ -37,7 +40,11 @@
   // ?keepawake=2: stronger test mode for sticks that ignore the tiny video.
   // The video covers the whole screen at 1% (on top, can't be clicked) and
   // plays with sound on; its sound track is pure silence.
-  var strong = store.get('lcd_keepawake') === '2';
+  // Admin → Displays can also set the mode per screen; the Mac sends it each
+  // time the screen connects (setMode below), so it doesn't depend on the
+  // stick remembering anything.
+  var mode = store.get('lcd_keepawake') || '1';
+  var strong = mode === '2';
   var soundOn = false; // strong mode: becomes true once unmuted playback is allowed
   var soundBlocked = false; // strong mode: sound refused until a remote key press
   var tv = String(params.get('tv') || store.get('lcd_tv') || '');
@@ -64,16 +71,19 @@
   window.LCDKeepAwake = {
     status: status,
     onChange: function (fn) { listeners.push(fn); },
+    setMode: function () {},
   };
 
   if (preview || stream) {
     state.off = preview ? 'admin preview' : 'Roku stream page';
     return report();
   }
-  if (store.get('lcd_keepawake') === '0') {
-    state.off = 'turned off with ?keepawake=0';
-    return report();
-  }
+  window.LCDKeepAwake.setMode = function (m) {
+    m = String(m);
+    if (['0', '1', '2'].indexOf(m) < 0) return;
+    store.set('lcd_keepawake', m);
+    if (m !== mode) applyMode(m);
+  };
 
   // ---- 1. Screen Wake Lock ----
   var lock = null;
@@ -83,7 +93,7 @@
       state.lock = window.isSecureContext === false ? 'not available (needs https)' : 'not supported';
       return report();
     }
-    if (lock || asking || document.visibilityState !== 'visible') return;
+    if (lock || asking || mode === '0' || document.visibilityState !== 'visible') return;
     asking = true;
     navigator.wakeLock.request('screen').then(
       function (l) {
@@ -171,6 +181,12 @@
     try { v.load(); } catch (e) {}
     play();
   }
+  function videoCss() {
+    return strong
+      ? 'position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0.01;pointer-events:none;z-index:2147483647;border:0;margin:0;padding:0;background:transparent'
+      : 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:2147483647;border:0;margin:0;padding:0;background:transparent';
+  }
+  var watchdog = null;
   function startVideo() {
     v = document.createElement('video');
     v.muted = true;
@@ -187,9 +203,7 @@
     v.setAttribute('tabindex', '-1');
     v.disableRemotePlayback = true;
     // In view (some browsers pause videos that are off screen) but nearly invisible.
-    v.style.cssText = strong
-      ? 'position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0.01;pointer-events:none;z-index:2147483647;border:0;margin:0;padding:0;background:transparent'
-      : 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:2147483647;border:0;margin:0;padding:0;background:transparent';
+    v.style.cssText = videoCss();
     v.addEventListener('playing', function () { setVideo('playing'); });
     v.addEventListener('pause', function () { if (!waitingForKey) setTimeout(play, 1000); });
     v.addEventListener('ended', function () { setTimeout(play, 200); }); // in case loop is ignored
@@ -203,7 +217,7 @@
     document.body.appendChild(v);
     play();
     // Watchdog: restart if paused, or if the clock hasn't moved (stalled).
-    setInterval(function () {
+    if (!watchdog) watchdog = setInterval(function () {
       if (!v || waitingForKey || document.visibilityState !== 'visible') return;
       if (v.paused) return play();
       var t = v.currentTime;
@@ -217,6 +231,7 @@
     }, 5000);
   }
   function onInput() {
+    if (mode === '0') return;
     if (v && strong && !soundOn) {
       waitingForKey = false;
       soundBlocked = false;
@@ -228,14 +243,45 @@
     if (!lock) requestLock();
   }
 
+  // Switch mode on a running page: 0 = off, 1 = tiny video, 2 = full-screen with sound.
+  function applyMode(m) {
+    mode = m;
+    strong = m === '2';
+    soundOn = false;
+    soundBlocked = false;
+    waitingForKey = false;
+    if (m === '0') {
+      state.off = 'turned off for this screen';
+      if (v) {
+        try { v.pause(); } catch (e) {}
+        if (v.parentNode) v.parentNode.removeChild(v);
+        v = null;
+      }
+      if (lock) {
+        try { lock.release(); } catch (e) {}
+      }
+      return report();
+    }
+    state.off = '';
+    if (!started) return start();
+    requestLock();
+    if (/tizen/i.test(tv)) return report();
+    if (!v) return startVideo();
+    v.style.cssText = videoCss();
+    play();
+    report();
+  }
+
+  var started = false;
   function start() {
+    started = true;
     requestLock();
     if (/tizen/i.test(tv)) {
       state.video = 'not needed (Samsung app keeps the TV on)';
       report();
     } else startVideo();
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState !== 'visible') return;
+      if (document.visibilityState !== 'visible' || mode === '0') return;
       requestLock();
       if (v && v.paused) play();
     });
@@ -243,8 +289,15 @@
     document.addEventListener('click', onInput, true);
     document.addEventListener('touchstart', onInput, { capture: true, passive: true });
     // Ask again now and then in case the lock was dropped without an event.
-    setInterval(function () { if (!lock) requestLock(); }, 60000);
+    setInterval(function () { if (!lock && mode !== '0') requestLock(); }, 60000);
   }
-  if (document.body) start();
-  else document.addEventListener('DOMContentLoaded', start);
+  function boot() {
+    if (mode === '0') {
+      state.off = 'turned off for this screen';
+      return report();
+    }
+    start();
+  }
+  if (document.body) boot();
+  else document.addEventListener('DOMContentLoaded', boot);
 })();
