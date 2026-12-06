@@ -143,6 +143,10 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   starts on the first key press. `?keepawake=0` turns it off per screen (remembered). Skipped for admin
   previews, the Roku stream page, and the video part in the Samsung app (it turns the screen saver off itself).
   Status shows per screen in Admin → Displays → Screens. If it doesn't hold, next step is a Vega app (not built).
+  Dec 6 test (Service Producer Vega stick): status "video playing", but the stick still went blank at its
+  5-minute Ambient timer, so the tiny muted video isn't enough there. Added `?keepawake=2` (test mode,
+  remembered): video full-screen at 1% opacity on top (no pointer events), with sound on (silent track;
+  muted until a key press if the browser blocks sound). Result of that test: pending.
 - **Messages** clear after 1 minute by default.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
   messages + all mics/IEMs + speaking mics; producers more; Recording the 11:45 =

@@ -11,6 +11,9 @@
       is happening" on most TVs. Restarted if it stops or stalls; if the
       browser blocks autoplay, it starts on the first remote key press.
 
+   ?keepawake=2 is a stronger test mode: the video covers the whole screen
+   at 1% opacity and plays with sound on (the sound is silence).
+
    On by default. Add ?keepawake=0 to a screen's address to turn it off for
    that screen (remembered, like ?lock=1); ?keepawake=1 turns it back on.
    Skipped for admin previews (?preview=1) and the Mac's own Roku stream page
@@ -27,7 +30,16 @@
   var params = new URLSearchParams(location.search);
   var preview = params.get('preview') === '1';
   var stream = params.get('stream') === '1';
-  if (!preview && params.has('keepawake')) store.set('lcd_keepawake', params.get('keepawake') === '0' ? '0' : '1');
+  if (!preview && params.has('keepawake')) {
+    var kv = params.get('keepawake');
+    store.set('lcd_keepawake', kv === '0' ? '0' : kv === '2' ? '2' : '1');
+  }
+  // ?keepawake=2: stronger test mode for sticks that ignore the tiny video.
+  // The video covers the whole screen at 1% (on top, can't be clicked) and
+  // plays with sound on; its sound track is pure silence.
+  var strong = store.get('lcd_keepawake') === '2';
+  var soundOn = false; // strong mode: becomes true once unmuted playback is allowed
+  var soundBlocked = false; // strong mode: sound refused until a remote key press
   var tv = String(params.get('tv') || store.get('lcd_tv') || '');
 
   var state = { off: '', lock: '', video: '' };
@@ -36,7 +48,7 @@
   function status() {
     if (state.off) return 'off (' + state.off + ')';
     var parts = [];
-    if (state.video) parts.push('video ' + state.video);
+    if (state.video) parts.push('video ' + state.video + (strong && v ? ' (full-screen, ' + (soundOn ? 'sound on' : soundBlocked ? 'muted until a remote key press' : 'muted') + ')' : ''));
     if (state.lock) parts.push('wake lock ' + state.lock);
     return parts.join(' · ') || 'starting';
   }
@@ -104,7 +116,8 @@
   }
   function play() {
     if (!v) return;
-    v.muted = true;
+    if (strong && !soundOn && !soundBlocked) return playWithSound();
+    v.muted = !soundOn;
     var p;
     try {
       p = v.play();
@@ -124,6 +137,35 @@
         }
       );
   }
+  // Strong mode: try with sound (silent track). Browsers often block that
+  // until a button is pressed: then play muted meanwhile and try again with
+  // sound on the first remote key press.
+  function playWithSound() {
+    v.muted = false;
+    var p;
+    try {
+      p = v.play();
+    } catch (e) {
+      p = null;
+    }
+    var fallback = function () {
+      soundBlocked = true; // play muted meanwhile; sound is tried again on a key press
+      play();
+    };
+    if (p && typeof p.then === 'function')
+      p.then(
+        function () {
+          soundOn = true;
+          setVideo('playing');
+        },
+        function (e) {
+          if (e && e.name === 'AbortError') return;
+          fallback();
+        }
+      );
+    else if (v.muted || v.paused) fallback();
+    else soundOn = true;
+  }
   function reload() {
     if (!v) return;
     try { v.load(); } catch (e) {}
@@ -133,6 +175,7 @@
     v = document.createElement('video');
     v.muted = true;
     v.loop = true;
+    v.volume = 1;
     v.autoplay = true;
     v.setAttribute('muted', '');
     v.setAttribute('loop', '');
@@ -144,7 +187,9 @@
     v.setAttribute('tabindex', '-1');
     v.disableRemotePlayback = true;
     // In view (some browsers pause videos that are off screen) but nearly invisible.
-    v.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:2147483647;border:0;margin:0;padding:0;background:transparent';
+    v.style.cssText = strong
+      ? 'position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0.01;pointer-events:none;z-index:2147483647;border:0;margin:0;padding:0;background:transparent'
+      : 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:2147483647;border:0;margin:0;padding:0;background:transparent';
     v.addEventListener('playing', function () { setVideo('playing'); });
     v.addEventListener('pause', function () { if (!waitingForKey) setTimeout(play, 1000); });
     v.addEventListener('ended', function () { setTimeout(play, 200); }); // in case loop is ignored
@@ -172,7 +217,11 @@
     }, 5000);
   }
   function onInput() {
-    if (v && (waitingForKey || v.paused)) {
+    if (v && strong && !soundOn) {
+      waitingForKey = false;
+      soundBlocked = false;
+      playWithSound();
+    } else if (v && (waitingForKey || v.paused)) {
       waitingForKey = false;
       play();
     }
