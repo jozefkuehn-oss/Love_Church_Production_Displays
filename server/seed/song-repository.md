@@ -25,7 +25,7 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Corporate thank-you — softer, more intimate. Piano and acoustic guitar led. Positive swells, prayerful gratitude. Moderate tempo, steady and smooth. Intimate focus.
 
 ## Fall (Live)
-- Progression (VOUS Worship chart, Key C, 80 tempo, 4/4): Intro → Verse 1 → Chorus → Verse 2 → Chorus → Tag 1 → Breakdown → Bridge x2 → Tag 2 → Chorus x2 → Bridge x2 → Tag 2 x2 → Chorus → Tag 1 → Breakdown → Vamp → Interlude x4 → Refrain x2 → Chorus x2 → Ending
+- Progression (VOUS Worship chart, Key B, 80 tempo, 4/4): Intro → Verse 1 → Chorus → Verse 2 → Chorus → Tag 1 → Breakdown → Bridge x2 → Tag 2 → Chorus x2 → Bridge x2 → Tag 2 x2 → Chorus → Tag 1 → Breakdown → Vamp → Interlude x4 → Refrain x2 → Chorus x2 → Ending
 - Feel: 80 tempo; stirring, expectant corporate invitation — "Fall, fall on us again... wildfire." Builds from a patient, waiting verse into a declarative chorus, swells through layered bridges ("it sounds a lot like Heaven now"), and climbs to a big, sustained close.
 
 ## You Are Good
@@ -148,6 +148,10 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Progression: Intro (Ambient Pads & Guitars; Piano & EG) → Verse 1 (Dropdown) → Chorus (Bass & Layers In) → Turnaround (Tom Groove) → Verse 2 (Build Last 2 Bars) → Chorus (More Energy) → Interlude (Marching Snare) → Bridge → Interlude → Bridge → Chorus (Full Groove) → Bridge → Bridge (Drum Break, Hits/Melody, All In) → Ending
 - Feel: 74 tempo; hungry, desperate worship — "fresh fire, fresh oil." Intimate and surrendered in the verses, lifts into an urgent chorus. Bridge repeats "I'm not satisfied" with rising intensity into a full-band drum break before resolving.
 
+## [Tag] Fresh Fire
+- Progression (PCO: The Belonging Co, Key B, 74 tempo, 4/4; tag starts at the Interlude before the Bridge): Interlude x2 (Marching Snare Groove) → Bridge → Bridge → Chorus (Full Groove) → Bridge → Bridge (Drum Break, Hits/Melody Line Bar 4, All In at Bar 5) → Ending
+- Feel: 74 tempo; hungry, desperate worship. Flows in from Fall as the room breathes, with the tracks carrying the transition and no hard stop. Picks up on the marching snare interlude, repeats the bridge with rising intensity, hits a full-groove chorus, then a drum break into an all-in final bridge before resolving.
+
 ## Heart Of God
 - Progression: Intro (Synth Pad) → Verse 1 → Interlude (Synth Bass & Loop) → Verse 2 (Elec. Gtrs) → Tag → Chorus (Piano, Down Chorus) → Instrumental → Verse 3 (Groove Starts 2nd Bar) → Vamp → Chorus (All In, Increase Dynamics) → Breakdown → Bridge (Soft Groove) → Bridge → Bridge (Increase Dynamics) → Bridge → Chorus (Breakdown) → Chorus → Ending
 - Feel: 71 tempo, 3/4; confessional, surrendered worship — "mercy triumphs over judgment." Builds from a bare synth-pad verse through a down chorus, breaks down into a soft bridge ("all to Jesus I surrender"), then rises with increasing dynamics to the close.
@@ -237,8 +241,8 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Needs feel
 
 ## [Tag] God Of Revival
-- Progression (PCO: Default Arrangement, Key B, 72 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (PCO: Default Arrangement, Key B, 72 tempo, 4/4; tag starts at the Instrumental before the Bridge): Instrumental → Bridge (Driving Groove) → Bridge → Instrumental → Instrumental (Slowly Build) → Instrumental (Keep Building) → Bridge (All In) → Interlude (Breakdown) → Pre-Chorus (Softly) → Ending
+- Feel: 72 tempo; expectant, revival-cry corporate worship. Comes out of a worship leader moment and picks up mid-song on the instrumental, so the room is already engaged. Driving-groove bridges, then three instrumental passes build slowly into an all-in final bridge before breaking down to a soft pre-chorus close. Big room and crowd on the all-in bridge; tighten up for the soft ending.
 
 ## Let The Light In
 - Progression (PCO: Kari Jobe, Key E, 75 tempo, 4/4): Needs progression
@@ -301,8 +305,8 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Needs feel
 
 ## Repeat The Sounding Joy
-- Progression (PCO: Charity Gayle, Key Db, 113 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (PCO: Charity Gayle, Key Db, 113 tempo, 4/4): Intro (Band In Softly, Electric Guitar & Piano Line) → Verse 1 (Softly) → Interlude (A Bit Bigger, Add Kick) → Verse 2 (Steady Kick-Driven Groove) → Chorus (Hits) → Post-Chorus (Tom Groove, Build at Bar 5, Break Last Bar) → Turnaround (All In) → Verse 3 (Closed Hi-Hat Groove) → Chorus (Bigger, Tom Groove) → Post-Chorus → Interlude (Dynamics Down) → Bridge 1 (Softly) → Bridge 2 (All In, Drums on Snare) → Chorus (Hits, Steady Kick-Driven Groove at Bar 5, Build at Bar 7) → Post-Chorus (Full Groove) → Tag 1 → Tag 2 (Build Last Bar) → Outro x2 (Full Groove) → Ending
+- Feel: 113 tempo; bright, joyful Christmas celebration of Jesus' birth. Starts soft on electric guitar and piano, adds kick, then settles into a steady kick-driven groove in Verse 2. Chorus lands on hits; post-chorus rides a tom groove. Drops soft for Bridge 1 (the Joy to the World quote), all in on Bridge 2, then full groove through the last chorus, tags and outro. Celebratory front-row and crowd energy. Dec 6 use: opens with a teaching chorus straight into the top of the song, warm swell up at the end, and the band holds the Verse 1 progression under Host.
 
 ## Anchor
 - Progression (PCO: Hillsong Worship, Key E, 73 tempo, 4/4): Needs progression
