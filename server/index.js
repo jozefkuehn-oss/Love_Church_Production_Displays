@@ -379,7 +379,7 @@ app.use(express.json({ limit: '15mb' }));
 const PUBLIC = path.join(__dirname, '..', 'public');
 // TV pages and their scripts go out rewritten for older TV browsers (legacy.js).
 const legacy = require('./legacy');
-app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js']));
+app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js', 'keepawake.js']));
 // Revalidated on every load (cheap on the LAN), so browsers pick up an update right away.
 app.use('/static', express.static(PUBLIC, { maxAge: 0 }));
 app.use('/photos', express.static(PHOTO_DIR, { maxAge: '1d' }));
@@ -1386,7 +1386,7 @@ app.get('/api/devices', auth.requireAdmin, (req, res) => {
   ok(
     res,
     Object.entries(db.data.devices)
-      .map(([id, d]) => ({ id, ...d, online: live.has(id), ...delay(live.get(id)) }))
+      .map(([id, d]) => ({ id, ...d, online: live.has(id), ...delay(live.get(id)), keepAwake: live.has(id) ? live.get(id).keepAwake || '' : '' }))
       .sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0))
   );
 });
@@ -1442,6 +1442,8 @@ wss.on('connection', (ws, req) => {
       const ms = Math.max(0, Date.now() - m.sentAt);
       ws.delays = (ws.delays || []).concat(ms).slice(-10);
     }
+    // Keep-awake status from public/keepawake.js (shown in Admin → Displays).
+    if (m && m.type === 'keepawake' && typeof m.status === 'string') ws.keepAwake = m.status.slice(0, 120);
   });
   if (device) {
     ws.device = device;

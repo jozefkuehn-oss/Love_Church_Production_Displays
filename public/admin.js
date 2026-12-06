@@ -807,6 +807,7 @@
                 .filter(([, p]) => !String(p.location || '').startsWith('_'))
                 .map(([id, p]) => `<option value="${id}" ${id === d.profile ? 'selected' : ''}>${esc((p.location || 'Other') + ' — ' + p.name)}</option>`)
                 .join('')}</select></label><div class="dim" style="align-self:end">${esc(d.address || '')}</div></div>
+              ${d.online && d.keepAwake ? `<div class="dim" title="Keeps streaming sticks from going to sleep. Add ?keepawake=0 to the screen's address to turn it off.">Keep awake: ${esc(d.keepAwake)}</div>` : ''}
               <div class="row"><button class="small ghost" data-forget="${esc(d.id)}">Forget this screen</button></div></div>`
               )
               .join('')

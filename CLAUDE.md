@@ -135,6 +135,13 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   names never cover faces.
 - **Speaking mics** HH-1, HH-2, TEACH, BP-1, BP-2: only assigned ones show; several handed
   out back to back combine into one MIC CHANGE banner.
+- **Keep-awake** (Dec 6, 2026; `public/keepawake.js`, loaded by display.html and chooser.html): Vega OS
+  Fire TV Sticks (built-in browser, no Fully Kiosk) went to Ambient Experience/standby. Each screen asks for
+  a Screen Wake Lock (needs https, so usually unavailable on the Mac's http address) and plays a 3 KB muted
+  looping video (`keepawake.mp4`/`.webm`), 2 px in the corner, restarted if it stops; if autoplay is blocked it
+  starts on the first key press. `?keepawake=0` turns it off per screen (remembered). Skipped for admin
+  previews, the Roku stream page, and the video part in the Samsung app (it turns the screen saver off itself).
+  Status shows per screen in Admin → Displays → Screens. If it doesn't hold, next step is a Vega app (not built).
 - **Messages** clear after 1 minute by default.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
   messages + all mics/IEMs + speaking mics; producers more; Recording the 11:45 =

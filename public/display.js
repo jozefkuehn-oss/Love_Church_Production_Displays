@@ -191,6 +191,19 @@
 
   let ws;
   let lastMsg = 0;
+  // Keep-awake status (public/keepawake.js) goes to the Mac for Admin → Displays.
+  let keepAwakeSent = '';
+  function sendKeepAwake() {
+    const k = window.LCDKeepAwake;
+    if (!k || !ws || ws.readyState !== 1) return;
+    const s = k.status();
+    if (s === keepAwakeSent) return;
+    keepAwakeSent = s;
+    try {
+      ws.send(JSON.stringify({ type: 'keepawake', status: s }));
+    } catch (e) {}
+  }
+  if (window.LCDKeepAwake) window.LCDKeepAwake.onChange(sendKeepAwake);
   let pending = null;
   function drawPending() {
     const msg = pending;
@@ -207,6 +220,10 @@
   function connect() {
     const nm = store.get('lcd_name');
     ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?profile=${encodeURIComponent(profileId)}&device=${encodeURIComponent(device)}${nm ? '&name=' + encodeURIComponent(nm) : ''}${params.get('stream') === '1' ? '&stream=1' : ''}`);
+    ws.onopen = () => {
+      keepAwakeSent = '';
+      sendKeepAwake();
+    };
     ws.onmessage = (ev) => {
       lastMsg = Date.now();
       offline.hidden = true;
