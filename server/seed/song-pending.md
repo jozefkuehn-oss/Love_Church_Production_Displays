@@ -1,12 +1,10 @@
 # Song Pending List
-Updated 2026-12-05 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-05 21:51 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
 - Sun Dec 6 · LCNO | Ezekiel — [Flow] The Blood: needs progression; needs feel
-- Sun Dec 6 · ES | Sunday Encounters — [Tag] God Of Revival: needs progression; needs feel
 - Sun Dec 6 · LCNO | Ezekiel — Alleluia: Feel doesn't start with a number tempo
 - Sun Dec 6 · LCNO | Ezekiel — Move Your Heart: needs progression; needs feel
-- Sun Dec 6 · ES | Sunday Encounters — Repeat The Sounding Joy: needs progression; needs feel (also Sun Dec 13)
 - Sun Dec 6 · LCNO | Ezekiel — The Joy / Joy to the World: needs progression; needs feel
 - Wed Dec 9 · REV Rally — [Shortened] Touch of Heaven: needs progression; needs feel
 - Wed Dec 9 · REV Rally — Jesus The Only: Feel doesn't start with a number tempo
