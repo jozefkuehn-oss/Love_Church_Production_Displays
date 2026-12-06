@@ -1601,13 +1601,13 @@
     const encRows = (list, key) =>
       list
         .map(
-          (e, i) => `<tr><td><input data-k="${key}" data-i="${i}" data-f="label" value="${esc(e.label)}"></td><td><input type="time" data-k="${key}" data-i="${i}" data-f="start" value="${esc(e.start)}"></td>
-        <td><input type="time" data-k="${key}" data-i="${i}" data-f="streamStart" value="${esc(e.streamStart || '')}"></td><td><input type="time" data-k="${key}" data-i="${i}" data-f="streamEnd" value="${esc(e.streamEnd || '')}"></td>
-        <td><input type="time" step="1" data-k="${key}" data-i="${i}" data-f="preshowEnd" value="${esc(e.preshowEnd || '')}"></td>
-        <td><button class="small danger" data-del="${key}" data-i="${i}">✕</button></td></tr>`
+          (e, i) => `<tr><td class="enc-name" data-l="Encounter"><input data-k="${key}" data-i="${i}" data-f="label" value="${esc(e.label)}"></td><td data-l="Starts"><input type="time" data-k="${key}" data-i="${i}" data-f="start" value="${esc(e.start)}"></td>
+        <td data-l="Stream starts"><input type="time" data-k="${key}" data-i="${i}" data-f="streamStart" value="${esc(e.streamStart || '')}"></td><td data-l="Stream ends"><input type="time" data-k="${key}" data-i="${i}" data-f="streamEnd" value="${esc(e.streamEnd || '')}"></td>
+        <td data-l="Preshow ends"><input type="time" step="1" data-k="${key}" data-i="${i}" data-f="preshowEnd" value="${esc(e.preshowEnd || '')}"></td>
+        <td class="enc-del"><button class="small danger" data-del="${key}" data-i="${i}" title="Remove this Encounter">✕</button></td></tr>`
         )
         .join('');
-    const table = (list, key) => `<div style="overflow-x:auto"><table><tr><th>Encounter</th><th>Starts</th><th>Stream starts</th><th>Stream ends</th><th>Preshow ends</th><th></th></tr>${encRows(list, key)}</table></div>
+    const table = (list, key) => `<div class="enc-wrap"><table class="enc"><tr><th>Encounter</th><th>Starts</th><th>Stream starts</th><th>Stream ends</th><th>Preshow ends</th><th></th></tr>${encRows(list, key)}</table></div>
       <button class="small" data-add="${key}">Add Encounter</button>`;
     function draw() {
       app.innerHTML = `<h1>Schedule</h1>
