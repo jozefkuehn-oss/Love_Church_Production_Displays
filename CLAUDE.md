@@ -207,6 +207,13 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
 - Offered, not decided: "Add a communicator for today" on Live → Subs (subs only replace
   people today); a manual IEM battery check-off (Lectrosonics Duet is one-way, no data); a
   per-dashboard "Ignore midweek" switch for browser-driven screens.
+- Vega OS sticks: test the keep-awake (shortest Ambient/screen-saver timeout, see if it holds). If it
+  doesn't, a Vega app is the fallback. Jozef's first take (Dec 6, not verified in Amazon's docs):
+  keep-screen-on API unknown; the app probably **can't start on its own**; a web view inside the app
+  probably works (same engine as Silk), so it could load the dashboard like the Samsung app; install
+  ourselves (developer mode, not the Appstore); TV power via HDMI-CEC probably works. Check each in
+  Amazon's Vega developer docs before building. Still to confirm: which screens are Vega sticks, and
+  whether the Pre-/Post-Show stick (table above) was replaced.
 - Reserve IPs: Mac .193 (Wi-Fi MAC), Dock .205, and Green Room / Preshow once set up.
 - Moved to the church's Claude account (Nov 6): photo task and song sync run there; delete the
   old tasks on Jozef's personal account. If the repo is ever transferred to a church org, update
