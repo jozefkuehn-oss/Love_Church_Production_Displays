@@ -154,7 +154,13 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   screen with "Samsung" on it, even though the Tizen app turns the screen saver off once at start; the page's
   keep-awake now also runs in the Samsung app when a mode is picked in the dropdown (default there is still
   skipped). Try Normal first on Samsungs; Strong only if needed (untested on Tizen: a full-screen video could
-  in theory show as a black layer). Result: pending. A woken or restarted Vega stick still lands on the
+  in theory show as a black layer). Result: pending.
+  Dec 10: Service Producer went dark again at ~5 min (its Ambient timer) with Strong running and sound on, so
+  the earlier success wasn't reliable. Amazon developer-forum threads (not official docs) say Vega apps and
+  web views can't keep the screen awake (wake lock ignored; only real media sessions hold it) and the longest
+  Ambient setting is 8 hours, no "never". Plan: set the stick's Ambient and sleep timers to their longest and
+  press a remote button when opening the dashboard; if that isn't enough, use a device that runs Fully Kiosk
+  for that screen. A Vega app likely wouldn't help. A woken or restarted Vega stick still lands on the
   home screen; someone has to reopen the dashboard.
 - **Messages** clear after 1 minute by default.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
