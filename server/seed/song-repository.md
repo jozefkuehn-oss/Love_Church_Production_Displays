@@ -339,3 +339,35 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## [Shortened] Jireh
 - Progression (PCO: Elevation Worship, Key D, 70 tempo, 4/4): Needs progression
 - Feel: Needs feel
+
+## Champion
+- Progression (PCO: Bethel Music, Key C, 72 tempo, 6/8): Needs progression
+- Feel: Needs feel
+
+## Reckless Love - Tag
+- Progression (PCO: Default Arrangement, Key Gb, 83 tempo, 6/8): Needs progression
+- Feel: Needs feel
+
+## O Come O Come Emmanuel (The Lord Is With Me)
+- Progression (PCO: Red Rocks Worship, Key Bbm, 79 tempo, 6/8): Needs progression
+- Feel: Needs feel
+
+## We Wish You A Timeless Christmas
+- Progression (PCO: Israel and New Breed, Key F, 114 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## It Came Upon The Midnight Clear
+- Progression (PCO: Central Live, Key C, 83 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## His Name Shall Be (Isaiah 9)
+- Progression (PCO: Charity Gayle, Key Eb, 72 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## What A Miracle Feels Like (Live)
+- Progression (PCO: Tauren Wells, Key Ab, 75 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## Jesus Be The Name (feat. Tiffany Hudson)
+- Progression (PCO: Elevation Worship, Key C, 64 tempo, 4/4): Needs progression
+- Feel: Needs feel
