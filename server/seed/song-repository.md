@@ -371,3 +371,11 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## Jesus Be The Name (feat. Tiffany Hudson)
 - Progression (PCO: Elevation Worship, Key C, 64 tempo, 4/4): Needs progression
 - Feel: Needs feel
+
+## All Hail King Jesus
+- Progression (PCO: Jeremy Riddle, Key C, 74 tempo, 4/4): Needs progression
+- Feel: Needs feel
+
+## Believe For It
+- Progression (PCO: CeCe Winans, Key G, 79 tempo, 4/4): Needs progression
+- Feel: Needs feel

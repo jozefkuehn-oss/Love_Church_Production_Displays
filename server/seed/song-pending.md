@@ -1,46 +1,50 @@
 # Song Pending List
-Updated 2026-12-10 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-17 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Sun Dec 13 · ES | Sunday Encounters — [Shortened] Jireh: needs progression; needs feel
-- Sun Dec 13 · LCNO | Ezekiel — Champion: needs progression; needs feel
-- Sun Dec 13 · ES | Sunday Encounters — God I'm Just Grateful: Feel doesn't start with a number tempo
-- Sun Dec 13 · LCNO | Ezekiel — GOODBYE YESTERDAY: needs progression; needs feel
-- Sun Dec 13 · LCNO | Ezekiel — Reckless Love - Tag: needs progression; needs feel
+- Thu Dec 17 · All-In Leadership Night — [Tag] Midst: Feel doesn't start with a number tempo
+- Thu Dec 17 · All-In Leadership Night — Midst (Live): needs feel
+- Thu Dec 17 · All-In Leadership Night — The Joy / Joy to the World: needs progression; needs feel; also Thu Dec 24
+- Sun Dec 20 · ES | Sunday Encounters — All Hail King Jesus: needs progression; needs feel
+- Sun Dec 20 · ES | Sunday Encounters — Thank God I'm Free: Feel doesn't start with a number tempo
 - Sun Dec 20 · LCNO | Ezekiel — No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
-- Sun Dec 20 · ES | Sunday Encounters — O Come O Come Emmanuel (The Lord Is With Me): needs progression; needs feel; also Tue Dec 22, Wed Dec 23, Thu Dec 24
 - Sun Dec 20 · LCNO | Ezekiel — We Wish You A Timeless Christmas: needs progression; needs feel
 - Sun Dec 20 · LCNO | Ezekiel — Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
 - Tue Dec 22 · Special Events — His Name Shall Be (Isaiah 9): needs progression; needs feel; also Wed Dec 23, Thu Dec 24
-- Tue Dec 22 · Special Events — It Came Upon The Midnight Clear: needs progression; needs feel
+- Tue Dec 22 · Special Events — It Came Upon The Midnight Clear: needs progression; needs feel; also Wed Dec 23, Thu Dec 24
 - Tue Dec 22 · Special Events — O Come All Ye Faithful / All Hail King Jesus: needs progression; needs feel; also Wed Dec 23, Thu Dec 24
+- Tue Dec 22 · Special Events — O Come O Come Emmanuel (The Lord Is With Me): needs progression; needs feel; also Wed Dec 23, Thu Dec 24
 - Thu Dec 24 · LCNO | Ezekiel — Goodness of God: Feel doesn't start with a number tempo
 - Thu Dec 24 · LCNO | Ezekiel — Jesus Be The Name (feat. Tiffany Hudson): needs progression; needs feel
-- Thu Dec 24 · LCNO | Ezekiel — The Joy / Joy to the World: needs progression; needs feel
 - Thu Dec 24 · LCNO | Ezekiel — What A Miracle Feels Like (Live): needs progression; needs feel
+- Sun Dec 27 · LCNO | Ezekiel — [Flow] Jesus At The Center: Feel doesn't start with a number tempo
+- Sun Dec 27 · LCNO | Ezekiel — Believe For It: needs progression; needs feel
+- Sun Dec 27 · LCNO | Ezekiel — But God: needs progression; needs feel
+- Sun Dec 27 · LCNO | Ezekiel — He Shall Be Praised: Feel doesn't start with a number tempo
+- Sun Dec 27 · LCNO | Ezekiel — Mighty Name Of Jesus: Feel doesn't start with a number tempo
 
 ## Other incomplete songs
 - (Shortened) TAKEOVER: needs progression; needs feel
 - (Shortened) TAKEOVER PT. 2: needs progression; needs feel
-- [Flow] Jesus At The Center: Feel doesn't start with a number tempo
 - [Flow] The Blood: needs progression; needs feel
+- [Shortened] Jireh: needs progression; needs feel
 - [Shortened] Touch of Heaven: needs progression; needs feel
 - [Shortened] Welcome Home: needs feel
 - [Tag] Center: Feel doesn't start with a number tempo
 - [Tag] Jesus We Love You: needs feel
 - [Tag] Living Proof (Live): needs progression; needs feel
-- [Tag] Midst: Feel doesn't start with a number tempo
 - [Tag] O Praise The Name (Anástasis): Feel doesn't start with a number tempo
 - Alleluia: Feel doesn't start with a number tempo
 - Always On Time (feat. Bella Cordero): needs progression; needs feel
 - Anchor: needs progression; needs feel
 - Battle Belongs: Feel doesn't start with a number tempo
-- But God: needs progression; needs feel
 - Center (Live): Feel doesn't start with a number tempo
+- Champion: needs progression; needs feel
 - Firm Foundation (He Won't): Feel doesn't start with a number tempo
 - Firm Foundation (He Won't) / Great Are You Lord (Live From Europe): needs progression; needs feel
 - Freedom In This House (Gospel): needs progression; needs feel
-- He Shall Be Praised: Feel doesn't start with a number tempo
+- God I'm Just Grateful: Feel doesn't start with a number tempo
+- GOODBYE YESTERDAY: needs progression; needs feel
 - Holy Forever (Live): needs progression; needs feel
 - How Awesome: Feel doesn't start with a number tempo
 - How Great Is Our God: needs progression; needs feel
@@ -50,19 +54,17 @@ Updated 2026-12-10 14:39 Central. Fix songs in server/seed/song-repository.md (S
 - Let The Light In: needs progression; needs feel
 - Living Hope: Feel doesn't start with a number tempo
 - Marvelous: needs progression; needs feel
-- Midst (Live): needs feel
-- Mighty Name Of Jesus: Feel doesn't start with a number tempo
 - Move Your Heart: needs progression; needs feel
 - New Thing Coming (feat. Tiffany Hudson & Steven Furtick): needs progression; needs feel
 - No Body: Feel doesn't start with a number tempo
 - No One Like The Lord (Live): needs progression; needs feel
 - Praise: Feel doesn't start with a number tempo
 - Praise You Now: needs feel
+- Reckless Love - Tag: needs progression; needs feel
 - Room: needs progression; needs feel
 - Shout to the Lord: Feel doesn't start with a number tempo
 - Sing Of Your Love: needs progression; needs feel
 - Take You At Your Word: Feel doesn't start with a number tempo
-- Thank God I'm Free: Feel doesn't start with a number tempo
 - That's My King: Feel doesn't start with a number tempo
 - Way Maker: needs progression; needs feel
 - Wild Rushing Wind: Feel doesn't start with a number tempo
