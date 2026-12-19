@@ -1,10 +1,7 @@
 # Song Pending List
-Updated 2026-12-17 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-19 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Thu Dec 17 · All-In Leadership Night — [Tag] Midst: Feel doesn't start with a number tempo
-- Thu Dec 17 · All-In Leadership Night — Midst (Live): needs feel
-- Thu Dec 17 · All-In Leadership Night — The Joy / Joy to the World: needs progression; needs feel; also Thu Dec 24
 - Sun Dec 20 · ES | Sunday Encounters — All Hail King Jesus: needs progression; needs feel
 - Sun Dec 20 · ES | Sunday Encounters — Thank God I'm Free: Feel doesn't start with a number tempo
 - Sun Dec 20 · LCNO | Ezekiel — No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
@@ -16,6 +13,7 @@ Updated 2026-12-17 14:39 Central. Fix songs in server/seed/song-repository.md (S
 - Tue Dec 22 · Special Events — O Come O Come Emmanuel (The Lord Is With Me): needs progression; needs feel; also Wed Dec 23, Thu Dec 24
 - Thu Dec 24 · LCNO | Ezekiel — Goodness of God: Feel doesn't start with a number tempo
 - Thu Dec 24 · LCNO | Ezekiel — Jesus Be The Name (feat. Tiffany Hudson): needs progression; needs feel
+- Thu Dec 24 · LCNO | Ezekiel — The Joy / Joy to the World: needs progression; needs feel
 - Thu Dec 24 · LCNO | Ezekiel — What A Miracle Feels Like (Live): needs progression; needs feel
 - Sun Dec 27 · LCNO | Ezekiel — [Flow] Jesus At The Center: Feel doesn't start with a number tempo
 - Sun Dec 27 · LCNO | Ezekiel — Believe For It: needs progression; needs feel
@@ -33,6 +31,7 @@ Updated 2026-12-17 14:39 Central. Fix songs in server/seed/song-repository.md (S
 - [Tag] Center: Feel doesn't start with a number tempo
 - [Tag] Jesus We Love You: needs feel
 - [Tag] Living Proof (Live): needs progression; needs feel
+- [Tag] Midst: Feel doesn't start with a number tempo
 - [Tag] O Praise The Name (Anástasis): Feel doesn't start with a number tempo
 - Alleluia: Feel doesn't start with a number tempo
 - Always On Time (feat. Bella Cordero): needs progression; needs feel
@@ -54,6 +53,7 @@ Updated 2026-12-17 14:39 Central. Fix songs in server/seed/song-repository.md (S
 - Let The Light In: needs progression; needs feel
 - Living Hope: Feel doesn't start with a number tempo
 - Marvelous: needs progression; needs feel
+- Midst (Live): needs feel
 - Move Your Heart: needs progression; needs feel
 - New Thing Coming (feat. Tiffany Hudson & Steven Furtick): needs progression; needs feel
 - No Body: Feel doesn't start with a number tempo
