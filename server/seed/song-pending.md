@@ -1,5 +1,5 @@
 # Song Pending List
-Updated 2026-12-19 18:03 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-19 18:14 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
 - Sun Dec 20 · LCNO | Ezekiel — No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
@@ -33,6 +33,7 @@ Updated 2026-12-19 18:03 Central. Fix songs in server/seed/song-repository.md (S
 - [Tag] O Praise The Name (Anástasis): Feel doesn't start with a number tempo
 - Alleluia: Feel doesn't start with a number tempo
 - Always On Time (feat. Bella Cordero): needs progression; needs feel
+- AMAZING!: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Anchor: needs progression; needs feel
 - Battle Belongs: Feel doesn't start with a number tempo
 - Center (Live): Feel doesn't start with a number tempo
@@ -64,6 +65,7 @@ Updated 2026-12-19 18:03 Central. Fix songs in server/seed/song-repository.md (S
 - Sing Of Your Love: needs progression; needs feel
 - Take You At Your Word: Feel doesn't start with a number tempo
 - That's My King: Feel doesn't start with a number tempo
+- WASHED: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Way Maker: needs progression; needs feel
 - Wild Rushing Wind: Feel doesn't start with a number tempo
 - You Are Good: Feel doesn't start with a number tempo
