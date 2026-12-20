@@ -25,7 +25,7 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Corporate thank-you — softer, more intimate. Piano and acoustic guitar led. Positive swells, prayerful gratitude. Moderate tempo, steady and smooth. Intimate focus.
 
 ## Fall (Live)
-- Progression (VOUS Worship chart, Key B, 80 tempo, 4/4): Intro → Verse 1 → Chorus → Verse 2 → Chorus → Tag 1 → Breakdown → Bridge x2 → Tag 2 → Chorus x2 → Bridge x2 → Tag 2 x2 → Chorus → Tag 1 → Breakdown → Vamp → Interlude x4 → Refrain x2 → Chorus x2 → Ending
+- Progression (VOUS Worship chart, Key C, 80 tempo, 4/4): Intro → Verse 1 → Chorus → Verse 2 → Chorus → Tag 1 → Breakdown → Bridge x2 → Tag 2 → Chorus x2 → Bridge x2 → Tag 2 x2 → Chorus → Tag 1 → Breakdown → Vamp → Interlude x4 → Refrain x2 → Chorus x2 → Ending
 - Feel: 80 tempo; stirring, expectant corporate invitation — "Fall, fall on us again... wildfire." Builds from a patient, waiting verse into a declarative chorus, swells through layered bridges ("it sounds a lot like Heaven now"), and climbs to a big, sustained close.
 
 ## You Are Good
@@ -62,7 +62,7 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 
 ## Thank God I'm Free
 - Progression: Intro (Elec. Gtr) → Verse 1 (Keys & Acoustic) → Verse 2 (Build) → Chorus (Faces) → Post-Chorus (Groups/Crowd) → Turnaround (Hits/Build) → Verse 3 → Chorus (All In, All Over) → Post-Chorus (Groups/Crowd) → Bridge (Breakdown) → Bridge (Slow Build) → Bridge (Slow Build) → Refrain (Big Hits/Wash) → Chorus (Band Drops, Build) → Post-Chorus (All In, All Over) → Bridge (Hits) → Bridge (Hits) → Refrain (Elec. Gtr & Keys) → Post-Chorus (Massive Room, Cymbal Wash) → Post-Chorus (Massive Room, Cymbal Wash) → Ending
-- Feel: Big room atmosphere. Stirring energy. Jumpy and joyous, hits in choruses. Side/profile shots of singers; front-row crowd and aisle pushes.
+- Feel: 128 tempo, 4/4; dance-pop celebration, steady kick-driven groove — "Thank God I'm free." Big room atmosphere. Stirring energy. Jumpy and joyous, hits in choruses. Side/profile shots of singers; front-row crowd and aisle pushes.
 
 ## No Body
 - Progression: Intro (Elec. Gtr) → Intro (Elec. Gtr) → Verse 1 (Keys) → Chorus → Verse 2 (Acoustic, Drums In) → Chorus → Interlude (Breakdown, Keys) → Bridge x3 (Stirring, Slow Build, Elec. Gtr) → Chorus (Big) → Bridge x2 (Elec. Gtr) → Refrain → Outro (Breakdown)
@@ -373,8 +373,8 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Needs feel
 
 ## All Hail King Jesus
-- Progression (PCO: Jeremy Riddle, Key C, 74 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (PCO: Jeremy Riddle, Key C, 74 tempo, 4/4; Dec 20 set starts at Chorus 1 at bar 25 / 1:21 after a 2-bar count-in; Verses 1–2 and Pre-Chorus 1 cut): Count-In (2 Bars, Click) → Chorus 1 (Down Chorus, Piano/Pad/Acoustic, EG Swells) → Verse 3 (Closed Hi-Hat Groove, Band In) → Pre-Chorus 2 (Build to Chorus) → Chorus 2 (Soft Drum Groove) → Chorus 3 (Rolling Snare) → Instrumental (Driving Groove) → Bridge (Build to Refrain) → Refrain x4 (All In, Full Groove; Breakdown Last Bar) → Breakdown (1-Bar Vamp, 5:00 "O Come Let Us Adore Him" Starts) → Chorus 4 (Down, Only Piano & Pad, Hymn Over It) → Outro → Ending (Ring Out)
+- Feel: 74 tempo, 4/4; reverent, declarative Advent-season praise — "All hail King Jesus." Opens soft on a down chorus, the band comes in on the closed hi-hat verse, and it builds through the rolling-snare chorus and four refrains ("Holy") to the peak. At 5:00 it drops to piano and pad and the team sings "O come, let us adore Him" over the breakdown and last chorus; quiet, worshipful close.
 
 ## Believe For It
 - Progression (PCO: CeCe Winans, Key G, 79 tempo, 4/4): Needs progression

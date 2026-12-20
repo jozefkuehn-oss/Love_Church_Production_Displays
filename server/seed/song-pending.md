@@ -1,9 +1,7 @@
 # Song Pending List
-Updated 2026-12-19 14:39 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-19 18:03 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Sun Dec 20 · ES | Sunday Encounters — All Hail King Jesus: needs progression; needs feel
-- Sun Dec 20 · ES | Sunday Encounters — Thank God I'm Free: Feel doesn't start with a number tempo
 - Sun Dec 20 · LCNO | Ezekiel — No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
 - Sun Dec 20 · LCNO | Ezekiel — We Wish You A Timeless Christmas: needs progression; needs feel
 - Sun Dec 20 · LCNO | Ezekiel — Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
