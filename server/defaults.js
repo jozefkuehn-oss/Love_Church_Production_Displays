@@ -46,6 +46,7 @@ const configDefaults = {
   // scheduled in one of the leaderRoles in Planning Center. Admins can always send.
   onlyScheduledLeaders: true,
   streamLeadSeconds: 5, // Roku video runs this far behind; its picture is drawn this far ahead
+  festive: { ...require('./festive').DEFAULTS }, // Christmas / winter animations (Settings)
   messageDefaultSeconds: 60, // messages clear after a minute unless the sender picks otherwise
 };
 

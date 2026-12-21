@@ -2055,6 +2055,7 @@
   async function viewSettings() {
     const [c, h, quick] = await Promise.all([api('/api/config'), api('/api/health'), api('/api/quick')]);
     setTimeout(drawUpdates, 0);
+    const fx = c.festive || {};
     const st = (ok, txt, warn) => `<span class="status"><span class="dot ${ok ? 'ok' : warn ? 'warn' : 'bad'}"></span>${esc(txt)}</span>`;
     const pp = (x) => (!x.enabled ? st(false, 'Not set up', true) : x.connected ? st(true, 'Connected' + (x.presentation ? ' · ' + x.presentation : '')) : st(false, x.error || 'Not reachable'));
     app.innerHTML = `<h1>Settings</h1>
@@ -2074,6 +2075,13 @@
         <label>Time zone<input id="c_tz" value="${esc(c.timezone)}"></label>
         <label>Messages clear after (seconds, default)<input type="number" id="c_msgsec" value="${esc(c.messageDefaultSeconds)}"></label>
         <label>Roku picture runs ahead by (seconds) — the Roku TV (Broadcast Top) plays a video that arrives a few seconds late, so its clocks and countdowns are drawn this far ahead. If it still runs behind your watch, raise this; if ahead, lower it.<input type="number" min="0" max="30" step="0.5" id="c_lead" value="${esc(c.streamLeadSeconds ?? 5)}"></label></div></div>
+
+      <div class="card" style="margin-top:14px"><h2 style="margin:0">Christmas animations</h2>
+        <label class="inline"><input type="checkbox" id="c_fx" ${fx.enabled ? 'checked' : ''}> Play a short winter animation across every screen in Pre-Encounter and Live. Never in Preshow, and they stay out of the way of messages.</label>
+        <div class="grid2"><label>Every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes)}"></label>
+        <label>First day (MM-DD)<input id="c_fxf" value="${esc(fx.from)}"></label>
+        <label>Last day (MM-DD)<input id="c_fxt" value="${esc(fx.to)}"></label></div>
+        <div class="row" style="flex-wrap:wrap"><span class="dim">Play one now:</span>${['Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train'].map((n, i) => `<button class="small" data-fx="${i}">${n}</button>`).join('')}</div></div>
 
       <div class="card" style="margin-top:14px"><h2 style="margin:0">Planning Center</h2>
         <p class="dim">A Planning Center admin creates a Personal Access Token at api.planningcenteronline.com (Developers → Personal Access Tokens) and enters the Client ID (Application ID) and Secret here. The Secret starts with pco_pat_. Read-only.</p>
@@ -2111,11 +2119,13 @@
       await api('/api/refresh', { body: {} }).catch(fail);
       viewSettings();
     };
+    $$('[data-fx]').forEach((b) => (b.onclick = () => api('/api/festive/test', { body: { scene: Number(b.dataset.fx) } }).then(() => toast('Playing on the screens (not in Preshow)')).catch(fail)));
     $('#c_save').onclick = async () => {
       const lines = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
       const body = {
         sampleMode: $('#c_sample').checked,
         midweek: $('#c_midweek').checked,
+        festive: { enabled: $('#c_fx').checked, everyMinutes: Number($('#c_fxe').value) || 3, from: $('#c_fxf').value.trim(), to: $('#c_fxt').value.trim() },
         demoStart: $('#c_demo').value,
         campusLabel: $('#c_campus').value,
         timezone: $('#c_tz').value,

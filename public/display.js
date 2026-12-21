@@ -210,6 +210,11 @@
     pending = null;
     if (!msg) return;
     render(msg);
+    try {
+      if (window.LCDFestive) window.LCDFestive.update(msg.festive); // Christmas animations
+    } catch (e) {
+      console.error('festive', e);
+    }
     // Tell the Mac this one is on screen, so it can show this screen's delay.
     if (msg.sentAt && ws && ws.readyState === 1) {
       try {

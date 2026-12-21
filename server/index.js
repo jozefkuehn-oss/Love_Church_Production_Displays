@@ -378,8 +378,9 @@ app.use(express.json({ limit: '15mb' }));
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 // TV pages and their scripts go out rewritten for older TV browsers (legacy.js).
+const festive = require('./festive');
 const legacy = require('./legacy');
-app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js', 'keepawake.js']));
+app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js', 'keepawake.js', 'festive.js']));
 // Revalidated on every load (cheap on the LAN), so browsers pick up an update right away.
 app.use('/static', express.static(PUBLIC, { maxAge: 0 }));
 app.use('/photos', express.static(PHOTO_DIR, { maxAge: '1d' }));
@@ -953,12 +954,22 @@ app.get('/api/config', auth.requireAdmin, (req, res) => {
   ok(res, c);
 });
 
+// Play one Christmas animation on every screen now (not on screens in Preshow).
+let festiveTest = null;
+app.post('/api/festive/test', auth.requireAdmin, (req, res) => {
+  const scene = Number((req.body || {}).scene);
+  if (!(scene >= 0 && scene < festive.SCENES)) return bad(res, 'Pick an animation.');
+  festiveTest = { at: Date.now(), scene: Math.floor(scene) };
+  ok(res);
+});
+
 app.put('/api/config', auth.requireAdmin, (req, res) => {
   const body = req.body || {};
   for (const [a, b] of SECRET_FIELDS) if (body[a] && body[a][b] === MASK) body[a][b] = config.data[a][b];
   const wasSample = config.data.sampleMode;
   const allowed = ['sampleMode', 'demoStart', 'timezone', 'campusLabel', 'pco', 'slack', 'propresenter', 'leaderRoles', 'onlyScheduledLeaders', 'messageDefaultSeconds', 'hideItems', 'midweek', 'streamLeadSeconds'];
   for (const k of allowed) if (k in body) config.data[k] = body[k];
+  if ('festive' in body) config.data.festive = festive.clean(body.festive);
   config.saveNow();
   engine.restartProPresenter();
   if (wasSample !== config.data.sampleMode || body.pco) engine.refreshPlan().then(engine.refreshHosts).then(engine.refreshPhotos);
@@ -1488,6 +1499,7 @@ function sendTo(ws, snap) {
     JSON.stringify({
       type: 'snapshot',
       sentAt: Date.now(), // the screen echoes this back once drawn (see ws 'message')
+      festive: festive.festiveFor(config.data.festive, festiveTest, snap, mode, snap.midweek || ws.profile === 'midweek'),
       profile: { id: ws.profile, name: src.name, location: p.location || '', mode, style: src.style || {}, layout: src.layouts[mode] || src.layouts.live },
       snap,
     })

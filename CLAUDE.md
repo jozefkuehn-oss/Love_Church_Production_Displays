@@ -163,6 +163,10 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   for that screen. A Vega app likely wouldn't help. A woken or restarted Vega stick still lands on the
   home screen; someone has to reopen the dashboard.
 - **Messages** clear after 1 minute by default.
+- **Christmas animations** (Dec 21, 2026; `server/festive.js` decides when, `public/festive.js` draws): 12 scenes
+  (snow, sleigh, fireplace, star, kings, manger, cocoa, elves, reindeer, snowballs, lights, train) in turn, every 3 min on all screens together, Dec 1–31 (Settings → Christmas animations). Only
+  Pre-Encounter and Live: never Preshow (or the minute before it) or Midweek. A message, mic change or
+  preshow warning in the screen's message bar holds one back or ends it.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
   messages + all mics/IEMs + speaking mics; producers more; Recording the 11:45 =
   Broadcast Producer; Rehearsal = admins.
