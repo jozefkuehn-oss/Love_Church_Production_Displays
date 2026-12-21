@@ -383,3 +383,7 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## Believe For It
 - Progression (PCO: CeCe Winans, Key G, 79 tempo, 4/4): Needs progression
 - Feel: Needs feel
+
+## Same God
+- Progression (PCO: Default Arrangement, Key Db, 73 tempo, 4/4): Needs progression
+- Feel: Needs feel

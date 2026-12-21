@@ -1,23 +1,19 @@
 # Song Pending List
-Updated 2026-12-19 18:14 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-21 16:42 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Sun Dec 20 · LCNO | Ezekiel — No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
-- Sun Dec 20 · LCNO | Ezekiel — We Wish You A Timeless Christmas: needs progression; needs feel
-- Sun Dec 20 · LCNO | Ezekiel — Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
-- Tue Dec 22 · Special Events — His Name Shall Be (Isaiah 9): needs progression; needs feel; also Wed Dec 23, Thu Dec 24
-- Tue Dec 22 · Special Events — It Came Upon The Midnight Clear: needs progression; needs feel; also Wed Dec 23, Thu Dec 24
-- Tue Dec 22 · Special Events — O Come All Ye Faithful / All Hail King Jesus: needs progression; needs feel; also Wed Dec 23, Thu Dec 24
-- Tue Dec 22 · Special Events — O Come O Come Emmanuel (The Lord Is With Me): needs progression; needs feel; also Wed Dec 23, Thu Dec 24
 - Thu Dec 24 · LCNO | Ezekiel — Goodness of God: Feel doesn't start with a number tempo
 - Thu Dec 24 · LCNO | Ezekiel — Jesus Be The Name (feat. Tiffany Hudson): needs progression; needs feel
 - Thu Dec 24 · LCNO | Ezekiel — The Joy / Joy to the World: needs progression; needs feel
 - Thu Dec 24 · LCNO | Ezekiel — What A Miracle Feels Like (Live): needs progression; needs feel
 - Sun Dec 27 · LCNO | Ezekiel — [Flow] Jesus At The Center: Feel doesn't start with a number tempo
 - Sun Dec 27 · LCNO | Ezekiel — Believe For It: needs progression; needs feel
-- Sun Dec 27 · LCNO | Ezekiel — But God: needs progression; needs feel
+- Sun Dec 27 · LCNO | Ezekiel — But God: needs progression; needs feel; also Sun Jan 3
 - Sun Dec 27 · LCNO | Ezekiel — He Shall Be Praised: Feel doesn't start with a number tempo
 - Sun Dec 27 · LCNO | Ezekiel — Mighty Name Of Jesus: Feel doesn't start with a number tempo
+- Sun Jan 3 · ES | Sunday Encounters — AMAZING!: says "four-on-the-floor" (should be "steady kick-driven groove")
+- Sun Jan 3 · ES | Sunday Encounters — New Thing Coming (feat. Tiffany Hudson & Steven Furtick): needs progression; needs feel
+- Sun Jan 3 · ES | Sunday Encounters — Same God: needs progression; needs feel
 
 ## Other incomplete songs
 - (Shortened) TAKEOVER: needs progression; needs feel
@@ -33,7 +29,6 @@ Updated 2026-12-19 18:14 Central. Fix songs in server/seed/song-repository.md (S
 - [Tag] O Praise The Name (Anástasis): Feel doesn't start with a number tempo
 - Alleluia: Feel doesn't start with a number tempo
 - Always On Time (feat. Bella Cordero): needs progression; needs feel
-- AMAZING!: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Anchor: needs progression; needs feel
 - Battle Belongs: Feel doesn't start with a number tempo
 - Center (Live): Feel doesn't start with a number tempo
@@ -54,9 +49,9 @@ Updated 2026-12-19 18:14 Central. Fix songs in server/seed/song-repository.md (S
 - Marvelous: needs progression; needs feel
 - Midst (Live): needs feel
 - Move Your Heart: needs progression; needs feel
-- New Thing Coming (feat. Tiffany Hudson & Steven Furtick): needs progression; needs feel
 - No Body: Feel doesn't start with a number tempo
 - No One Like The Lord (Live): needs progression; needs feel
+- No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
 - Praise: Feel doesn't start with a number tempo
 - Praise You Now: needs feel
 - Reckless Love - Tag: needs progression; needs feel
@@ -67,5 +62,7 @@ Updated 2026-12-19 18:14 Central. Fix songs in server/seed/song-repository.md (S
 - That's My King: Feel doesn't start with a number tempo
 - WASHED: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Way Maker: needs progression; needs feel
+- We Wish You A Timeless Christmas: needs progression; needs feel
 - Wild Rushing Wind: Feel doesn't start with a number tempo
+- Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
 - You Are Good: Feel doesn't start with a number tempo

@@ -534,8 +534,8 @@
  "o come all ye faithful all hail king jesus": {
   "title": "O Come All Ye Faithful / All Hail King Jesus",
   "lead": "",
-  "feel": "Needs feel",
-  "progression": "Needs progression",
+  "feel": "79 tempo; reverent, adoring carol that opens into corporate worship. Starts intimate on acoustic and pad, then grows chorus by chorus into a marching snare and chord hits. Resets soft at the bridge and builds into open, repeated \"Holy\" refrains. Chorus 4 declares \"All hail King Jesus,\" then a soft vamp leads to a tender \"O come, let us adore Him\" close. Co-led, so plan for two-shots.",
+  "progression": "Intro (Ambient Layers, Piano Plays Chorus Melody) → Verse 1 (Dropdown, Acoustic & Pad) → Pre-Chorus 1 (Add Soft Piano Melody) → Chorus 1 (Add Light Layers) → Turnaround (Band In, Medium Dynamics) → Verse 2 (Dropdown Slightly, Light Groove) → Pre-Chorus 2 (A Bit Bigger) → Chorus 1 (Bigger) → Interlude (Intro Line, Build Anticipation) → Chorus 2 (Bigger, Marching Snare Groove, Build Last Bar) → Chorus 3 (Bigger, Chord Hits, Build Last Bar) → Interlude → Bridge (Band In, Softly) → Refrain 1 → Bridge (Bigger, Slowly Build) → Refrain 1 (Open Up Groove) → Refrain 1 → Refrain 2 → Refrain 1 (Build Last Bar) → Chorus 4 → Vamp (Softly) → Outro (Add Acoustic Guitar, Hold Last Chord) → Ending",
   "notes": "Chart: PCO: Garett & Kate, Key Gb, 79 tempo, 4/4"
  },
  "touch of heaven": {
@@ -569,8 +569,8 @@
  "o come o come emmanuel": {
   "title": "O Come O Come Emmanuel (The Lord Is With Me)",
   "lead": "",
-  "feel": "Needs feel",
-  "progression": "Needs progression",
+  "feel": "79 tempo, 6/8; haunting, minor-key hymn that turns into a declaration. Quiet, longing first verse on piano and strings, then a steady climb: tom groove, snare, driving snare. The bridge builds into full-groove refrains, and the energy stays at the top through the last chorus and refrains before a held final chord.",
+  "progression": "Intro (Piano, Strings & Keys) → Verse 1 → Chorus → Vamp (2 Bars) → Verse 2 (All In, Tom Groove) → Chorus (Increase Dynamics, Add Snare) → Chorus → Interlude (Driving Snare) → Bridge (Tom Groove, Increase Dynamics) → Bridge (Bigger, Slowly Build) → Refrain x2 (Full Groove, High Dynamics) → Chorus (Full Groove) → Chorus (Build 2nd Half) → Refrain x2 → Ending",
   "notes": "Chart: PCO: Red Rocks Worship, Key Bbm, 79 tempo, 6/8"
  },
  "we wish you a timeless christmas": {
@@ -583,16 +583,16 @@
  "it came upon the midnight clear": {
   "title": "It Came Upon The Midnight Clear",
   "lead": "",
-  "feel": "Needs feel",
-  "progression": "Needs progression",
+  "feel": "83 tempo; hushed, cinematic carol that grows into a big celebration. Opens on pad and strings with no intro, and cello and violin carry the instrumental. A snare roll groove lifts the choruses, then Verse 4 drops down before the all-in refrains. The \"Joy to the world\" bridge builds through a key change into a full drum groove, then it falls back to pad and strings for a quiet close.",
+  "progression": "Verse 1 (Pad & Strings, Softly) → Interlude → Chorus → Vamp (Dropout) → Verse 2 → Instrumental (Cello & Violin Melodic Line) → Verse 3 → Chorus (Snare Roll Groove) → Chorus → Verse 4 (Dropdown) → Refrain (All In, Snare Roll Groove) → Refrain → Bridge (Build) → Bridge (Build, Key Change Up a Half Step Last 2 Bars) → Bridge (All In, Drums Groove In) → Bridge x3 → Refrain (Breakdown, Tom-Driven Groove) → Bridge → Verse 5 (Dropdown to Pad & Strings Only) → Ending",
   "notes": "Chart: PCO: Central Live, Key C, 83 tempo, 4/4"
  },
  "his name shall be": {
   "title": "His Name Shall Be (Isaiah 9)",
   "lead": "",
-  "feel": "Needs feel",
-  "progression": "Needs progression",
-  "notes": "Chart: PCO: Charity Gayle, Key Eb, 72 tempo, 4/4"
+  "feel": "72 tempo; slow, wide, awe-filled build around the names of Jesus. Starts nearly bare on keys and electric guitar, and the band comes in on a tom groove at Verse 3. The four-part bridge resets to almost nothing, then climbs into the two biggest choruses. Watch for the band hits at the top of the third chorus and the two hits and slowdown on the last tag.",
+  "progression": "Intro (Keys & Electric Guitar Only, Softly) → Verse 1 (Fewer Layers) → Verse 2 → Vamp (1 Bar) → Chorus (Add Guitars, Softly) → Vamp (1 Bar) → Verse 3 (All In, Tom Groove, No Snare) → Verse 4 (Quarter-Note Kick) → Chorus (Bigger, Add Snare) → Instrumental (Breakdown, Keys & Strings) → Bridge 1 (Strings Out) → Bridge 2 (Add Cymbals, Bass & Guitars, Softly) → Bridge 3 (All In, Tom Groove & Snare) → Bridge 4 (More Snare Hits, Driving Kick) → Vamp (1 Bar, Building) → Chorus (Hits Bars 1–3, Build Bar 4, Full Groove Bar 5) → Chorus (Full Groove) → Tag → Tag (2 Hits, Ritard) → Ending",
+  "notes": "Chart: PCO: Charity Gayle, Key Eb, 72 tempo, 4/4 Tag version (His Name Shall Be (Interlude)): Intro (Free Time, Ambient Pad) → Loop x4 (Time In, Half-Time Pulse) → Turnaround (2 Bars) → Breakdown → Loop x5 (Fuller) → Ending (Let Ring into His Name Shall Be)"
  },
  "what a miracle feels like": {
   "title": "What A Miracle Feels Like (Live)",
@@ -621,5 +621,12 @@
   "feel": "Needs feel",
   "progression": "Needs progression",
   "notes": "Chart: PCO: CeCe Winans, Key G, 79 tempo, 4/4"
+ },
+ "same god": {
+  "title": "Same God",
+  "lead": "",
+  "feel": "Needs feel",
+  "progression": "Needs progression",
+  "notes": "Chart: PCO: Default Arrangement, Key Db, 73 tempo, 4/4"
  }
 }
