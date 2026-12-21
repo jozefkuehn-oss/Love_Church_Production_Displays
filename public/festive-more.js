@@ -271,6 +271,7 @@
       line('M106 134Q150 158 194 134', GREEN, 19) + line('M176 144L188 206', GREEN, 18) + line('M178 154l14-3M182 172l14-3M185 190l14-3', '#fff', 4) + shape('M104 34C112-26 160-52 206-24C230-10 232 14 226 30C212 6 200-2 196 34Z', RED) + dot(226, 34, 14, '#fff') + line('M106 34H194', '#fff', 20), 41) + snow(12);
   }
 
+  F.more = { anim: anim, rect: rect, dot: dot, line: line, shape: shape, each: each, gingerMan: gingerMan, hatArt: hatArt, scarfArt: scarfArt, headset: headset, camera: camera, ELF_COMMS: ELF_COMMS }; // for festive-silly.js
   [shepherds, journey, bethlehem, advent, buildSnowman, penguins, gingerbreadMen, skaters, trimTree, ornaments, presents, frost, gingerHouse, cookiesMilk,
     cameraElf, soundElf, reindeerCrew, directorElf, clapper, movingLights, ladderElf, gaffTape, commsSnowman,
     choir, drummerBoy, snowBand, handbells, musicNotes, trumpets, pianoElf, studioMic].forEach(function (s) { F.scenes.push(s); });

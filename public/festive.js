@@ -9,6 +9,7 @@ window.LCDFestive = (function () {
   var layer = null;
   var endTimer = null;
   var played = null;
+  var scene = null;
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
   var arms = [0, 60, 120].map(function (a) {
@@ -243,8 +244,10 @@ window.LCDFestive = (function () {
   // Called after every snapshot is drawn.
   function update(f) {
     if (!f || document.querySelector('.mb:not(.idle)')) return stop();
+    if (layer && f.scene !== scene) stop(); // e.g. a silly one still playing when Live starts
     if (f.turn === played || f.into > START_WITHIN) return;
     played = f.turn;
+    scene = f.scene;
     play(f.scene);
   }
   var kit = { rnd: rnd, snow: snow, cross: cross, rise: rise, at: at, leg: leg, deer: deer, gift: gift, bigStar: bigStar, elfBase: elfBase };

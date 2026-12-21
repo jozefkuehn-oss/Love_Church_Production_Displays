@@ -2,7 +2,7 @@
 // (public/festive.js draws them). This decides when. They play only in
 // Pre-Encounter and Live: never in Preshow, and not on the Midweek dashboard.
 // Every screen gets the same turn number, so they all play together.
-const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31' }; // month-day, both included
+const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: false }; // month-day, both included
 // Same order as the scenes in public/festive.js, then public/festive-more.js.
 const NAMES = [
   'Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train',
@@ -10,14 +10,21 @@ const NAMES = [
   'Camera elf', 'Sound board elf', 'Reindeer crew', 'Elf director', 'Clapperboard', 'Moving lights', 'Elf hanging a light', 'Gaff tape', 'Snowman on comms',
   'Angel choir', 'Drummer boy', 'Snowman band', 'Handbells', 'Music notes', 'Trumpets', 'Piano elf', 'Studio mic',
 ];
+const CALM = NAMES.length; // the first ones play in Pre-Encounter and Live
+// Silly ones (public/festive-silly.js): Pre-Encounter only unless sillyInLive is on.
+const SILLY = [
+  'Elf toot', 'Reindeer candy canes', 'Snowman sneeze', 'Santa stuck in the chimney', 'Tangled reindeer', 'Penguin pileup', 'Gingerbread man on the run', 'Cat vs. Christmas tree',
+  'Yeti photobomb', 'Llama in a Santa hat', 'Cable trip', 'Asleep at the board', 'Reindeer eats the gaff tape', 'Runaway camera', 'Snowman under stage lights', 'Coffee elf',
+];
+NAMES.push(...SILLY);
 const SCENES = NAMES.length;
 
 // Shuffled so each Encounter gets a different mix. Every scene plays once
 // before any repeats, and every screen works out the same order.
-let deck = { round: null, order: [] };
-function sceneFor(turn) {
-  const round = Math.floor(turn / SCENES);
-  if (deck.round !== round) {
+const decks = {}; // how many scenes -> { round, order }
+function sceneFor(turn, count) {
+  const round = Math.floor(turn / count);
+  if (!decks[count] || decks[count].round !== round) {
     let seed = round >>> 0;
     const rand = () => {
       seed = (seed + 0x6d2b79f5) >>> 0;
@@ -25,14 +32,14 @@ function sceneFor(turn) {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-    const order = NAMES.map((n, i) => i);
+    const order = Array.from({ length: count }, (n, i) => i);
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    deck = { round, order };
+    decks[count] = { round, order };
   }
-  return deck.order[turn % SCENES];
+  return decks[count].order[turn % count];
 }
 const TEST_MS = 30e3;
 const PRESHOW_GUARD_MS = 60e3; // nothing starts or runs in the last minute before preshow
@@ -58,7 +65,7 @@ function festiveFor(settings, test, snap, mode, midweek, realNow = Date.now()) {
   if (!f.enabled || midweek || !['pre', 'live'].includes(mode) || !inSeason(f, snap.date && snap.date.key)) return null;
   const every = Math.max(1, Number(f.everyMinutes) || 3) * 60e3;
   const turn = Math.floor(snap.now / every);
-  return { turn, scene: sceneFor(turn), into: snap.now - turn * every };
+  return { turn, scene: sceneFor(turn, mode === 'pre' || f.sillyInLive ? SCENES : CALM), into: snap.now - turn * every };
 }
 
 function clean(v) {
@@ -69,7 +76,8 @@ function clean(v) {
     everyMinutes: Math.max(1, Math.min(60, Number(b.everyMinutes) || DEFAULTS.everyMinutes)),
     from: md(b.from, DEFAULTS.from),
     to: md(b.to, DEFAULTS.to),
+    sillyInLive: b.sillyInLive === true,
   };
 }
 
-module.exports = { DEFAULTS, NAMES, SCENES, festiveFor, clean };
+module.exports = { DEFAULTS, NAMES, CALM, SCENES, festiveFor, clean };
