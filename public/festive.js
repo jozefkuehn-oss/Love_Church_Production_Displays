@@ -133,14 +133,17 @@ window.LCDFestive = (function () {
       '<path d="M22 78C18 142 44 168 92 168H204C242 168 262 146 258 106C242 126 224 122 206 122H96C66 122 54 106 50 78Z" fill="#c8322b"/><path d="M22 78C18 142 44 168 92 168H204C242 168 262 146 258 106" fill="none" stroke="' + gold + '" stroke-width="6" stroke-linecap="round"/><path d="M84 168V190M196 168V190M46 192H238C268 192 274 168 258 162" fill="none" stroke="' + gold + '" stroke-width="7" stroke-linecap="round"/>', '24vh') + snow(16);
   }
 
-  function elf(color, hat, box, bow, i) {
-    return '<g class="fx-hop" style="animation-delay:' + i * -0.21 + 's">' + ['', 1].map(function (late, n) {
-      return at(38 + n * 16, 112, '<g class="fx-leg' + (late ? ' late' : '') + '"><path d="M0 0V34" stroke="#fff" stroke-width="10"/><path d="M0 4v5M0 14v5M0 24v5" stroke="#c8322b" stroke-width="10"/><path d="M-6 33H8Q22 34 20 22Q28 42 12 44H-6Z" fill="' + hat + '"/><circle cx="21" cy="21" r="4" fill="#ffd97a"/></g>');
+  function elfBase(color, hat, front, still) {
+    return ['', 1].map(function (late, n) {
+      return at(38 + n * 16, 112, '<g class="' + (still ? '' : 'fx-leg') + (late ? ' late' : '') + '"><path d="M0 0V34" stroke="#fff" stroke-width="10"/><path d="M0 4v5M0 14v5M0 24v5" stroke="#c8322b" stroke-width="10"/><path d="M-6 33H8Q22 34 20 22Q28 42 12 44H-6Z" fill="' + hat + '"/><circle cx="21" cy="21" r="4" fill="#ffd97a"/></g>');
     }).join('') +
       '<path d="M26 74Q46 62 66 74L74 118L64 112L56 120L46 112L36 120L28 112L18 118Z" fill="' + color + '"/><path d="M23 98H69" stroke="#26332b" stroke-width="7"/><rect x="41" y="93" width="11" height="10" fill="#ffd97a"/>' +
       '<path d="M24 46L4 36L22 58Z" fill="#e0a883"/><circle cx="46" cy="50" r="24" fill="#f0c3a0"/><path d="M68 46L86 34L70 58Z" fill="#f0c3a0"/><circle cx="50" cy="48" r="3" fill="#1c120a"/><circle cx="62" cy="48" r="3" fill="#1c120a"/><circle cx="46" cy="57" r="4.5" fill="#e59a86"/><circle cx="66" cy="56" r="4" fill="#e59a86"/><path d="M51 60q6 6 11 0" fill="none" stroke="#7a3b2b" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path d="M22 40Q30 8 12-4Q58-10 70 40Z" fill="' + hat + '"/><circle cx="11" cy="-3" r="6" fill="#ffd97a"/><path d="M21 40H71" stroke="#fff" stroke-width="10" stroke-linecap="round"/>' +
-      '<g transform="translate(66 -14) scale(.9)">' + gift(0, 50, 44, box, bow) + '</g><path d="M34 82Q54 104 84 96" fill="none" stroke="' + color + '" stroke-width="12" stroke-linecap="round"/><circle cx="86" cy="95" r="7" fill="#f0c3a0"/></g>';
+      '<path d="M22 40Q30 8 12-4Q58-10 70 40Z" fill="' + hat + '"/><circle cx="11" cy="-3" r="6" fill="#ffd97a"/><path d="M21 40H71" stroke="#fff" stroke-width="10" stroke-linecap="round"/>' + front;
+  }
+  function elf(color, hat, box, bow, i) {
+    return '<g class="fx-hop" style="animation-delay:' + i * -0.21 + 's">' + elfBase(color, hat,
+      '<g transform="translate(66 -14) scale(.9)">' + gift(0, 50, 44, box, bow) + '</g><path d="M34 82Q54 104 84 96" fill="none" stroke="' + color + '" stroke-width="12" stroke-linecap="round"/><circle cx="86" cy="95" r="7" fill="#f0c3a0"/>') + '</g>';
   }
   function elves() {
     return cross('0 -20 660 180', 12, at(10, 0, elf('#1f8a4c', '#c8322b', '#6fc3ff', '#fff', 0)) + at(175, 0, elf('#c8322b', '#1f8a4c', '#EEE4D3', '#F0238D', 1)) + at(340, 0, elf('#1f8a4c', '#F0238D', '#c8322b', '#ffd97a', 2)) + at(505, 0, elf('#F0238D', '#1f8a4c', '#1f8a4c', '#fff', 3))) + snow(14);
@@ -218,7 +221,7 @@ window.LCDFestive = (function () {
     return out + snow(14);
   }
 
-  // Same order as "Play one now" in Settings (admin.js) and the count in server/festive.js.
+  // Same order as NAMES in server/festive.js. public/festive-more.js adds the rest.
   var SCENES = [function () { return snow(44); }, sleigh, fireplace, star, kings, manger, cocoa, elves, reindeer, snowballs, lights, train];
 
   function stop() {
@@ -244,5 +247,6 @@ window.LCDFestive = (function () {
     played = f.turn;
     play(f.scene);
   }
-  return { update: update };
+  var kit = { rnd: rnd, snow: snow, cross: cross, rise: rise, at: at, leg: leg, deer: deer, gift: gift, bigStar: bigStar, elfBase: elfBase };
+  return { update: update, scenes: SCENES, kit: kit };
 })();

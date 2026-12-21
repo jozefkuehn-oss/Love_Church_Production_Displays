@@ -2081,7 +2081,7 @@
         <div class="grid2"><label>Every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes)}"></label>
         <label>First day (MM-DD)<input id="c_fxf" value="${esc(fx.from)}"></label>
         <label>Last day (MM-DD)<input id="c_fxt" value="${esc(fx.to)}"></label></div>
-        <div class="row" style="flex-wrap:wrap"><span class="dim">Play one now:</span>${['Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train'].map((n, i) => `<button class="small" data-fx="${i}">${n}</button>`).join('')}</div></div>
+        <p class="dim" style="margin:0">They play in a shuffled order. Play one now:</p><div class="row" style="flex-wrap:wrap">${(c.festiveNames || []).map((n, i) => `<button class="small" data-fx="${i}">${n}</button>`).join('')}</div></div>
 
       <div class="card" style="margin-top:14px"><h2 style="margin:0">Planning Center</h2>
         <p class="dim">A Planning Center admin creates a Personal Access Token at api.planningcenteronline.com (Developers → Personal Access Tokens) and enters the Client ID (Application ID) and Secret here. The Secret starts with pco_pat_. Read-only.</p>

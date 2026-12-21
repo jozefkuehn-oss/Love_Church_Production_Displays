@@ -355,3 +355,83 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor
 @keyframes fxballr { 0% { opacity: 1; transform: translate(60vw, 40vh) scale(.5); } 95% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) scale(1.3); } }
 .fx-splat { width: 100%; height: 100%; animation: fxsplat 2.6s ease-in both; }
 @keyframes fxsplat { 0% { opacity: 0; transform: scale(.3); } 6%, 45% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: translateY(6vh) scale(.9, 1.15); } }
+/* festive-more.js */
+.fx-in { animation: fxin .7s ease-out both; }
+@keyframes fxin { from { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+.fx-note { opacity: 0; animation: fxnote 3.5s ease-out infinite; }
+@keyframes fxnote { 0% { opacity: 0; transform: translate(0, 26px) rotate(-8deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -66px) rotate(12deg); } }
+.fx-wing { animation: fxwing 1.1s ease-in-out infinite alternate; }
+@keyframes fxwing { from { transform: scale(1, 1); } to { transform: scale(.9, 1.1); } }
+.fx-sing { animation: fxsing .7s ease-in-out infinite alternate; }
+@keyframes fxsing { from { transform: scale(1, .4); } to { transform: scale(1, 1.2); } }
+.fx-hover { animation: fxhover 1.9s ease-in-out infinite alternate; }
+@keyframes fxhover { from { transform: translateY(4px); } to { transform: translateY(-6px); } }
+.fx-glide { animation: fxglide 1.7s ease-in-out infinite alternate; }
+@keyframes fxglide { from { transform: translateX(-14px) rotate(-3deg); } to { transform: translateX(18px) rotate(3deg); } }
+.fx-spread { position: absolute; left: 0; bottom: 18vw; width: 100vw; height: 0; animation: fxshow 14.5s ease-in-out both; }
+.fx-spread .fx-spark { top: auto; }
+@keyframes fxshow { 0%, 100% { opacity: 0; } 14%, 88% { opacity: 1; } }
+.fx-tip { animation: fxtip 2.4s ease-in-out both; }
+@keyframes fxtip { 0%, 100% { transform: none; } 30%, 65% { transform: translate(16px, -20px) rotate(28deg); } }
+.fx-lid { animation: fxlid .9s ease-out both; }
+@keyframes fxlid { from { transform: none; } to { transform: translate(120px, -34px) rotate(58deg); } }
+.fx-hang { position: absolute; top: 0; width: 6vw; animation: fxhang 14.5s ease-in-out both; }
+@keyframes fxhang { 0%, 100% { transform: translateY(-60vh); } 11% { transform: translateY(2vh); } 14%, 90% { transform: translateY(0); } }
+.fx-swing { position: relative; height: 100%; transform-origin: 50% 0; animation: fxswing 2.2s ease-in-out infinite alternate; }
+@keyframes fxswing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.fx-swing span { position: absolute; left: 50%; top: 0; bottom: 6.6vw; width: 2px; background: #ffd97a; }
+#festive .fx-swing svg { position: absolute; left: 0; bottom: 0; width: 6vw; height: 6.96vw; }
+.fx-corner { position: absolute; width: 24vw; height: 24vw; }
+.fx-frost { width: 100%; height: 100%; transform-origin: 0 0; animation: fxfrost 14s ease-out both; }
+@keyframes fxfrost { 0% { opacity: 0; transform: scale(.25); } 30%, 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.03); } }
+.fx-chill { position: absolute; top: 0; right: 0; bottom: 0; left: 0; box-shadow: inset 0 0 9vw rgba(190, 225, 255, .5); animation: fxshow 14.5s ease-in-out both; }
+.fx-out { animation: fxout .1s linear both; }
+@keyframes fxout { from { opacity: 1; } to { opacity: 0; } }
+.fx-swap { animation: fxswap .1s linear both; }
+@keyframes fxswap { from { opacity: 0; } to { opacity: 1; } }
+.fx-crumb { animation: fxcrumb 1s ease-in both; }
+@keyframes fxcrumb { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, 90px); } }
+.fx-drink { animation: fxdrink 4s ease-in-out both; }
+@keyframes fxdrink { from { transform: scale(1, 1); } to { transform: scale(.94, .3); } }
+.fx-pan { animation: fxpan 2.6s ease-in-out infinite alternate; }
+@keyframes fxpan { from { transform: rotate(5deg) scale(.86, 1); } to { transform: rotate(-9deg) scale(1.06, 1); } }
+.fx-fader { animation: fxfader 1.5s ease-in-out infinite alternate; }
+@keyframes fxfader { from { transform: translateY(20px); } to { transform: translateY(-20px); } }
+.fx-meter { animation: fxmeter .45s ease-in-out infinite alternate; }
+@keyframes fxmeter { from { transform: scale(1, .25); } to { transform: scale(1, 1); } }
+.fx-take { opacity: 0; animation: fxtake 7.2s steps(1) infinite; }
+@keyframes fxtake { 0% { opacity: 1; } 16.6%, 100% { opacity: 0; } }
+.fx-point { animation: fxpoint 1.2s ease-in-out infinite alternate; }
+@keyframes fxpoint { from { transform: rotate(14deg); } to { transform: rotate(-16deg); } }
+.fx-clap { animation: fxclap 2s ease-in both; }
+@keyframes fxclap { 0%, 80% { transform: rotate(-24deg); } 92% { transform: rotate(0deg); } 95% { transform: rotate(-3deg); } 100% { transform: rotate(0deg); } }
+.fx-truss { position: absolute; left: 0; top: 0; width: 100vw; animation: fxlights 14.5s ease-in-out both; }
+#festive .fx-truss > svg { height: 1.4vw; }
+@keyframes fxsweep { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+.fx-mover { position: absolute; top: .8vw; width: 3.6vw; height: 4.05vw; }
+.fx-sweep { position: relative; height: 100%; transform-origin: 50% 10%; animation: fxsweep 2.8s ease-in-out infinite alternate; }
+.fx-sweep b { position: absolute; left: -4.2vw; top: 3.2vw; width: 12vw; height: 46vw; -webkit-clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%); clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%); }
+#festive .fx-sweep svg { position: relative; }
+.fx-hangin { animation: fxhangin 1.8s ease-out both; }
+@keyframes fxhangin { from { transform: translate(-66px, 74px) rotate(28deg); } to { transform: none; } }
+.fx-tape { position: absolute; left: 0; bottom: 1vw; width: 100vw; height: 2.6vw; overflow: hidden; animation: fxtape 9s linear .4s both; }
+@keyframes fxtape { from { transform: translateX(-104vw); } to { transform: translateX(0); } }
+.fx-tape div { height: 100%; animation: fxuntape 9s linear .4s both; }
+@keyframes fxuntape { from { transform: translateX(104vw); } to { transform: translateX(0); } }
+.fx-tape b { display: block; height: 100%; background: repeating-linear-gradient(120deg, #c8322b 0, #c8322b 2vw, #fff 2vw, #fff 4vw); }
+.fx-roll { position: absolute; left: -4.5vw; bottom: .9vw; width: 9vw; height: 9vw; animation: fxroll 9s linear .4s both; }
+@keyframes fxroll { from { transform: translateX(-4vw); } to { transform: translateX(106vw); } }
+.fx-gentle { top: -14vh; animation-name: fxgentle; }
+@keyframes fxgentle { from { transform: translate(0, 0) rotate(-14deg); } to { transform: translate(14vw, 124vh) rotate(18deg); } }
+.fx-stick { animation: fxstick .28s ease-in-out infinite alternate; }
+@keyframes fxstick { from { transform: rotate(-22deg); } to { transform: rotate(8deg); } }
+.fx-strum { animation: fxstrum .4s ease-in-out infinite alternate; }
+@keyframes fxstrum { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.fx-ring { animation: fxring .5s ease-in-out infinite alternate; }
+@keyframes fxring { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
+.fx-toot { animation: fxtoot .9s ease-in-out infinite alternate; }
+@keyframes fxtoot { from { transform: rotate(2deg); } to { transform: rotate(-3deg); } }
+.fx-play { animation: fxplay .25s ease-in-out infinite alternate; }
+@keyframes fxplay { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+.fx-ripple { opacity: 0; transform-origin: 150px 96px; animation: fxripple 2.2s ease-out infinite; }
+@keyframes fxripple { 0% { opacity: .8; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.35); } }
