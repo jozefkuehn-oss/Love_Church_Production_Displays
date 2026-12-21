@@ -329,8 +329,8 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: 71 tempo; reverent, adoring throne-room worship. Opens soft on piano, electric guitar and pad, then fills in with kick and snare on the second verse. Breaks down to a free-worship interlude. The bridge ("day and night") builds gradually into a big drum fill and all-in final choruses.
 
 ## O Come All Ye Faithful / All Hail King Jesus
-- Progression (PCO: Garett & Kate, Key Gb, 79 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (PCO: Garett & Kate, Key Gb, 79 tempo, 4/4): Intro (Ambient Layers, Piano Plays Chorus Melody) → Verse 1 (Dropdown, Acoustic & Pad) → Pre-Chorus 1 (Add Soft Piano Melody) → Chorus 1 (Add Light Layers) → Turnaround (Band In, Medium Dynamics) → Verse 2 (Dropdown Slightly, Light Groove) → Pre-Chorus 2 (A Bit Bigger) → Chorus 1 (Bigger) → Interlude (Intro Line, Build Anticipation) → Chorus 2 (Bigger, Marching Snare Groove, Build Last Bar) → Chorus 3 (Bigger, Chord Hits, Build Last Bar) → Interlude → Bridge (Band In, Softly) → Refrain 1 → Bridge (Bigger, Slowly Build) → Refrain 1 (Open Up Groove) → Refrain 1 → Refrain 2 → Refrain 1 (Build Last Bar) → Chorus 4 → Vamp (Softly) → Outro (Add Acoustic Guitar, Hold Last Chord) → Ending
+- Feel: 79 tempo; reverent, adoring carol that opens into corporate worship. Starts intimate on acoustic and pad, then grows chorus by chorus into a marching snare and chord hits. Resets soft at the bridge and builds into open, repeated "Holy" refrains. Chorus 4 declares "All hail King Jesus," then a soft vamp leads to a tender "O come, let us adore Him" close. Co-led, so plan for two-shots.
 
 ## [Shortened] Touch of Heaven
 - Progression (PCO: David Funk, Key G, 67.5 tempo, 4/4): Needs progression
@@ -349,20 +349,24 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 - Feel: Needs feel
 
 ## O Come O Come Emmanuel (The Lord Is With Me)
-- Progression (PCO: Red Rocks Worship, Key Bbm, 79 tempo, 6/8): Needs progression
-- Feel: Needs feel
+- Progression (PCO: Red Rocks Worship, Key Bbm, 79 tempo, 6/8): Intro (Piano, Strings & Keys) → Verse 1 → Chorus → Vamp (2 Bars) → Verse 2 (All In, Tom Groove) → Chorus (Increase Dynamics, Add Snare) → Chorus → Interlude (Driving Snare) → Bridge (Tom Groove, Increase Dynamics) → Bridge (Bigger, Slowly Build) → Refrain x2 (Full Groove, High Dynamics) → Chorus (Full Groove) → Chorus (Build 2nd Half) → Refrain x2 → Ending
+- Feel: 79 tempo, 6/8; haunting, minor-key hymn that turns into a declaration. Quiet, longing first verse on piano and strings, then a steady climb: tom groove, snare, driving snare. The bridge builds into full-groove refrains, and the energy stays at the top through the last chorus and refrains before a held final chord.
 
 ## We Wish You A Timeless Christmas
 - Progression (PCO: Israel and New Breed, Key F, 114 tempo, 4/4): Needs progression
 - Feel: Needs feel
 
 ## It Came Upon The Midnight Clear
-- Progression (PCO: Central Live, Key C, 83 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (PCO: Central Live, Key C, 83 tempo, 4/4): Verse 1 (Pad & Strings, Softly) → Interlude → Chorus → Vamp (Dropout) → Verse 2 → Instrumental (Cello & Violin Melodic Line) → Verse 3 → Chorus (Snare Roll Groove) → Chorus → Verse 4 (Dropdown) → Refrain (All In, Snare Roll Groove) → Refrain → Bridge (Build) → Bridge (Build, Key Change Up a Half Step Last 2 Bars) → Bridge (All In, Drums Groove In) → Bridge x3 → Refrain (Breakdown, Tom-Driven Groove) → Bridge → Verse 5 (Dropdown to Pad & Strings Only) → Ending
+- Feel: 83 tempo; hushed, cinematic carol that grows into a big celebration. Opens on pad and strings with no intro, and cello and violin carry the instrumental. A snare roll groove lifts the choruses, then Verse 4 drops down before the all-in refrains. The "Joy to the world" bridge builds through a key change into a full drum groove, then it falls back to pad and strings for a quiet close.
 
 ## His Name Shall Be (Isaiah 9)
-- Progression (PCO: Charity Gayle, Key Eb, 72 tempo, 4/4): Needs progression
-- Feel: Needs feel
+- Progression (PCO: Charity Gayle, Key Eb, 72 tempo, 4/4): Intro (Keys & Electric Guitar Only, Softly) → Verse 1 (Fewer Layers) → Verse 2 → Vamp (1 Bar) → Chorus (Add Guitars, Softly) → Vamp (1 Bar) → Verse 3 (All In, Tom Groove, No Snare) → Verse 4 (Quarter-Note Kick) → Chorus (Bigger, Add Snare) → Instrumental (Breakdown, Keys & Strings) → Bridge 1 (Strings Out) → Bridge 2 (Add Cymbals, Bass & Guitars, Softly) → Bridge 3 (All In, Tom Groove & Snare) → Bridge 4 (More Snare Hits, Driving Kick) → Vamp (1 Bar, Building) → Chorus (Hits Bars 1–3, Build Bar 4, Full Groove Bar 5) → Chorus (Full Groove) → Tag → Tag (2 Hits, Ritard) → Ending
+- Feel: 72 tempo; slow, wide, awe-filled build around the names of Jesus. Starts nearly bare on keys and electric guitar, and the band comes in on a tom groove at Verse 3. The four-part bridge resets to almost nothing, then climbs into the two biggest choruses. Watch for the band hits at the top of the third chorus and the two hits and slowdown on the last tag.
+
+## His Name Shall Be (Interlude)
+- Progression (Love Church band arrangement, Key Eb, 114 tempo, 4/4; instrumental, 3:44): Intro (Free Time, Ambient Pad) → Loop x4 (Time In, Half-Time Pulse) → Turnaround (2 Bars) → Breakdown → Loop x5 (Fuller) → Ending (Let Ring into His Name Shall Be)
+- Feel: 114 tempo, felt in half-time; ambient instrumental bed for the story video. No vocals planned and never loud. Drifts in without a pulse, settles into a soft loop, drops out briefly, then returns fuller before ringing into His Name Shall Be at 72.
 
 ## What A Miracle Feels Like (Live)
 - Progression (PCO: Tauren Wells, Key Ab, 75 tempo, 4/4): Needs progression
