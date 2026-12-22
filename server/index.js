@@ -980,6 +980,13 @@ app.post('/api/festive/test', auth.requireAdmin, (req, res) => {
   ok(res);
 });
 
+// The Christmas card saves by itself, without the ProPresenter reconnect a full settings save does.
+app.put('/api/festive', auth.requireAdmin, (req, res) => {
+  config.data.festive = festive.clean(req.body);
+  config.saveNow();
+  ok(res, config.data.festive);
+});
+
 app.put('/api/config', auth.requireAdmin, (req, res) => {
   const body = req.body || {};
   for (const [a, b] of SECRET_FIELDS) if (body[a] && body[a][b] === MASK) body[a][b] = config.data[a][b];

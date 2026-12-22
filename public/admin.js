@@ -2090,7 +2090,7 @@
         <div class="grid2"><label>Every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes)}"></label>
         <label>First day (MM-DD)<input id="c_fxf" value="${esc(fx.from)}"></label>
         <label>Last day (MM-DD)<input id="c_fxt" value="${esc(fx.to)}"></label></div>
-        <p class="dim" style="margin:0">They play in a shuffled order. Play one now:</p><div class="row" style="flex-wrap:wrap">${(c.festiveNames || []).map((n, i) => `<button class="small" data-fx="${i}">${n}</button>`).join('')}</div></div>
+        <p class="dim" style="margin:0">Changes in this card save right away. They play in a shuffled order. Play one now:</p><div class="row" style="flex-wrap:wrap">${(c.festiveNames || []).map((n, i) => `<button class="small" data-fx="${i}">${n}</button>`).join('')}</div></div>
 
       <div class="card" style="margin-top:14px"><h2 style="margin:0">Planning Center</h2>
         <p class="dim">A Planning Center admin creates a Personal Access Token at api.planningcenteronline.com (Developers → Personal Access Tokens) and enters the Client ID (Application ID) and Secret here. The Secret starts with pco_pat_. Read-only.</p>
@@ -2129,12 +2129,15 @@
       viewSettings();
     };
     $$('[data-fx]').forEach((b) => (b.onclick = () => api('/api/festive/test', { body: { scene: Number(b.dataset.fx) } }).then(() => toast('Playing on the screens (not in Preshow)')).catch(fail)));
+    // These save as soon as they change; the Save button is far down the page.
+    const fxNow = () => ({ enabled: $('#c_fx').checked, sillyInLive: $('#c_fxs').checked, everyMinutes: Number($('#c_fxe').value) || 3, from: $('#c_fxf').value.trim(), to: $('#c_fxt').value.trim() });
+    ['#c_fx', '#c_fxs', '#c_fxe', '#c_fxf', '#c_fxt'].forEach((id) => ($(id).onchange = () => api('/api/festive', { method: 'PUT', body: fxNow() }).then(() => toast('Christmas animations saved')).catch(fail)));
     $('#c_save').onclick = async () => {
       const lines = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
       const body = {
         sampleMode: $('#c_sample').checked,
         midweek: $('#c_midweek').checked,
-        festive: { enabled: $('#c_fx').checked, sillyInLive: $('#c_fxs').checked, everyMinutes: Number($('#c_fxe').value) || 3, from: $('#c_fxf').value.trim(), to: $('#c_fxt').value.trim() },
+        festive: fxNow(),
         demoStart: $('#c_demo').value,
         campusLabel: $('#c_campus').value,
         timezone: $('#c_tz').value,
