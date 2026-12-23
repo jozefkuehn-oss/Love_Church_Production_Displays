@@ -8,6 +8,8 @@ window.LCDFestive = (function () {
   var START_WITHIN = 30000; // a held-back scene can still start this late
   var layer = null;
   var endTimer = null;
+  var seenTimer = null;
+  var onPlayed = null;
   var played = null;
   var scene = null;
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
@@ -230,6 +232,7 @@ window.LCDFestive = (function () {
     var old = layer;
     layer = null;
     clearTimeout(endTimer);
+    clearTimeout(seenTimer); // cut short: doesn't count as played
     old.style.opacity = '0';
     setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 400);
   }
@@ -237,9 +240,11 @@ window.LCDFestive = (function () {
     stop();
     layer = document.createElement('div');
     layer.id = 'festive';
-    layer.innerHTML = SCENES[n % SCENES.length](snap);
+    var fn = SCENES[n % SCENES.length];
+    if (fn.ms) layer.className = 'fx-long'; // the team elves stay up longer
+    layer.innerHTML = fn(snap);
     document.body.appendChild(layer);
-    endTimer = setTimeout(stop, LENGTH);
+    endTimer = setTimeout(stop, fn.ms || LENGTH);
   }
   // Called after every snapshot is drawn.
   function update(f, snap) {
@@ -249,7 +254,8 @@ window.LCDFestive = (function () {
     played = f.turn;
     scene = f.scene;
     play(f.scene, snap);
+    if (onPlayed && snap && snap.date) seenTimer = setTimeout(function () { onPlayed({ date: snap.date.key, turn: f.turn, scene: f.scene }); }, 12000);
   }
   var kit = { rnd: rnd, snow: snow, cross: cross, rise: rise, at: at, leg: leg, deer: deer, gift: gift, bigStar: bigStar, elfBase: elfBase };
-  return { update: update, scenes: SCENES, kit: kit };
+  return { onPlayed: function (fn) { onPlayed = fn; }, update: update, scenes: SCENES, kit: kit };
 })();

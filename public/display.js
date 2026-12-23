@@ -222,6 +222,14 @@
       } catch (e) {}
     }
   }
+  // Tell the server a Christmas animation really played here, so the team elves
+  // it still owes tonight stay first in line (server/festive.js).
+  if (window.LCDFestive) {
+    window.LCDFestive.onPlayed(function (p) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'festive-played', date: p.date, turn: p.turn, scene: p.scene }));
+    });
+  }
+
   function connect() {
     const nm = store.get('lcd_name');
     ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?profile=${encodeURIComponent(profileId)}&device=${encodeURIComponent(device)}${nm ? '&name=' + encodeURIComponent(nm) : ''}${params.get('stream') === '1' ? '&stream=1' : ''}`);

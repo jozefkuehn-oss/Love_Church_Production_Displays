@@ -1485,6 +1485,7 @@ wss.on('connection', (ws, req) => {
       ws.delays = (ws.delays || []).concat(ms).slice(-10);
     }
     // Keep-awake status from public/keepawake.js (shown in Admin → Displays).
+    if (m && m.type === 'festive-played' && festive.played(db.data.festiveNights, String(m.date), m.turn, m.scene)) db.save();
     if (m && m.type === 'keepawake' && typeof m.status === 'string') ws.keepAwake = m.status.slice(0, 120);
   });
   if (device) {
@@ -1511,6 +1512,12 @@ wss.on('connection', (ws, req) => {
   sendTo(ws, ws.isStream ? engine.snapshot(undefined, streamLeadMs()) : engine.snapshot());
 });
 
+// Which Christmas animations have played tonight (server/festive.js).
+function festiveNight() {
+  const call = engine.firstCallToday();
+  return { store: (db.data.festiveNights = db.data.festiveNights || {}), callMs: call && call.ms, save: () => db.save() };
+}
+
 function sendTo(ws, snap) {
   const p = db.data.profiles[ws.profile];
   if (!p) return ws.send(JSON.stringify({ type: 'missing', profile: ws.profile }));
@@ -1523,7 +1530,7 @@ function sendTo(ws, snap) {
     JSON.stringify({
       type: 'snapshot',
       sentAt: Date.now(), // the screen echoes this back once drawn (see ws 'message')
-      festive: festive.festiveFor(config.data.festive, festiveTest, snap, mode, snap.midweek || ws.profile === 'midweek'),
+      festive: festive.festiveFor(config.data.festive, festiveTest, snap, mode, snap.midweek || ws.profile === 'midweek', festiveNight()),
       profile: { id: ws.profile, name: src.name, location: p.location || '', mode, style: src.style || {}, layout: src.layouts[mode] || src.layouts.live },
       snap,
     })

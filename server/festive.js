@@ -22,29 +22,80 @@ const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production 
 NAMES.push(...SILLY, ...TEAM);
 const SCENES = NAMES.length;
 
-// Shuffled so each Encounter gets a different mix. Every scene plays once
-// before any repeats, and every screen works out the same order.
-const decks = {}; // how many scenes -> { round, order }
-function sceneFor(turn, count) {
-  const round = Math.floor(turn / count);
-  if (!decks[count] || decks[count].round !== round) {
-    let seed = round >>> 0;
-    const rand = () => {
-      seed = (seed + 0x6d2b79f5) >>> 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    const order = Array.from({ length: count }, (n, i) => i);
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    decks[count] = { round, order };
+const FIRST_TEAM = CALM + SILLY.length;
+const TEAM_ALL = TEAM.map((n, i) => FIRST_TEAM + i);
+const TEAM_ROLES = 4; // worship, broadcast, production, host sleigh: same faces all night, so once a night
+const TEAM_MIXED = TEAM_ALL.slice(TEAM_ROLES); // pick different people every time, so they may repeat
+
+const shuffled = (list) => {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  return decks[count].order[turn % count];
+  return a;
+};
+const range = (n) => Array.from({ length: n }, (x, i) => i);
+
+// The night's plan. From call time on, the team elves go first until every one
+// of them has played once. After that: two of the others, then a team elf one
+// that mixes faces, and so on. `store` is kept in db.json by date, so a restart
+// doesn't start the night over.
+//   done:  team elves a screen has confirmed playing (see played())
+//   picks: which scene each recent turn got, so all screens show the same one
+//   bags:  shuffled scenes still to come; nothing repeats until its bag is empty
+function nightFor(store, date) {
+  if (!store[date]) {
+    for (const k of Object.keys(store).sort().slice(0, -2)) delete store[k]; // keep a few days
+    store[date] = { done: [], picks: {}, bags: {}, since: 0, call: null };
+  }
+  return store[date];
 }
-const TEST_MS = 30e3;
+function draw(night, bag, list) {
+  if (!(night.bags[bag] || []).length) night.bags[bag] = shuffled(list);
+  return night.bags[bag].shift();
+}
+function pick(night, turn, calmOnly, teamTurn) {
+  const key = (calmOnly ? 'c' : 'a') + turn;
+  if (key in night.picks) return night.picks[key];
+  const left = teamTurn ? TEAM_ALL.filter((n) => !night.done.includes(n)) : [];
+  let scene;
+  if (calmOnly) scene = draw(night, 'calm', range(CALM));
+  else if (left.length) {
+    // One that was held back (a message was up) goes to the back of the line.
+    const tries = (night.tries = night.tries || {});
+    scene = left.sort((a, b) => (tries[a] || 0) - (tries[b] || 0) || a - b)[0];
+    tries[scene] = (tries[scene] || 0) + 1;
+  } else if (teamTurn && night.since >= 2) {
+    scene = draw(night, 'mixed', TEAM_MIXED);
+    night.since = 0;
+  } else {
+    scene = draw(night, 'others', range(FIRST_TEAM));
+    night.since += 1;
+  }
+  night.picks[key] = scene;
+  const keys = Object.keys(night.picks);
+  if (keys.length > 8) delete night.picks[keys[0]];
+  return scene;
+}
+// A screen says it showed this turn's scene (public/display.js). -> true if that's news
+function played(store, date, turn, scene) {
+  const night = store && store[date];
+  if (!night || !TEAM_ALL.includes(scene) || night.picks['a' + turn] !== scene || night.done.includes(scene)) return false;
+  night.done.push(scene);
+  return true;
+}
+// Team elves start at the day's first call time, or earlier if that's what it
+// takes to fit all of them in before the first preshow.
+function teamTime(night, snap, every, callMs) {
+  if (callMs && (!night.call || callMs < night.call)) night.call = callMs; // PCO drops call times once they pass
+  if (night.done.length) return true;
+  const end = (snap.preshow && snap.preshow.startMs) || (snap.nextEncounter && snap.nextEncounter.startMs) || 0;
+  const latest = end ? end - (TEAM_ALL.length + 2) * every : 0;
+  const from = Math.min(night.call || Infinity, latest || Infinity);
+  return from === Infinity || snap.now >= from;
+}
+const TEST_MS = 60e3;
 const PRESHOW_GUARD_MS = 60e3; // nothing starts or runs in the last minute before preshow
 
 function inSeason(f, dateKey) {
@@ -60,7 +111,8 @@ function inPreshow(snap, mode) {
 }
 
 // What to tell a screen: { turn, scene, into } or null (nothing; stop if playing).
-function festiveFor(settings, test, snap, mode, midweek, realNow = Date.now()) {
+// night: { store, callMs, save } from server/index.js.
+function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.now()) {
   if (inPreshow(snap, mode)) return null;
   // "Play one now" in Settings also works midweek and out of season.
   if (test && realNow - test.at < TEST_MS) return { turn: 'test-' + test.at, scene: test.scene, into: realNow - test.at };
@@ -68,7 +120,13 @@ function festiveFor(settings, test, snap, mode, midweek, realNow = Date.now()) {
   if (!f.enabled || midweek || !['pre', 'live'].includes(mode) || !inSeason(f, snap.date && snap.date.key)) return null;
   const every = Math.max(1, Number(f.everyMinutes) || 3) * 60e3;
   const turn = Math.floor(snap.now / every);
-  return { turn, scene: sceneFor(turn, mode === 'pre' || f.sillyInLive ? SCENES : CALM), into: snap.now - turn * every };
+  const n = nightFor(night.store, snap.date.key);
+  const calmOnly = !(mode === 'pre' || f.sillyInLive);
+  const fresh = !((calmOnly ? 'c' : 'a') + turn in n.picks);
+  const teamTurn = !calmOnly && ((snap.people && Object.values(snap.people).some((g) => g && g.length)) || false) && teamTime(n, snap, every, night.callMs);
+  const scene = pick(n, turn, calmOnly, teamTurn);
+  if (fresh && night.save) night.save();
+  return { turn, scene, into: snap.now - turn * every };
 }
 
 function clean(v) {
@@ -83,4 +141,4 @@ function clean(v) {
   };
 }
 
-module.exports = { DEFAULTS, NAMES, CALM, SCENES, festiveFor, clean };
+module.exports = { DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean };

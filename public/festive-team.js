@@ -218,7 +218,7 @@
       return bare(p, i, { front: '<g transform="scale(' + dir + ' 1)">' + swing('fx-throw', 24, -74, sleeve(i, 'M0 0L18-32') + mitt(19, -35) + dot(21, -46, 9, '#fff'), (-i * 0.37).toFixed(2)) + sleeve(i, 'M-24-72L-38-54') + mitt(-39, -52) + '</g>' });
     };
     // Balls arc over the gap and burst on the other side's fort.
-    var balls = each(12, function (i) { var left = i % 2 === 0, from = left ? 116 + (i % 4) * 58 : w - 116 - (i % 4) * 58, to = left ? w / 2 + gap / 2 + 24 + (i % 3) * 70 : w / 2 - gap / 2 - 24 - (i % 3) * 70, late = (1.4 + i * 0.95).toFixed(2); return at(from, -112, '<g class="fx-lobx" style="--dx:' + (to - from).toFixed(0) + 'px;animation-delay:' + late + 's"><g class="fx-loby" style="animation-delay:' + late + 's">' + dot(0, 0, 12, '#fff') + '</g></g>') + at(to, -44, anim('fx-poofs', each(9, function (n) { var a = n / 9 * Math.PI * 2; return dot((Math.cos(a) * 24).toFixed(0), (Math.sin(a) * 16).toFixed(0), 6, '#fff'); }), (+late + 1.05).toFixed(2))); });
+    var balls = each(20, function (i) { var left = i % 2 === 0, from = left ? 116 + (i % 4) * 58 : w - 116 - (i % 4) * 58, to = left ? w / 2 + gap / 2 + 24 + (i % 3) * 70 : w / 2 - gap / 2 - 24 - (i % 3) * 70, late = (2 + i * 0.98).toFixed(2); return at(from, -112, '<g class="fx-lobx" style="--dx:' + (to - from).toFixed(0) + 'px;animation-delay:' + late + 's"><g class="fx-loby" style="animation-delay:' + late + 's">' + dot(0, 0, 12, '#fff') + '</g></g>') + at(to, -44, anim('fx-poofs', each(9, function (n) { var a = n / 9 * Math.PI * 2; return dot((Math.cos(a) * 24).toFixed(0), (Math.sin(a) * 16).toFixed(0), 6, '#fff'); }), (+late + 1.05).toFixed(2))); });
     return panel(w, 300, 46, 0.08, function (pad, W) { return list.map(function (p, i) { return at(x(i), -14, thrower(p, i)); }).join('') + fort(0, half * 116) + fort(half * 116 + gap, w) + '<rect x="' + (-pad) + '" y="-4" width="' + W + '" height="60" fill="#f4f8fc"/>' + list.map(function (p, i) { return at(x(i), 2, label(p)); }).join('') + balls; }, 30);
   }
   function skate(snap) {
@@ -285,5 +285,5 @@
     }, 8);
   }
 
-  [worship, broadcast, production, sleigh, parade, sled, choir, workshop, snowballFight, skate, trainRide, trimming, stockings, globes, popUp, dance].forEach(function (s) { F.scenes.push(s); });
+  [worship, broadcast, production, sleigh, parade, sled, choir, workshop, snowballFight, skate, trainRide, trimming, stockings, globes, popUp, dance].forEach(function (s) { s.ms = 24000; F.scenes.push(s); });
 })();

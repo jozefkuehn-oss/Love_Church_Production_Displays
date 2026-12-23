@@ -169,7 +169,9 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   preshow warning in the screen's message bar holds one back or ends it. The 16 silly ones (SILLY) are
   **Pre-Encounter only** unless the Settings checkbox (`festive.sillyInLive`) is on.
   Same for the 16 **team elves** (TEAM): cartoon elves with the photo faces of whoever is serving at that Encounter, in
-  their real roles (`snap.people`). Face positions: `server/seed/faces.json` (`photos.faceFor`). Keep faces off
+  their real roles (`snap.people`), 24 s instead of 15. Every night, from call time (or earlier if needed to fit
+  before preshow), all 16 play first; a screen reports each one that really played (`festive-played`,
+  `db.festiveNights`). Then two others, one face-mixing team scene, and so on. The first 4 (real roles) play once a night. Face positions: `server/seed/faces.json` (`photos.faceFor`). Keep faces off
   the joke scenes.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
   messages + all mics/IEMs + speaking mics; producers more; Recording the 11:45 =
