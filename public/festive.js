@@ -236,13 +236,13 @@ window.LCDFestive = (function () {
     old.style.opacity = '0';
     setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 400);
   }
-  function play(n, snap) {
+  function play(n, snap, turn) {
     stop();
     layer = document.createElement('div');
     layer.id = 'festive';
     var fn = SCENES[n % SCENES.length];
     if (fn.ms) layer.className = 'fx-long'; // the team elves stay up longer
-    layer.innerHTML = fn(snap);
+    layer.innerHTML = fn(snap, turn);
     document.body.appendChild(layer);
     endTimer = setTimeout(stop, fn.ms || LENGTH);
   }
@@ -253,7 +253,7 @@ window.LCDFestive = (function () {
     if (f.turn === played || f.into > START_WITHIN) return;
     played = f.turn;
     scene = f.scene;
-    play(f.scene, snap);
+    play(f.scene, snap, f.turn);
     if (onPlayed && snap && snap.date) seenTimer = setTimeout(function () { onPlayed({ date: snap.date.key, turn: f.turn, scene: f.scene }); }, 12000);
   }
   var kit = { rnd: rnd, snow: snow, cross: cross, rise: rise, at: at, leg: leg, deer: deer, gift: gift, bigStar: bigStar, elfBase: elfBase };

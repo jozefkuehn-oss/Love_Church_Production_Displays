@@ -163,15 +163,15 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   for that screen. A Vega app likely wouldn't help. A woken or restarted Vega stick still lands on the
   home screen; someone has to reopen the dashboard.
 - **Messages** clear after 1 minute by default.
-- **Christmas animations** (Dec 21, 2026; `server/festive.js` decides when, `public/festive.js` draws): 75 scenes
-  (names in `server/festive.js`, art in `public/festive.js` + `public/festive-more.js` + `public/festive-silly.js` + `public/festive-team.js`; same order in both), shuffled, every 3 min on all screens together, Dec 1–31 (Settings → Christmas animations). Only
+- **Christmas animations** (Dec 21, 2026; `server/festive.js` decides when, `public/festive.js` draws): 89 scenes
+  (names in `server/festive.js`, art in `public/festive.js` + `public/festive-more.js` + `public/festive-extra.js` + `public/festive-silly.js` + `public/festive-team.js`; same order in both), shuffled, every 3 min on all screens together, Dec 1–31 (Settings → Christmas animations). Only
   Pre-Encounter and Live: never Preshow (or the minute before it) or Midweek. A message, mic change or
   preshow warning in the screen's message bar holds one back or ends it. **Everything plays in Pre-Encounter and Live,
   nothing in Preshow** (Jozef, Dec 23). Unticking the Settings checkbox (`festive.sillyInLive`) keeps the 16 silly ones (SILLY)
   and the team elves out of Live.
-  The 16 **team elves** (TEAM) pause from 5 min before the start until Live (Jozef: 5:30-6:25 for a 6:30): cartoon elves with the photo faces of whoever is serving at that Encounter, in
+  The 25 **team elves** (TEAM) pause from 5 min before the start until Live (Jozef: 5:30-6:25 for a 6:30): cartoon elves with the photo faces of whoever is serving at that Encounter, in
   their real roles (`snap.people`), 24 s instead of 15. Every night, from call time (or earlier if needed to fit
-  before preshow), all 16 play first; a screen reports each one that really played (`festive-played`,
+  before preshow), all 25 play first; a screen reports each one that really played (`festive-played`,
   `db.festiveNights`). Then two others, one face-mixing team scene, and so on. The first 4 (real roles) play once a night. Face positions: `server/seed/faces.json` (`photos.faceFor`). Keep faces off
   the joke scenes.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =

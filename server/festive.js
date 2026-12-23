@@ -3,12 +3,13 @@
 // Pre-Encounter and Live: never in Preshow, and not on the Midweek dashboard.
 // Every screen gets the same turn number, so they all play together.
 const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: true }; // month-day, both included
-// Same order as the scenes in public/festive.js, then public/festive-more.js.
+// Same order as the scenes in public/festive.js, festive-more.js, then festive-extra.js.
 const NAMES = [
   'Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train',
   'Angels and shepherds', 'Road to Bethlehem', 'Bethlehem at night', 'Advent candles', 'Snowman', 'Penguins', 'Gingerbread men', 'Ice skaters', 'Christmas tree', 'Ornaments', 'Presents', 'Frost', 'Gingerbread house', 'Cookies and milk',
   'Camera elf', 'Sound board elf', 'Reindeer crew', 'Elf director', 'Clapperboard', 'Moving lights', 'Elf hanging a light', 'Gaff tape', 'Snowman on comms',
   'Angel choir', 'Drummer boy', 'Snowman band', 'Handbells', 'Music notes', 'Trumpets', 'Piano elf', 'Studio mic',
+  'Cue the snow', 'Headset telephone', 'Shepherds running', 'Joy to the world', 'Names of Jesus',
 ];
 const CALM = NAMES.length; // the first ones play in Pre-Encounter and Live
 // Silly ones (public/festive-silly.js): they play in Live too unless sillyInLive is off.
@@ -18,7 +19,8 @@ const SILLY = [
 ];
 // Elves with the faces of the people serving at that Encounter
 // (public/festive-team.js). Same rule as the silly ones.
-const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride', 'Team: elf choir', 'Team: toy workshop', 'Team: snowball fight', 'Team: ice skating', 'Team: train ride', 'Team: tree trimming', 'Team: stockings', 'Team: snow globes', 'Team: pop-up presents', 'Team: dance party'];
+const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride', 'Team: elf choir', 'Team: toy workshop', 'Team: snowball fight', 'Team: ice skating', 'Team: train ride', 'Team: tree trimming', 'Team: stockings', 'Team: snow globes', 'Team: pop-up presents', 'Team: dance party',
+  'Team: Santa’s list', 'Team: rock paper scissors', 'Team: gingerbread', 'Team: nutcrackers', 'Team: reindeer', 'Team: advent calendar', 'Team: human tree', 'Team: elf of the night', 'Team: multiview takeover'];
 NAMES.push(...SILLY, ...TEAM);
 const SCENES = NAMES.length;
 

@@ -582,3 +582,27 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor
 @keyframes fxriselong { 0%, 100% { transform: translateY(105%); } 5%, 95% { transform: translateY(0); } }
 #festive.fx-long .fx-far { animation-duration: 23.5s; }
 #festive.fx-long .fx-flake { animation-iteration-count: 2; }
+/* festive-extra.js and the last team scenes */
+.fx-throwcue { animation: fxthrowcue .5s ease-out both; }
+@keyframes fxthrowcue { 0% { transform: rotate(-60deg); } 60% { transform: rotate(16deg); } 100% { transform: rotate(0); } }
+.fx-bank { position: absolute; left: -4vw; bottom: -1vw; width: 108vw; height: 6vw; border-radius: 50% 50% 0 0 / 70% 60% 0 0; background: #f4f8fc; animation: fxbank 14.5s ease-in-out both; }
+@keyframes fxbank { 0%, 30% { transform: translateY(8vw); } 75%, 92% { transform: translateY(0); } 100% { transform: translateY(8vw); } }
+.fx-cow { position: absolute; left: 102vw; bottom: 0; width: 20vw; height: 17.8vw; animation: fxcow 14.6s ease-in-out both; }
+@keyframes fxcow { 0%, 56% { transform: translateX(0) scaleX(-1); } 72%, 92% { transform: translateX(-31vw) scaleX(-1); } 100% { transform: translateX(-31vw) translateY(19vw) scaleX(-1); } }
+.fx-moo { position: absolute; left: 73vw; bottom: 20vw; padding: .5vw 1.6vw; border-radius: 1.2vw; background: #fff; color: #33241a; font-weight: 800; font-size: 2.6vw; opacity: 0; animation: fxmoo 2.8s ease-out 10.7s both; }
+@keyframes fxmoo { 0% { opacity: 0; transform: scale(.3); } 12%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+.fx-run { animation-duration: 11.5s; }
+.fx-run .fx-leg { animation-duration: .24s; }
+.fx-run .fx-leg.late { animation-delay: -.24s; }
+.fx-run .fx-hop { animation-duration: .24s; }
+.fx-drift { animation: fxdrift 14s linear both; }
+@keyframes fxdrift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+.fx-unroll { transform-origin: 0 0; }
+.fx-confetti { opacity: 0; animation: fxconfetti 4.5s linear 3 both; }
+@keyframes fxconfetti { 0% { opacity: 0; transform: translateY(0) rotate(0); } 8%, 88% { opacity: 1; } 100% { opacity: 0; transform: translate(24px, 410px) rotate(620deg); } }
+.fx-door { animation: fxdoor .8s ease-in-out both; }
+@keyframes fxdoor { from { transform: scaleX(1); } to { transform: scaleX(-.16) skewY(8deg); } }
+.fx-drop2 { animation: fxdrop2 .7s ease-in both; }
+@keyframes fxdrop2 { 0% { opacity: 0; transform: translateY(-260px); } 20% { opacity: 1; } 75% { transform: translateY(5px); } 100% { opacity: 1; transform: translateY(0); } }
+.fx-shoot { animation: fxshoot .425s ease-in-out infinite alternate; }
+@keyframes fxshoot { from { transform: translateY(14px); } to { transform: translateY(-20px); } }
