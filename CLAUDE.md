@@ -168,7 +168,7 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   Pre-Encounter and Live: never Preshow (or the minute before it) or Midweek. A message, mic change or
   preshow warning in the screen's message bar holds one back or ends it. The 16 silly ones (SILLY) are
   **Pre-Encounter only** unless the Settings checkbox (`festive.sillyInLive`) is on.
-  Same for the 16 **team elves** (TEAM): cartoon elves with the photo faces of whoever is serving at that Encounter, in
+  The 16 **team elves** (TEAM) never play in Live and stop 5 min before the start (Jozef: 5:30-6:25 for a 6:30): cartoon elves with the photo faces of whoever is serving at that Encounter, in
   their real roles (`snap.people`), 24 s instead of 15. Every night, from call time (or earlier if needed to fit
   before preshow), all 16 play first; a screen reports each one that really played (`festive-played`,
   `db.festiveNights`). Then two others, one face-mixing team scene, and so on. The first 4 (real roles) play once a night. Face positions: `server/seed/faces.json` (`photos.faceFor`). Keep faces off

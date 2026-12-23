@@ -17,7 +17,7 @@ const SILLY = [
   'Yeti photobomb', 'Llama in a Santa hat', 'Cable trip', 'Asleep at the board', 'Reindeer eats the gaff tape', 'Runaway camera', 'Snowman under stage lights', 'Coffee elf',
 ];
 // Elves with the faces of the people serving at that Encounter
-// (public/festive-team.js). Same rule as the silly ones.
+// (public/festive-team.js). Before an Encounter only, never in Live.
 const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride', 'Team: elf choir', 'Team: toy workshop', 'Team: snowball fight', 'Team: ice skating', 'Team: train ride', 'Team: tree trimming', 'Team: stockings', 'Team: snow globes', 'Team: pop-up presents', 'Team: dance party'];
 NAMES.push(...SILLY, ...TEAM);
 const SCENES = NAMES.length;
@@ -55,8 +55,9 @@ function draw(night, bag, list) {
   if (!(night.bags[bag] || []).length) night.bags[bag] = shuffled(list);
   return night.bags[bag].shift();
 }
-function pick(night, turn, calmOnly, teamTurn) {
-  const key = (calmOnly ? 'c' : 'a') + turn;
+function pick(night, turn, kind, teamTurn) {
+  const calmOnly = kind === 'c';
+  const key = kind + turn;
   if (key in night.picks) return night.picks[key];
   const left = teamTurn ? TEAM_ALL.filter((n) => !night.done.includes(n)) : [];
   let scene;
@@ -91,10 +92,12 @@ function teamTime(night, snap, every, callMs) {
   if (callMs && (!night.call || callMs < night.call)) night.call = callMs; // PCO drops call times once they pass
   if (night.done.length) return true;
   const end = (snap.preshow && snap.preshow.startMs) || (snap.nextEncounter && snap.nextEncounter.startMs) || 0;
-  const latest = end ? end - (TEAM_ALL.length + 2) * every : 0;
+  const latest = end ? end - TEAM_STOP_MS - (TEAM_ALL.length + 2) * every : 0;
   const from = Math.min(night.call || Infinity, latest || Infinity);
   return from === Infinity || snap.now >= from;
 }
+const TEAM_MS = 24e3; // how long a team elf scene runs (public/festive-team.js)
+const TEAM_STOP_MS = 5 * 60e3; // team elves are done 5 min before the start (6:25 for 6:30), never in Live
 const TEST_MS = 60e3;
 const PRESHOW_GUARD_MS = 60e3; // nothing starts or runs in the last minute before preshow
 
@@ -121,10 +124,18 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   const every = Math.max(1, Number(f.everyMinutes) || 3) * 60e3;
   const turn = Math.floor(snap.now / every);
   const n = nightFor(night.store, snap.date.key);
-  const calmOnly = !(mode === 'pre' || f.sillyInLive);
-  const fresh = !((calmOnly ? 'c' : 'a') + turn in n.picks);
-  const teamTurn = !calmOnly && ((snap.people && Object.values(snap.people).some((g) => g && g.length)) || false) && teamTime(n, snap, every, night.callMs);
-  const scene = pick(n, turn, calmOnly, teamTurn);
+  // a = Pre-Encounter (everything), s = Live with the silly ones allowed, c = Live
+  const kind = mode === 'pre' ? 'a' : f.sillyInLive ? 's' : 'c';
+  const fresh = !(kind + turn in n.picks);
+  const start = snap.nextEncounter && snap.nextEncounter.startMs;
+  const teamTurn =
+    kind === 'a' &&
+    !!snap.people &&
+    Object.values(snap.people).some((g) => g && g.length) &&
+    teamTime(n, snap, every, night.callMs) &&
+    !!start &&
+    start - (turn * every + TEAM_MS) >= TEAM_STOP_MS; // the whole scene fits before the stop
+  const scene = pick(n, turn, kind, teamTurn);
   if (fresh && night.save) night.save();
   return { turn, scene, into: snap.now - turn * every };
 }

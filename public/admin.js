@@ -2086,7 +2086,7 @@
 
       <div class="card" style="margin-top:14px"><h2 style="margin:0">Christmas animations</h2>
         <label class="inline"><input type="checkbox" id="c_fx" ${fx.enabled ? 'checked' : ''}> Play a short winter animation across every screen in Pre-Encounter and Live. Never in Preshow, and they stay out of the way of messages.</label>
-        <label class="inline"><input type="checkbox" id="c_fxs" ${fx.sillyInLive ? 'checked' : ''}> Let the silly ones (elf toot, cat, yeti…) and the team elves play in Live too. Unticked, they only play in Pre-Encounter.</label>
+        <label class="inline"><input type="checkbox" id="c_fxs" ${fx.sillyInLive ? 'checked' : ''}> Let the silly ones (elf toot, cat, yeti…) play in Live too. The team elves never do. Unticked, they only play in Pre-Encounter.</label>
         <div class="grid2"><label>Every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes)}"></label>
         <label>First day (MM-DD)<input id="c_fxf" value="${esc(fx.from)}"></label>
         <label>Last day (MM-DD)<input id="c_fxt" value="${esc(fx.to)}"></label></div>
