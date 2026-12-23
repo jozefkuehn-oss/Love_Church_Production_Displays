@@ -141,6 +141,9 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
 .pm td:first-child, .pm th:first-child { min-width: 260px; position: sticky; left: 0; background: var(--panel, #151517); z-index: 1; }
 /* Schedule: Encounter rows. On phones each row becomes a card with labeled fields. */
 .enc-wrap { overflow-x: auto; }
+.hms { display: flex; align-items: center; }
+.hms input { flex: 1; min-width: 0; }
+.hms select { width: auto; flex: none; margin-left: 6px; }
 @media (max-width: 640px) {
   .enc-wrap { overflow: visible; }
   .enc, .enc tbody { display: block; }
@@ -150,6 +153,7 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; }
   .enc td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .enc td.enc-name { grid-column: 1 / -1; padding-right: 48px; }
   .enc td.enc-del { position: absolute; top: 10px; right: 10px; }
+  .enc td[data-l="Preshow ends"] { grid-column: 1 / -1; }
   .enc td input { width: 100%; min-width: 0; padding: 6px 8px; font-size: 15px; }
   .enc input[type=time]::-webkit-calendar-picker-indicator { margin-left: 0; padding: 0; }
 }

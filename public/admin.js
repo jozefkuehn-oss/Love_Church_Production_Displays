@@ -1615,12 +1615,14 @@
   // ---------------- Schedule ----------------
   async function viewSchedule() {
     const s = await api('/api/schedule');
+    // Phones and Safari hide the seconds of a time box, so they get their own list.
+    const SECS = (v) => Array.from({ length: 60 }, (_, n) => String(n).padStart(2, '0')).map((x) => `<option value="${x}" ${x === (v || '00') ? 'selected' : ''}>:${x}</option>`).join('');
     const encRows = (list, key) =>
       list
         .map(
           (e, i) => `<tr><td class="enc-name" data-l="Encounter"><input data-k="${key}" data-i="${i}" data-f="label" value="${esc(e.label)}"></td><td data-l="Starts"><input type="time" data-k="${key}" data-i="${i}" data-f="start" value="${esc(e.start)}"></td>
         <td data-l="Stream starts"><input type="time" data-k="${key}" data-i="${i}" data-f="streamStart" value="${esc(e.streamStart || '')}"></td><td data-l="Stream ends"><input type="time" data-k="${key}" data-i="${i}" data-f="streamEnd" value="${esc(e.streamEnd || '')}"></td>
-        <td data-l="Preshow ends"><input type="time" step="1" data-k="${key}" data-i="${i}" data-f="preshowEnd" value="${esc(e.preshowEnd || '')}"></td>
+        <td data-l="Preshow ends"><div class="hms"><input type="time" data-k="${key}" data-i="${i}" data-pe="t" aria-label="Preshow ends, hour and minute" value="${esc((e.preshowEnd || '').slice(0, 5))}"><select data-k="${key}" data-i="${i}" data-pe="s" aria-label="Preshow ends, seconds" title="Seconds">${SECS((e.preshowEnd || '').slice(6, 8))}</select></div></td>
         <td class="enc-del"><button class="small danger" data-del="${key}" data-i="${i}" title="Remove this Encounter">✕</button></td></tr>`
         )
         .join('');
@@ -1636,14 +1638,20 @@
           <label>Band to stage (minutes before start)<input type="number" id="s_bs" value="${esc(s.bandToStageMinutes)}"></label>
           <label>Preshow length (m:ss)<input id="s_pl" value="${Math.floor((s.preshowSeconds ?? 270) / 60)}:${String((s.preshowSeconds ?? 270) % 60).padStart(2, '0')}"></label></div>
           <p class="dim" style="margin:0">The preshow timer is built in (no ProPresenter needed). It counts down to each Encounter’s <em>Preshow ends</em> time (leave blank for no preshow), or producers start it by hand from the Live tab. Before it starts, the screens flash “15 / 10 / 5 / 3 / 2 / 1 minutes, 30 / 15 seconds to preshow”, then count down the last 10 seconds. If it runs over, they count negative and flash red until the Encounter starts.</p></div>
-        <h2>Special Sundays</h2><p class="dim">Different times for one date (holidays, baptism Sunday). Replaces the normal schedule that day.</p>
+        <h2>Special Events</h2><p class="dim">Different times for one date, any day of the week (Christmas Eve, a worship night, baptism Sunday). Replaces the normal schedule that day.</p>
         ${Object.entries(s.overrides || {})
           .map(([d, o]) => `<div class="card" style="margin-bottom:12px"><div class="row sp"><strong>${esc(d)}</strong><button class="small danger" data-rmo="${esc(d)}">Remove</button></div>${table(o.encounters, 'o:' + d)}</div>`)
           .join('')}
-        <div class="row"><input type="date" id="s_od" style="max-width:220px"><button id="s_oa">Add special Sunday</button></div>
+        <div class="row"><input type="date" id="s_od" style="max-width:220px"><button id="s_oa">Add special event</button></div>
         <div style="margin-top:18px"><button class="primary" id="s_save">Save schedule</button></div>`;
       const listFor = (key) => (key === 'default' ? s.encounters : s.overrides[key.slice(2)].encounters);
       $$('[data-f]').forEach((i) => (i.oninput = () => (listFor(i.dataset.k)[i.dataset.i][i.dataset.f] = i.value)));
+      // Preshow ends = its time box + its seconds list ("" when the time is blank).
+      $$('[data-pe]').forEach((i) => (i.oninput = i.onchange = () => {
+        const box = i.closest('.hms');
+        const t = box.querySelector('[data-pe="t"]').value;
+        listFor(i.dataset.k)[i.dataset.i].preshowEnd = t ? `${t.slice(0, 5)}:${box.querySelector('[data-pe="s"]').value}` : '';
+      }));
       $$('[data-del]').forEach((b) => (b.onclick = () => (listFor(b.dataset.del).splice(b.dataset.i, 1), draw())));
       $$('[data-add]').forEach((b) => (b.onclick = () => (listFor(b.dataset.add).push({ label: '', start: '09:00', streamStart: '08:55', streamEnd: '10:15' }), draw())));
       $$('[data-rmo]').forEach((b) => (b.onclick = () => (delete s.overrides[b.dataset.rmo], draw())));

@@ -138,7 +138,7 @@ Admin page → **Roles & PINs**:
 
 ## 9. Set the schedule
 
-Admin page → **Schedule**: confirm each Encounter's **stream start and end** times. These drive the stream-end countdowns. Use **Special Sundays** for one-off dates.
+Admin page → **Schedule**: confirm each Encounter's **stream start and end** times. These drive the stream-end countdowns. Use **Special Events** for one-off dates (any day of the week).
 
 ---
 

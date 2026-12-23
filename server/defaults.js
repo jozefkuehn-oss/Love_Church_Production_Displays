@@ -662,7 +662,7 @@ const dbDefaults = {
     liveLeadMinutes: 5,
     liveTailMinutes: 5,
     bandToStageMinutes: 4, // greenroom "band to stage" = this many minutes before each Encounter
-    overrides: {}, // { 'YYYY-MM-DD': { encounters: [...] } } for special Sundays
+    overrides: {}, // { 'YYYY-MM-DD': { encounters: [...] } } for special events
   },
   people: {
     // 'Planning Center Name': { slackName, photo, focusX, focusY, zoom }
