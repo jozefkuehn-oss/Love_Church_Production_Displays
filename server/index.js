@@ -43,6 +43,13 @@ if (!config.data.specialEventsAdded) {
   config.data.specialEventsAdded = true;
   config.save();
 }
+// Dec 23, 2026: every Christmas animation may play in Live too. Turned on once;
+// unticking it in Settings afterwards sticks.
+if (!config.data.festiveAllInLive) {
+  config.data.festive = { ...(config.data.festive || {}), sillyInLive: true };
+  config.data.festiveAllInLive = true;
+  config.save();
+}
 const db = new Doc('db.json', dbDefaults);
 // Christmas at Love 2026: Resi's stream times, filled in once under Schedule →
 // Special Events. A date Jozef already entered there is left alone.

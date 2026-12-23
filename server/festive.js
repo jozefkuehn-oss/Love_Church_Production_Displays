@@ -2,7 +2,7 @@
 // (public/festive.js draws them). This decides when. They play only in
 // Pre-Encounter and Live: never in Preshow, and not on the Midweek dashboard.
 // Every screen gets the same turn number, so they all play together.
-const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: false }; // month-day, both included
+const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: true }; // month-day, both included
 // Same order as the scenes in public/festive.js, then public/festive-more.js.
 const NAMES = [
   'Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train',
@@ -11,13 +11,13 @@ const NAMES = [
   'Angel choir', 'Drummer boy', 'Snowman band', 'Handbells', 'Music notes', 'Trumpets', 'Piano elf', 'Studio mic',
 ];
 const CALM = NAMES.length; // the first ones play in Pre-Encounter and Live
-// Silly ones (public/festive-silly.js): Pre-Encounter only unless sillyInLive is on.
+// Silly ones (public/festive-silly.js): they play in Live too unless sillyInLive is off.
 const SILLY = [
   'Elf toot', 'Reindeer candy canes', 'Snowman sneeze', 'Santa stuck in the chimney', 'Tangled reindeer', 'Penguin pileup', 'Gingerbread man on the run', 'Cat vs. Christmas tree',
   'Yeti photobomb', 'Llama in a Santa hat', 'Cable trip', 'Asleep at the board', 'Reindeer eats the gaff tape', 'Runaway camera', 'Snowman under stage lights', 'Coffee elf',
 ];
 // Elves with the faces of the people serving at that Encounter
-// (public/festive-team.js). Before an Encounter only, never in Live.
+// (public/festive-team.js). Same rule as the silly ones.
 const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride', 'Team: elf choir', 'Team: toy workshop', 'Team: snowball fight', 'Team: ice skating', 'Team: train ride', 'Team: tree trimming', 'Team: stockings', 'Team: snow globes', 'Team: pop-up presents', 'Team: dance party'];
 NAMES.push(...SILLY, ...TEAM);
 const SCENES = NAMES.length;
@@ -97,7 +97,7 @@ function teamTime(night, snap, every, callMs) {
   return from === Infinity || snap.now >= from;
 }
 const TEAM_MS = 24e3; // how long a team elf scene runs (public/festive-team.js)
-const TEAM_STOP_MS = 5 * 60e3; // team elves are done 5 min before the start (6:25 for 6:30), never in Live
+const TEAM_STOP_MS = 5 * 60e3; // team elves pause 5 min before the start (6:25 for 6:30), then can play again in Live
 const TEST_MS = 60e3;
 const PRESHOW_GUARD_MS = 60e3; // nothing starts or runs in the last minute before preshow
 
@@ -124,8 +124,8 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   const every = Math.max(1, Number(f.everyMinutes) || 3) * 60e3;
   const turn = Math.floor(snap.now / every);
   const n = nightFor(night.store, snap.date.key);
-  // a = Pre-Encounter (everything), s = Live with the silly ones allowed, c = Live
-  const kind = mode === 'pre' ? 'a' : f.sillyInLive ? 's' : 'c';
+  // a = everything (Pre-Encounter, and Live unless Settings says otherwise), c = Live without silly or team
+  const kind = mode === 'pre' || f.sillyInLive ? 'a' : 'c';
   const fresh = !(kind + turn in n.picks);
   const start = snap.nextEncounter && snap.nextEncounter.startMs;
   const teamTurn =
@@ -133,8 +133,8 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
     !!snap.people &&
     Object.values(snap.people).some((g) => g && g.length) &&
     teamTime(n, snap, every, night.callMs) &&
-    !!start &&
-    start - (turn * every + TEAM_MS) >= TEAM_STOP_MS; // the whole scene fits before the stop
+    // Before an Encounter, the whole scene has to fit before the stop.
+    (mode === 'live' || !start || start - (turn * every + TEAM_MS) >= TEAM_STOP_MS);
   const scene = pick(n, turn, kind, teamTurn);
   if (fresh && night.save) night.save();
   return { turn, scene, into: snap.now - turn * every };
@@ -148,7 +148,7 @@ function clean(v) {
     everyMinutes: Math.max(1, Math.min(60, Number(b.everyMinutes) || DEFAULTS.everyMinutes)),
     from: md(b.from, DEFAULTS.from),
     to: md(b.to, DEFAULTS.to),
-    sillyInLive: b.sillyInLive === true,
+    sillyInLive: b.sillyInLive !== false,
   };
 }
 
