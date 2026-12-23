@@ -541,3 +541,19 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor
 .fx-zoom { animation: fxzoom 14.5s linear both; }
 @keyframes fxzoom { 0%, 40% { transform: none; } 45% { transform: translate(60vw, -4vw); } 45.1% { transform: translate(60vw, -26vw) scaleX(-1); } 53% { transform: translate(-60vw, -16vw) scaleX(-1); } 53.1% { transform: translate(-60vw, -2vw); } 60% { transform: translate(60vw, -24vw); } 60.1% { transform: translate(60vw, -6vw) scaleX(-1); } 68% { transform: translate(-60vw, -10vw) scaleX(-1); } 68.1% { transform: translate(-60vw, 0); } 75.8%, 100% { transform: none; } }
 .fx-woozy { transform-origin: 46px 150px; animation: fxkick .8s ease-in-out infinite alternate; }
+/* festive-team.js */
+.fx-bop { animation: fxbop .5s ease-in-out infinite alternate; }
+@keyframes fxbop { from { transform: translateY(0) rotate(-1.6deg); } to { transform: translateY(-4px) rotate(1.6deg); } }
+.fx-praise { animation: fxpraise .9s ease-in-out infinite alternate; }
+@keyframes fxpraise { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.fx-ripplet { animation: fxbob2 .28s ease-in-out infinite alternate; }
+@keyframes fxbob2 { from { transform: translateY(0); } to { transform: translateY(2.5px); } }
+.fx-tfade { animation: fxtfade 1.4s ease-in-out infinite alternate; }
+@keyframes fxtfade { from { transform: translateY(6px); } to { transform: translateY(-4px); } }
+.fx-tbeam { transform-origin: 0 -60px; animation: fxpraise 1.8s ease-in-out infinite alternate; }
+.fx-sweep2 { animation: fxsweep2 2.6s ease-in-out infinite alternate; }
+@keyframes fxsweep2 { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+.fx-far { position: absolute; animation: fxfar 14s linear both; will-change: transform; }
+@keyframes fxfar { to { transform: translateX(var(--far)); } }
+.fx-slide { animation: fxslide .8s ease-in-out infinite alternate; }
+@keyframes fxslide { from { transform: rotate(-1.5deg); } to { transform: translateY(-.6vw) rotate(1.5deg); } }

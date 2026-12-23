@@ -16,7 +16,10 @@ const SILLY = [
   'Elf toot', 'Reindeer candy canes', 'Snowman sneeze', 'Santa stuck in the chimney', 'Tangled reindeer', 'Penguin pileup', 'Gingerbread man on the run', 'Cat vs. Christmas tree',
   'Yeti photobomb', 'Llama in a Santa hat', 'Cable trip', 'Asleep at the board', 'Reindeer eats the gaff tape', 'Runaway camera', 'Snowman under stage lights', 'Coffee elf',
 ];
-NAMES.push(...SILLY);
+// Elves with the faces of the people serving at that Encounter
+// (public/festive-team.js). Same rule as the silly ones.
+const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride'];
+NAMES.push(...SILLY, ...TEAM);
 const SCENES = NAMES.length;
 
 // Shuffled so each Encounter gets a different mix. Every scene plays once

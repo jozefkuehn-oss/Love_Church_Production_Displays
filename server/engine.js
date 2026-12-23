@@ -319,7 +319,7 @@ function makeEngine({ config, db, clock, log }) {
     const slack = ghSlackPhotos[name] || slackPhotos[name] || seed;
     let src = o.photo || (o.usePco && pcoPhotos[name]) || slack || pcoPhotos[name] || pcoRemote || '';
     if (o.hidePhoto) src = '';
-    return { photo: src, focusX: o.focusX ?? 50, focusY: o.focusY ?? 15, zoom: o.zoom ?? 1 };
+    return { photo: src, focusX: o.focusX ?? 50, focusY: o.focusY ?? 15, zoom: o.zoom ?? 1, face: photos.faceFor(src) };
   }
 
   // Subs: someone didn't show, so a producer put someone else in their spot

@@ -211,7 +211,7 @@
     if (!msg) return;
     render(msg);
     try {
-      if (window.LCDFestive) window.LCDFestive.update(msg.festive); // Christmas animations
+      if (window.LCDFestive) window.LCDFestive.update(msg.festive, msg.snap); // Christmas animations
     } catch (e) {
       console.error('festive', e);
     }

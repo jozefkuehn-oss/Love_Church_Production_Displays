@@ -233,22 +233,22 @@ window.LCDFestive = (function () {
     old.style.opacity = '0';
     setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 400);
   }
-  function play(n) {
+  function play(n, snap) {
     stop();
     layer = document.createElement('div');
     layer.id = 'festive';
-    layer.innerHTML = SCENES[n % SCENES.length]();
+    layer.innerHTML = SCENES[n % SCENES.length](snap);
     document.body.appendChild(layer);
     endTimer = setTimeout(stop, LENGTH);
   }
   // Called after every snapshot is drawn.
-  function update(f) {
+  function update(f, snap) {
     if (!f || document.querySelector('.mb:not(.idle)')) return stop();
     if (layer && f.scene !== scene) stop(); // e.g. a silly one still playing when Live starts
     if (f.turn === played || f.into > START_WITHIN) return;
     played = f.turn;
     scene = f.scene;
-    play(f.scene);
+    play(f.scene, snap);
   }
   var kit = { rnd: rnd, snow: snow, cross: cross, rise: rise, at: at, leg: leg, deer: deer, gift: gift, bigStar: bigStar, elfBase: elfBase };
   return { update: update, scenes: SCENES, kit: kit };
