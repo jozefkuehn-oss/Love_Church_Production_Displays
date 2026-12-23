@@ -383,8 +383,18 @@
 
   function multiview(snap) {
     var list = mix(snap, 12), C = 4, rows = Math.ceil(list.length / C), W = C * 176 + 24, H = rows * 122 + 20, bg = ['#7d3550', '#2f5f92', '#2c7a4c', '#6b4a86'];
+    // Cuts like a switcher: one box on program (red), one on preview (green), and
+    // at every cut the preview box goes to program and a new one is previewed.
+    var cut = 2.2, tally = list.map(function () { return ''; }), order = [];
+    while (order.length < 13) { var next = shuffle(list.map(function (p, i) { return i; })); if (list.length > 1 && order.length && next[0] === order[order.length - 1]) next.push(next.shift()); order = order.concat(next); }
+    var box = function (c, from, to) { return show('<rect x="-1" y="-1" width="166" height="117" rx="5" fill="none" stroke="' + c + '" stroke-width="7"/>', from, to); };
+    for (var q = 0; q < 12; q++) {
+      var a = q ? 1 + q * cut : 0, b = q < 11 ? 1 + (q + 1) * cut : null;
+      tally[order[q]] += box('#ff2d20', a, b);
+      if (list.length > 1) tally[order[q + 1]] += box('#22c55e', a, b);
+    }
     return panel(W, H + 40, 8, 0.072, line('M' + W * 0.3 + ' 0V-40M' + W * 0.7 + ' 0V-40', '#55555c', 14) + rect(0, -H - 30, W, H, '#0b0b0d', 10) + '<clipPath id="fxMon"><rect width="164" height="96" rx="4"/></clipPath>' + list.map(function (p, i) {
-      return at(18 + (i % C) * 176, -H - 18 + Math.floor(i / C) * 122, '<g clip-path="url(#fxMon)">' + rect(0, 0, 164, 96, bg[(i + Math.floor(i / C)) % 4]) + at(82, 178, bare(p, i, { headset: i % 3 === 0, front: i % 2 ? armsUp(i, 26) : '' })) + '</g>' + anim('fx-take', '<rect width="164" height="96" rx="4" fill="none" stroke="' + PINK + '" stroke-width="6"/>', (i * 0.6).toFixed(1)) + rect(0, 97, 164, 18, '#1d1d22', 3) + text(82, 111, 13, '#fff', p.name || 'Elf'));
+      return at(18 + (i % C) * 176, -H - 18 + Math.floor(i / C) * 122, '<g clip-path="url(#fxMon)">' + rect(0, 0, 164, 96, bg[(i + Math.floor(i / C)) % 4]) + at(82, 178, bare(p, i, { headset: i % 3 === 0, front: i % 2 ? armsUp(i, 26) : '' })) + '</g>' + rect(0, 97, 164, 18, '#1d1d22', 3) + text(82, 111, 13, '#fff', p.name || 'Elf') + tally[i]);
     }).join(''), 10);
   }
 
