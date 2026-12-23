@@ -44,6 +44,22 @@ if (!config.data.specialEventsAdded) {
   config.save();
 }
 const db = new Doc('db.json', dbDefaults);
+// Christmas at Love 2026: Resi's stream times, filled in once under Schedule →
+// Special Events. A date Jozef already entered there is left alone.
+if (!db.data.christmas2026Times) {
+  const sch = db.data.schedule || (db.data.schedule = {});
+  sch.overrides = sch.overrides || {};
+  const rows = {
+    '2026-12-23': [['6:30', '18:30', '18:20', '19:50']],
+    '2026-12-24': [['1:00', '13:00', '12:50', '14:20'], ['3:00', '15:00', '14:50', '16:20'], ['5:00', '17:00', '16:50', '18:20']],
+  };
+  for (const [date, list] of Object.entries(rows)) {
+    if (sch.overrides[date]) continue;
+    sch.overrides[date] = { encounters: list.map(([label, start, streamStart, streamEnd]) => ({ label, start, streamStart, streamEnd, preshowEnd: '' })) };
+  }
+  db.data.christmas2026Times = true;
+  db.save();
+}
 // Song bank from the Broadcast Notes song repository (progression + feel).
 // Added once; songs already in the bank (or edited in Admin → Songs) are kept.
 if ((db.data.songbankVersion || 0) < 1) {
