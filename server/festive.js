@@ -18,7 +18,7 @@ const SILLY = [
 ];
 // Elves with the faces of the people serving at that Encounter
 // (public/festive-team.js). Same rule as the silly ones.
-const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride'];
+const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride', 'Team: elf choir', 'Team: toy workshop', 'Team: snowball fight', 'Team: ice skating', 'Team: train ride', 'Team: tree trimming', 'Team: stockings', 'Team: snow globes', 'Team: pop-up presents', 'Team: dance party'];
 NAMES.push(...SILLY, ...TEAM);
 const SCENES = NAMES.length;
 
