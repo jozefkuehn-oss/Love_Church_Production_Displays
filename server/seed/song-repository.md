@@ -387,3 +387,7 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## Same God
 - Progression (PCO: Default Arrangement, Key Db, 73 tempo, 4/4): Needs progression
 - Feel: Needs feel
+
+## Let The Church Sing
+- Progression (PCO: Tauren Wells, Key C, 96 tempo, 4/4): Needs progression
+- Feel: Needs feel

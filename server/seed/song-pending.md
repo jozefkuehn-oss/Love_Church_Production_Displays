@@ -1,5 +1,5 @@
 # Song Pending List
-Updated 2026-12-21 16:42 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-24 14:38 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
 - Thu Dec 24 · LCNO | Ezekiel — Goodness of God: Feel doesn't start with a number tempo
@@ -12,8 +12,10 @@ Updated 2026-12-21 16:42 Central. Fix songs in server/seed/song-repository.md (S
 - Sun Dec 27 · LCNO | Ezekiel — He Shall Be Praised: Feel doesn't start with a number tempo
 - Sun Dec 27 · LCNO | Ezekiel — Mighty Name Of Jesus: Feel doesn't start with a number tempo
 - Sun Jan 3 · ES | Sunday Encounters — AMAZING!: says "four-on-the-floor" (should be "steady kick-driven groove")
+- Sun Jan 3 · ES | Sunday Encounters — Let The Church Sing: needs progression; needs feel
 - Sun Jan 3 · ES | Sunday Encounters — New Thing Coming (feat. Tiffany Hudson & Steven Furtick): needs progression; needs feel
 - Sun Jan 3 · ES | Sunday Encounters — Same God: needs progression; needs feel
+- Wed Jan 6 · REV Rally — Wild Rushing Wind: Feel doesn't start with a number tempo
 
 ## Other incomplete songs
 - (Shortened) TAKEOVER: needs progression; needs feel
@@ -63,6 +65,5 @@ Updated 2026-12-21 16:42 Central. Fix songs in server/seed/song-repository.md (S
 - WASHED: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Way Maker: needs progression; needs feel
 - We Wish You A Timeless Christmas: needs progression; needs feel
-- Wild Rushing Wind: Feel doesn't start with a number tempo
 - Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
 - You Are Good: Feel doesn't start with a number tempo
