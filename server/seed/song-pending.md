@@ -1,11 +1,7 @@
 # Song Pending List
-Updated 2026-12-24 14:38 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-26 14:38 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Thu Dec 24 · LCNO | Ezekiel — Goodness of God: Feel doesn't start with a number tempo
-- Thu Dec 24 · LCNO | Ezekiel — Jesus Be The Name (feat. Tiffany Hudson): needs progression; needs feel
-- Thu Dec 24 · LCNO | Ezekiel — The Joy / Joy to the World: needs progression; needs feel
-- Thu Dec 24 · LCNO | Ezekiel — What A Miracle Feels Like (Live): needs progression; needs feel
 - Sun Dec 27 · LCNO | Ezekiel — [Flow] Jesus At The Center: Feel doesn't start with a number tempo
 - Sun Dec 27 · LCNO | Ezekiel — Believe For It: needs progression; needs feel
 - Sun Dec 27 · LCNO | Ezekiel — But God: needs progression; needs feel; also Sun Jan 3
@@ -40,10 +36,12 @@ Updated 2026-12-24 14:38 Central. Fix songs in server/seed/song-repository.md (S
 - Freedom In This House (Gospel): needs progression; needs feel
 - God I'm Just Grateful: Feel doesn't start with a number tempo
 - GOODBYE YESTERDAY: needs progression; needs feel
+- Goodness of God: Feel doesn't start with a number tempo
 - Holy Forever (Live): needs progression; needs feel
 - How Awesome: Feel doesn't start with a number tempo
 - How Great Is Our God: needs progression; needs feel
 - Jehovah: needs progression; needs feel
+- Jesus Be The Name (feat. Tiffany Hudson): needs progression; needs feel
 - Jesus The Only: Feel doesn't start with a number tempo
 - Lace Up Your Boots (Spontaneous) [Live]: needs progression; needs feel
 - Let The Light In: needs progression; needs feel
@@ -62,8 +60,10 @@ Updated 2026-12-24 14:38 Central. Fix songs in server/seed/song-repository.md (S
 - Sing Of Your Love: needs progression; needs feel
 - Take You At Your Word: Feel doesn't start with a number tempo
 - That's My King: Feel doesn't start with a number tempo
+- The Joy / Joy to the World: needs progression; needs feel
 - WASHED: says "four-on-the-floor" (should be "steady kick-driven groove")
 - Way Maker: needs progression; needs feel
 - We Wish You A Timeless Christmas: needs progression; needs feel
+- What A Miracle Feels Like (Live): needs progression; needs feel
 - Worthy Of It All (Worthy) [feat. Elevation Worship]: needs progression; needs feel
 - You Are Good: Feel doesn't start with a number tempo
