@@ -736,7 +736,14 @@
       const place = mnPlace[src];
       const p = s.propresenter && s.propresenter[src];
       const n = mnNorm(p && p.current && p.current.text);
-      if (n.length >= 12) {
+      // Slides from the Message notes page carry an ID in their label, and the
+      // notes say which line each ID goes with. So every slide has its own
+      // place, even a title slide used many times, and slides FOH adds without
+      // an ID (or from another presentation) leave the notes where they are.
+      const line = src === 'auditorium' && mn.slides && p && p.slideId ? mn.slides[p.slideId] : 0;
+      if (line && line <= paras.length) {
+        place.at = line - 1;
+      } else if (!(p && p.slideId) && n.length >= 12) {
         const start = n.slice(0, 60);
         const hits = [];
         paras.forEach((t, i) => {

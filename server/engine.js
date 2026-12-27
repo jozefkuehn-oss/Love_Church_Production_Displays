@@ -296,6 +296,17 @@ function makeEngine({ config, db, clock, log }) {
   // Message notes: what was typed on the Live page for this Sunday wins;
   // otherwise the "Details" of the plan's Message item in Planning Center
   // (the one for this Encounter if it has notes, else any Message item that does).
+  // The Message notes page adds a last line for us, "Slide IDs (...): MN-7KQ2F4:3
+  // MN-B8XW2C:5": the slide labeled MN-7KQ2F4 goes with line 3 of the notes. It
+  // never shows on the screens. FOH's slides are pictures with no text, so this
+  // is how the notes follow them, whatever else is added to the deck.
+  function readSlideIds(text) {
+    const m = /^[ \t]*Slide IDs\b[^\n]*?:[ \t]*((?:MN-[0-9A-Z]{6}:\d+[ \t]*)+)$/im.exec(text);
+    if (!m) return { text, slides: null };
+    const slides = {};
+    for (const p of m[1].trim().split(/\s+/)) { const [id, line] = p.split(':'); slides[id.toUpperCase()] = Number(line); }
+    return { text: (text.slice(0, m.index) + text.slice(m.index + m[0].length)).trim(), slides };
+  }
   function messageNotes(encItems) {
     const manual = d().messageNotes;
     if (manual && plan && manual.date === plan.date && String(manual.text || '').trim()) return { text: manual.text, source: 'manual', title: '' };
@@ -305,7 +316,7 @@ function makeEngine({ config, db, clock, log }) {
     if (!all.length) return { text: '', source: '', title: '' };
     const ids = new Set((encItems || []).map((x) => x.id));
     const pick = all.find((it) => ids.has(it.id)) || all[0];
-    return { text: pick.details, source: 'pco', title: pick.title };
+    return { ...readSlideIds(pick.details), source: 'pco', title: pick.title };
   }
 
   // ---- people ----
@@ -1019,10 +1030,10 @@ function makeEngine({ config, db, clock, log }) {
       // isn't connected is simulated.
       propresenter: {
         auditorium: aud.status.connected || !sampleProP
-          ? { connected: aud.status.connected, enabled: aud.status.enabled, presentation: aud.status.presentation, current: aud.status.current, repeats: aud.status.repeats, next: aud.status.next, timers: aud.status.timers, stageMessage: aud.status.stageMessage, thumb: thumbKeys(aud.status) }
+          ? { connected: aud.status.connected, enabled: aud.status.enabled, presentation: aud.status.presentation, current: aud.status.current, repeats: aud.status.repeats, slideId: aud.status.slideId, next: aud.status.next, timers: aud.status.timers, stageMessage: aud.status.stageMessage, thumb: thumbKeys(aud.status) }
           : sampleProP.auditorium,
         broadcast: bc.status.connected || !sampleProP
-          ? { connected: bc.status.connected, enabled: bc.status.enabled, presentation: bc.status.presentation, current: bc.status.current, repeats: bc.status.repeats, next: bc.status.next, timers: bc.status.timers, stageMessage: bc.status.stageMessage, thumb: thumbKeys(bc.status) }
+          ? { connected: bc.status.connected, enabled: bc.status.enabled, presentation: bc.status.presentation, current: bc.status.current, repeats: bc.status.repeats, slideId: bc.status.slideId, next: bc.status.next, timers: bc.status.timers, stageMessage: bc.status.stageMessage, thumb: thumbKeys(bc.status) }
           : sampleProP.broadcast,
       },
     };

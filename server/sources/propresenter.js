@@ -13,6 +13,7 @@ function makeProPresenter(name) {
     current: { text: '', notes: '' },
     next: { text: '', notes: '' },
     slideIndex: null,
+    slideId: '', // the ID the Message notes page gave this slide (MN-7KQ2F4), from its label or notes
     repeats: 1, // how many slides in the deck have the same text as the current one
     timers: [],
     stageMessage: '',
@@ -36,6 +37,8 @@ function makeProPresenter(name) {
     }
   }
 
+  const idIn = (t) => ((/\bMN-[0-9A-Z]{6}\b/i.exec(t || '') || [])[0] || '').toUpperCase();
+  let deckIds = []; // each slide's ID, '' for slides that don't have one
   const slideText = (s) => (s && (s.text || (s.slide && s.slide.text))) || '';
   const slideNotes = (s) => (s && (s.notes || (s.slide && s.slide.notes))) || '';
 
@@ -68,6 +71,7 @@ function makeProPresenter(name) {
           slidesFor = (pr && pr.id && pr.id.uuid) || uuid;
         }
         const i = pi && typeof pi.index === 'number' ? pi.index : -1;
+        if (i >= 0) status.slideIndex = i;
         const cur = i >= 0 ? slides[i] : null;
         const nxt = i >= 0 ? slides[i + 1] : null;
         status.current = { text: (cur && cur.text) || '', notes: (cur && cur.notes) || '' };
@@ -85,6 +89,7 @@ function makeProPresenter(name) {
         if (active.status === 'fulfilled' && active.value) {
           const pr = active.value.presentation || active.value;
           status.presentation = (pr.id && pr.id.name) || pr.name || '';
+          deckIds = (pr.groups || []).flatMap((g) => (g.slides || []).map((sl) => idIn(sl.label) || idIn(sl.notes)));
           status.presentationUuid = (pr.id && pr.id.uuid) || pr.uuid || '';
         }
         if (idx.status === 'fulfilled' && idx.value) {
@@ -93,6 +98,7 @@ function makeProPresenter(name) {
           if (pi.presentation_id && pi.presentation_id.uuid) status.presentationUuid = pi.presentation_id.uuid;
         }
       }
+      status.slideId = idIn(status.current.notes) || deckIds[status.slideIndex] || '';
       status.connected = true;
       status.lastOk = Date.now();
       status.error = '';
