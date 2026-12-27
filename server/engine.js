@@ -299,7 +299,9 @@ function makeEngine({ config, db, clock, log }) {
   function messageNotes(encItems) {
     const manual = d().messageNotes;
     if (manual && plan && manual.date === plan.date && String(manual.text || '').trim()) return { text: manual.text, source: 'manual', title: '' };
-    const all = ((plan && plan.items) || []).filter((it) => /^\s*message\b/i.test(it.title || '') && it.details);
+    // "Message Details" and "8:30 + 10a Message Notes" both count, and come before anything else with "message" in its name.
+    const rank = (it) => (/^\s*message\b|\bmessage (notes|details)\b/i.test(it.title) ? 0 : 1);
+    const all = ((plan && plan.items) || []).filter((it) => /\bmessage\b/i.test(it.title || '') && it.details).sort((a, b) => rank(a) - rank(b));
     if (!all.length) return { text: '', source: '', title: '' };
     const ids = new Set((encItems || []).map((x) => x.id));
     const pick = all.find((it) => ids.has(it.id)) || all[0];
@@ -1017,10 +1019,10 @@ function makeEngine({ config, db, clock, log }) {
       // isn't connected is simulated.
       propresenter: {
         auditorium: aud.status.connected || !sampleProP
-          ? { connected: aud.status.connected, enabled: aud.status.enabled, presentation: aud.status.presentation, current: aud.status.current, next: aud.status.next, timers: aud.status.timers, stageMessage: aud.status.stageMessage, thumb: thumbKeys(aud.status) }
+          ? { connected: aud.status.connected, enabled: aud.status.enabled, presentation: aud.status.presentation, current: aud.status.current, repeats: aud.status.repeats, next: aud.status.next, timers: aud.status.timers, stageMessage: aud.status.stageMessage, thumb: thumbKeys(aud.status) }
           : sampleProP.auditorium,
         broadcast: bc.status.connected || !sampleProP
-          ? { connected: bc.status.connected, enabled: bc.status.enabled, presentation: bc.status.presentation, current: bc.status.current, next: bc.status.next, timers: bc.status.timers, stageMessage: bc.status.stageMessage, thumb: thumbKeys(bc.status) }
+          ? { connected: bc.status.connected, enabled: bc.status.enabled, presentation: bc.status.presentation, current: bc.status.current, repeats: bc.status.repeats, next: bc.status.next, timers: bc.status.timers, stageMessage: bc.status.stageMessage, thumb: thumbKeys(bc.status) }
           : sampleProP.broadcast,
       },
     };

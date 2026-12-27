@@ -13,6 +13,7 @@ function makeProPresenter(name) {
     current: { text: '', notes: '' },
     next: { text: '', notes: '' },
     slideIndex: null,
+    repeats: 1, // how many slides in the deck have the same text as the current one
     timers: [],
     stageMessage: '',
     presentationUuid: '',
@@ -53,6 +54,7 @@ function makeProPresenter(name) {
       if (fromStatus) {
         status.current = { text: slideText(slide.current), notes: slideNotes(slide.current) };
         status.next = { text: slideText(slide.next), notes: slideNotes(slide.next) };
+        status.repeats = 1;
       } else {
         const idx = await call(host, port, '/v1/presentation/slide_index').catch(() => null);
         const pi = idx && (idx.presentation_index || idx);
@@ -69,6 +71,7 @@ function makeProPresenter(name) {
         const cur = i >= 0 ? slides[i] : null;
         const nxt = i >= 0 ? slides[i + 1] : null;
         status.current = { text: (cur && cur.text) || '', notes: (cur && cur.notes) || '' };
+        status.repeats = cur && cur.text ? slides.filter((x) => x.text === cur.text).length : 1;
         status.next = { text: (nxt && nxt.text) || '', notes: (nxt && nxt.notes) || '' };
       }
       // The rest changes less often; ask every other poll.

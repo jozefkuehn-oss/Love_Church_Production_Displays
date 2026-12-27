@@ -713,8 +713,14 @@
   // Details from Planning Center (or what was typed on the Live page). When
   // the slide up in ProPresenter matches a paragraph (a scripture, a point),
   // that paragraph is highlighted and kept in view.
+  // Slides that aren't in the notes (blanks, images) leave the notes where they
+  // are. So does the main title slide the room rests on: ProPresenter tells us
+  // how many times the slide up now is in the deck (`repeats`). A slide used
+  // twice can move the notes forward but never back; one used three times or
+  // more is a resting slide and only sets the place before anything else has.
+  // The place starts over with each Encounter and when the notes change.
   // opts: label, size (px), source auditorium|broadcast, follow (default on).
-  let mnLast = 0;
+  const mnPlace = {};
   const mnNorm = (t) => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   W.messageNotes = (o, s) => {
     const mn = s.messageNotes || {};
@@ -723,21 +729,30 @@
     const paras = String(mn.text).split('\n').filter((l) => l.trim());
     let now = -1;
     if (o.follow !== false) {
-      const p = s.propresenter && s.propresenter[o.source || 'auditorium'];
+      const src = o.source || 'auditorium';
+      const enc = s.encounter || s.nextEncounter;
+      const key = (enc ? enc.startMs : '') + '|' + mn.text;
+      if (!mnPlace[src] || mnPlace[src].key !== key) mnPlace[src] = { key, at: -1 };
+      const place = mnPlace[src];
+      const p = s.propresenter && s.propresenter[src];
       const n = mnNorm(p && p.current && p.current.text);
       if (n.length >= 12) {
-        const key = n.slice(0, 60);
+        const start = n.slice(0, 60);
         const hits = [];
         paras.forEach((t, i) => {
           const np = mnNorm(t);
-          if (np.length >= 8 && (np.includes(key) || n.includes(np.slice(0, 60)))) hits.push(i);
+          if (np.length >= 8 && (np.includes(start) || n.includes(np.slice(0, 60)))) hits.push(i);
         });
         // The same verse can appear twice (key verse at the top, then in the
-        // body): prefer the first match at or after the last one.
-        now = hits.find((i) => i >= mnLast);
-        if (now == null) now = hits.length ? hits[0] : -1;
-        if (now >= 0) mnLast = now;
+        // body): prefer the first match at or after the current place, else
+        // the closest one before it (the operator went back a slide).
+        const repeats = (p && p.repeats) || 1;
+        const ahead = hits.find((i) => i >= place.at);
+        if (place.at < 0) place.at = hits.length ? hits[0] : -1;
+        else if (repeats < 3 && ahead != null) place.at = ahead;
+        else if (repeats < 2 && hits.length) place.at = hits[hits.length - 1];
       }
+      now = place.at;
     }
     const isHead = (t) => (t.length <= 48 && /:$/.test(t)) || (t.length <= 48 && t === t.toUpperCase() && /[A-Z]/.test(t));
     const body = paras
