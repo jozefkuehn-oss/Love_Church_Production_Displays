@@ -55,6 +55,16 @@ function resolveTitle(title, encLabel, encIndex) {
   return { title: t, include };
 }
 
+// The Encounters an item's title names, however it's written: "Message Details
+// [10 + 11:45]", "8:30A Message [Kap]", "11:45a Message Notes [Clyde]". Only
+// times that are this day's Encounters count. None named means all of them.
+function encountersIn(title, labels) {
+  const found = [...String(title || '').matchAll(/(?<![\d:.])(\d{1,2})(?::(\d{2}))?(?![\d:.])/g)].map((m) => timeToken(m[1], m[2]));
+  return (labels || []).filter((l) => found.includes(l));
+}
+// "[Kap]" or "[PT]" in a title: who is teaching, without the times.
+const teacherIn = (title) => [...String(title || '').matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).filter((t) => !/\d|encounter/i.test(t)).join(' ').trim().toLowerCase();
+
 const hmToMin = (hm) => {
   const [h, m] = String(hm).split(':').map(Number);
   return h * 60 + (m || 0);
@@ -307,13 +317,25 @@ function makeEngine({ config, db, clock, log }) {
     for (const p of m[1].trim().split(/\s+/)) { const [id, line] = p.split(':'); slides[id.toUpperCase()] = Number(line); }
     return { text: (text.slice(0, m.index) + text.slice(m.index + m[0].length)).trim(), slides };
   }
-  function messageNotes(encItems) {
+  // With different teachers in one morning, each Encounter gets its own: the item
+  // that names its time wins, then one that names no time. Another teacher's notes
+  // are never shown in their place.
+  function messageNotes(encItems, enc, labels) {
     const manual = d().messageNotes;
     if (manual && plan && manual.date === plan.date && String(manual.text || '').trim()) return { text: manual.text, source: 'manual', title: '' };
     // "Message Details" and "8:30 + 10a Message Notes" both count, and come before anything else with "message" in its name.
     const rank = (it) => (/^\s*message\b|\bmessage (notes|details)\b/i.test(it.title) ? 0 : 1);
-    const all = ((plan && plan.items) || []).filter((it) => /\bmessage\b/i.test(it.title || '') && it.details).sort((a, b) => rank(a) - rank(b));
-    if (!all.length) return { text: '', source: '', title: '' };
+    const named = ((plan && plan.items) || []).filter((it) => it.type !== 'header' && /\bmessage\b/i.test(it.title || '')).sort((a, b) => rank(a) - rank(b));
+    const all = named.filter((it) => it.details), none = { text: '', source: '', title: '' };
+    if (!all.length) return none;
+    const forEnc = (it) => encountersIn(it.title, labels);
+    if (enc && named.some((it) => forEnc(it).length)) {
+      const own = named.filter((it) => forEnc(it).includes(enc)), open = all.filter((it) => !forEnc(it).length);
+      let it = own.find((x) => x.details) || open[0];
+      // This Encounter's item is empty: only borrow notes marked with the same teacher's name.
+      if (!it) { const who = own.length ? teacherIn(own[0].title) : ''; it = who ? all.find((x) => teacherIn(x.title) === who) : null; }
+      return it ? { ...readSlideIds(it.details), source: 'pco', title: it.title } : none;
+    }
     const ids = new Set((encItems || []).map((x) => x.id));
     const pick = all.find((it) => ids.has(it.id)) || all[0];
     return { ...readSlideIds(pick.details), source: 'pco', title: pick.title };
@@ -1003,7 +1025,7 @@ function makeEngine({ config, db, clock, log }) {
       eventCountdown: isEvent && enc ? !!enc.countdown || !!enc.psFired : false,
       // Pre-Show Teleprompter talking points (edited on the Live page).
       preshowPoints: d().preshowPoints != null ? d().preshowPoints : DEFAULT_PRESHOW_POINTS,
-      messageNotes: messageNotes(items),
+      messageNotes: messageNotes(items, enc && enc.label, encs.map((e) => e.label)),
       encounterStates: encs.map((e) => ({ label: e.label, state: e === liveEnc ? 'live' : e === preshowEnc ? 'preshow' : now > e.liveUntil ? 'done' : e === nextEnc ? 'next' : 'later' })),
       items: items.map(({ id, title, key, length, isSong, status, position }) => ({ id, title, key, length, isSong, status, position })),
       index,
@@ -1130,4 +1152,4 @@ function makeEngine({ config, db, clock, log }) {
     } };
 }
 
-module.exports = { makeEngine, songKey, resolveTitle };
+module.exports = { makeEngine, songKey, resolveTitle, encountersIn, teacherIn };
