@@ -3,7 +3,7 @@
 // and special events up to their day. This decides when. They play only in
 // Pre-Encounter and Live: never in Preshow, and not on the Midweek dashboard.
 // Every screen gets the same turn number, so they all play together.
-const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: true, yearRound: true, quirkyInLive: false }; // from/to: the Christmas season, month-day, both included
+const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: true, yearRound: true, quirkyInLive: false, eventMinutes: 10 }; // from/to: the Christmas season, month-day, both included
 // Same order as the scenes in public/festive.js, festive-more.js, then festive-extra.js.
 const NAMES = [
   'Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train',
@@ -35,7 +35,7 @@ const YEAR = [
 ];
 // Special events. Each scene has its date drawn on it, so a new date needs new art.
 // They play from `from` through `until` (the event's day) and never after it.
-// All the ones that are on play back to back, soonest first. secs = how long its scene
+// All the ones that are on play back to back, every eventMinutes. secs = how long its scene
 // runs (same as in public/festive-year.js).
 // day: the date it has its own Encounter or event night; then it leads the rotation.
 const EVENTS = [
@@ -131,56 +131,47 @@ function teamTime(night, snap, every, callMs) {
   const from = Math.min(night.call || Infinity, latest || Infinity);
   return from === Infinity || snap.now >= from;
 }
-// The event scenes for one turn, back to back: today's event first (all its scenes),
-// then the others, soonest first, one scene each. What doesn't fit in `room` (ms) goes
-// first next time. facesUntil: when a scene with faces has to be done (ms into the turn).
-function eventRun(night, dateKey, todayOnly, room, facesUntil) {
-  const on = EVENTS.filter((e) => eventOn(e, dateKey)).sort((a, b) => (a.until < b.until ? -1 : 1));
-  const today = on.filter((e) => e.day === dateKey);
-  const skipped = night.evSkipped || [];
-  const rest = todayOnly ? [] : on.filter((e) => e.day !== dateKey).sort((a, b) => skipped.includes(b.name) - skipped.includes(a.name));
-  const want = [...today.flatMap((e) => e.ids.map((id) => [e, id])), ...rest.map((e) => [e, null])];
+// Event announcements have their own clock: every `eventMinutes`, all the upcoming
+// events play back to back, soonest first. One scene each; on its own day an event shows
+// all its scenes. -> [{ scene, at, end }] in ms from the start of the run
+// room: ms until they must stop (preshow, or the next run). facesUntil: when a scene with
+// faces has to be done.
+const EVENT_GAP_MS = 1000; // screens hear from the Mac once a second, so the next one starts right after
+function eventRun(night, turn, dateKey, room, facesUntil) {
+  const key = 'e' + turn;
+  if (key in night.picks) return night.picks[key];
   const run = [];
-  const left = [];
   let at = 0;
-  for (const [e, id] of want) {
-    const end = at + e.secs * 1000;
-    if (end > room || (e.faces && end > facesUntil)) {
-      left.push(e.name);
-      continue;
+  for (const e of EVENTS.filter((x) => eventOn(x, dateKey)).sort((a, b) => (a.until < b.until ? -1 : 1))) {
+    for (const scene of e.day === dateKey ? e.ids : [draw(night, 'ev:' + e.name, e.ids)]) {
+      const end = at + e.secs * 1000;
+      if (end > room || (e.faces && end > facesUntil)) continue;
+      run.push({ scene, at, end });
+      at = end + EVENT_GAP_MS;
     }
-    run.push({ scene: id == null ? draw(night, 'ev:' + e.name, e.ids) : id, at });
-    at = end + EVENT_GAP_MS;
   }
-  if (!todayOnly) night.evSkipped = left;
+  remember(night, key, run);
   return run;
 }
-const EVENT_GAP_MS = 1000; // screens hear from the Mac once a second, so the next one starts right after
-
-// The year-round set: a turn each for the team, the brand, the special events (back to
-// back) and a fun one. On an event's own day, events get every other turn.
-// -> a scene number, or for events a list of { scene, at } (ms into the turn)
-function pickYear(night, turn, live, dateKey, faces, room, facesUntil) {
-  const key = (live ? 'l' : 'y') + turn;
-  if (key in night.picks) return night.picks[key];
-  const today = EVENTS.some((e) => eventOn(e, dateKey) && e.day === dateKey);
-  const slots = today ? ['event', 'team', 'today', 'fun'] : ['team', 'brand', 'event', 'creative', 'fun'];
-  const slot = slots[(night.step = (night.step || 0) + 1) % slots.length];
-  let out;
-  if (slot === 'event' || slot === 'today') {
-    out = eventRun(night, dateKey, slot === 'today', room, facesUntil);
-    if (!out.length) out = null;
-  }
-  if (out == null) {
-    if (slot === 'team' && faces) out = draw(night, 'yTeam', yearOf('team'));
-    else if (slot === 'creative') out = draw(night, 'yCreative', yearOf('creative'));
-    else if (slot === 'fun' && !live) out = draw(night, 'yQuirky', yearOf('quirky'));
-    else out = draw(night, 'yBrand', yearOf('brand'));
-  }
-  night.picks[key] = out;
+function remember(night, key, value) {
+  night.picks[key] = value;
   const keys = Object.keys(night.picks);
   if (keys.length > 8) delete night.picks[keys[0]];
-  return out;
+}
+
+// The year-round set between events: a turn each for the team, the brand, a creative
+// department and a quirky one.
+function pickYear(night, turn, live, faces) {
+  const key = (live ? 'l' : 'y') + turn;
+  if (key in night.picks) return night.picks[key];
+  const slot = ['team', 'brand', 'creative', 'fun'][(night.step = (night.step || 0) + 1) % 4];
+  let scene;
+  if (slot === 'team' && faces) scene = draw(night, 'yTeam', yearOf('team'));
+  else if (slot === 'creative') scene = draw(night, 'yCreative', yearOf('creative'));
+  else if (slot === 'fun' && !live) scene = draw(night, 'yQuirky', yearOf('quirky'));
+  else scene = draw(night, 'yBrand', yearOf('brand'));
+  remember(night, key, scene);
+  return scene;
 }
 const TEAM_MS = 26e3; // the longest a scene with faces runs (24 s for the elves, up to 26 s in festive-year.js)
 const TEAM_STOP_MS = 5 * 60e3; // team elves pause 5 min before the start (6:25 for 6:30), then can play again in Live
@@ -222,19 +213,30 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
     Object.values(snap.people).some((g) => g && g.length) &&
     // Before an Encounter, the whole scene has to fit before the stop.
     (mode === 'live' || !start || start - (turn * every + TEAM_MS) >= TEAM_STOP_MS);
+  const t0 = turn * every;
+  // Events first: they own the screens while their run lasts, in any season.
+  if (f.yearRound && EVENTS.some((e) => eventOn(e, dateKey))) {
+    const everyEv = Math.max(1, Number(f.eventMinutes) || 10) * 60e3;
+    const evTurn = Math.floor(snap.now / everyEv);
+    const e0 = evTurn * everyEv;
+    const known = 'e' + evTurn in n.picks;
+    const guard = mode === 'pre' && snap.preshow && snap.preshow.startMs ? snap.preshow.startMs - PRESHOW_GUARD_MS - e0 : Infinity;
+    const run = eventRun(n, evTurn, dateKey, Math.min(everyEv, guard), mode === 'live' || !start ? Infinity : start - TEAM_STOP_MS - e0);
+    if (!known && night.save) night.save();
+    const into = snap.now - e0;
+    const last = run[run.length - 1];
+    // Any other animation whose turn came up during the run is skipped, not squeezed in after.
+    if (last && (into < last.end + EVENT_GAP_MS || (t0 >= e0 && t0 < e0 + last.end + EVENT_GAP_MS))) {
+      let k = 0;
+      while (k + 1 < run.length && into >= run[k + 1].at) k++;
+      return { turn: 'e' + evTurn + '.' + k, scene: run[k].scene, into: into - run[k].at };
+    }
+  }
   if (!christmas) {
     const before = n.step;
-    const t0 = turn * every;
-    // Events stop short of the next turn and of the last minute before preshow.
-    const pre = mode === 'pre' && snap.preshow && snap.preshow.startMs ? snap.preshow.startMs - PRESHOW_GUARD_MS - t0 : Infinity;
-    const facesUntil = mode === 'live' || !start ? Infinity : start - TEAM_STOP_MS - t0;
-    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, dateKey, faces, Math.min(every, pre), facesUntil);
+    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, faces);
     if (n.step !== before && night.save) night.save();
-    const into = snap.now - t0;
-    if (!Array.isArray(s)) return { turn, scene: s, into };
-    let k = 0;
-    while (k + 1 < s.length && into >= s[k + 1].at) k++;
-    return { turn: turn + '.' + k, scene: s[k].scene, into: into - s[k].at };
+    return { turn, scene: s, into: snap.now - t0 };
   }
   const teamTurn = kind === 'a' && faces && teamTime(n, snap, every, night.callMs);
   const scene = pick(n, turn, kind, teamTurn);
@@ -253,6 +255,7 @@ function clean(v) {
     sillyInLive: b.sillyInLive !== false,
     yearRound: b.yearRound !== false,
     quirkyInLive: b.quirkyInLive === true,
+    eventMinutes: Math.max(3, Math.min(60, Number(b.eventMinutes) || DEFAULTS.eventMinutes)),
   };
 }
 

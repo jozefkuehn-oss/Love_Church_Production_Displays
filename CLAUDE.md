@@ -175,9 +175,10 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   `db.festiveNights`). Then two others, one face-mixing team scene, and so on. The first 4 (real roles) play once a night. Face positions: `server/seed/faces.json` (`photos.faceFor`). Keep faces off
   the joke scenes.
 - **Year-round animations** (Dec 29, 2026; Settings → **Screen animations**): outside the Christmas season the screens play
-  `YEAR` + `EVENTS` from `server/festive.js`; art in `public/festive-year.js`, **same order**. Rotation: team, brand, event,
-  creative, quirky; on an event's own day it gets every other turn. Quirky ones stay out of Live. Never in Preshow.
-  - Events play **back to back** as one run on their turn, in Pre-Encounter and Live (`eventRun`); on an event's day its own scenes lead.
+  `YEAR` + `EVENTS` from `server/festive.js`; art in `public/festive-year.js`, **same order**. Rotation: team, brand,
+  creative, quirky. Quirky ones stay out of Live. Never in Preshow.
+  - **Event announcements** have their own clock (Jozef): every 10 minutes (`eventMinutes`, in Settings) all upcoming events play
+    **back to back**, soonest first, in Pre-Encounter and Live (`eventRun`). On its own day an event shows all its scenes.
   - **Special events** (Jozef): the date must be on the art, they may play up to and including the day, and **never after**
     (`until`). A changed date needs new art. January 2027 is built; later events are not.
   - **Look**: Creative's SZN 27.1 guide (palette at the top of festive-year.js). Drive: the "SZN 1" folder. Mission Mentality runs all year.
