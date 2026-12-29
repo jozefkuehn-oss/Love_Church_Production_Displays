@@ -227,7 +227,7 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   know still gets a preshow ending 0:30 before it (`encountersFor`), unless the Encounter in that spot has none.
   Stream times are estimated from the Encounter in that spot until Jozef confirms them ("These are right").
 - **2027 Sunday times** (Jozef, Dec 29, 2026; `sunday2027Times` fills them in once): Encounters run 75 min; Resi
-  7:50–9:19, 9:20–10:49, 10:50–12:20 (pre-roll 10 min before); preshow 4:30 for all three (the 11:00's is assumed,
+  7:50–9:15, 9:20–10:45, 10:50–12:20 (pre-roll 10 min before; Resi refused a 1-minute gap on the same encoder, 5 min works); preshow 4:30 for all three (the 11:00's is assumed,
   not objected to). The minutes after an Encounter end when the next stream starts (`liveUntil`).
 - **Schedule page** (rebuilt Dec 29, 2026; Jozef: least setup possible): "Next up" (what the screens will do) +
   tabs **Standard Sunday**, **Special Events**, **More settings**. `server/schedule.js` `dayRows()` works out every

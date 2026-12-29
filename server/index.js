@@ -72,11 +72,21 @@ if (!db.data.christmas2026Times) {
 if (!db.data.sunday2027Times) {
   const sch = db.data.schedule || (db.data.schedule = {});
   sch.encounters = [
-    { label: '8:00', start: '08:00', streamStart: '07:50', streamEnd: '09:19', preshowEnd: '07:59:30' },
-    { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '10:49', preshowEnd: '09:29:30' },
+    { label: '8:00', start: '08:00', streamStart: '07:50', streamEnd: '09:15', preshowEnd: '07:59:30' },
+    { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '10:45', preshowEnd: '09:29:30' },
     { label: '11:00', start: '11:00', streamStart: '10:50', streamEnd: '12:20', preshowEnd: '10:59:30' },
   ];
   db.data.sunday2027Times = true;
+  db.save();
+}
+// Resi needs a gap between live streams, so the first two end at 9:15 and
+// 10:45. Corrects a Mac that already got 9:19 and 10:49; typed times stay.
+if (!db.data.sunday2027Gap) {
+  for (const e of (db.data.schedule && db.data.schedule.encounters) || []) {
+    if (e.start === '08:00' && e.streamEnd === '09:19') e.streamEnd = '09:15';
+    if (e.start === '09:30' && e.streamEnd === '10:49') e.streamEnd = '10:45';
+  }
+  db.data.sunday2027Gap = true;
   db.save();
 }
 // Song bank from the Broadcast Notes song repository (progression + feel).
