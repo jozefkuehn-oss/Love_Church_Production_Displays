@@ -35,7 +35,7 @@ const YEAR = [
 ];
 // Special events. Each scene has its date drawn on it, so a new date needs new art.
 // They play from `from` through `until` (the event's day) and never after it.
-// All the ones that are on play back to back, every eventMinutes. secs = how long its scene
+// All the ones that are on play back to back, every eventMinutes, ending as preshow starts. secs = how long its scene
 // runs (same as in public/festive-year.js).
 // day: the date it has its own Encounter or event night; then it leads the rotation.
 const EVENTS = [
@@ -131,27 +131,34 @@ function teamTime(night, snap, every, callMs) {
   const from = Math.min(night.call || Infinity, latest || Infinity);
   return from === Infinity || snap.now >= from;
 }
-// Event announcements have their own clock: every `eventMinutes`, all the upcoming
-// events play back to back, soonest first. One scene each; on its own day an event shows
-// all its scenes. -> [{ scene, at, end }] in ms from the start of the run
-// room: ms until they must stop (preshow, or the next run). facesUntil: when a scene with
-// faces has to be done.
+// Event announcements have their own clock: all the upcoming events play back to back,
+// soonest first, timed so the last one ENDS just as preshow starts, and every
+// `eventMinutes` counted back from there. One scene each; on its own day an event shows
+// all its scenes.
 const EVENT_GAP_MS = 1000; // screens hear from the Mac once a second, so the next one starts right after
-function eventRun(night, turn, dateKey, room, facesUntil) {
-  const key = 'e' + turn;
-  if (key in night.picks) return night.picks[key];
-  const run = [];
-  let at = 0;
-  for (const e of EVENTS.filter((x) => eventOn(x, dateKey)).sort((a, b) => (a.until < b.until ? -1 : 1))) {
-    for (const scene of e.day === dateKey ? e.ids : [draw(night, 'ev:' + e.name, e.ids)]) {
-      const end = at + e.secs * 1000;
-      if (end > room || (e.faces && end > facesUntil)) continue;
-      run.push({ scene, at, end });
-      at = end + EVENT_GAP_MS;
-    }
-  }
+const EVENT_END_MS = 1000; // the last one is off the screen this long before preshow
+const runLength = (list) => list.reduce((ms, e) => ms + e.secs * 1000 + EVENT_GAP_MS, -EVENT_GAP_MS);
+// The run that ends at `endMs`: [{ scene, from, to }] in clock time. It's settled when it
+// starts and kept, so every screen plays the same one. If the screens only get there late
+// (Live began in the middle of it), the furthest events are left out and it still ends on time.
+function eventRun(night, endMs, everyMs, now, dateKey) {
+  const key = 'e' + endMs;
+  const list = EVENTS.filter((x) => eventOn(x, dateKey))
+    .sort((a, b) => (a.until < b.until ? -1 : 1))
+    .flatMap((e) => (e.day === dateKey ? e.ids.map((id) => ({ secs: e.secs, id })) : [{ secs: e.secs, e }]));
+  const stop = endMs - EVENT_END_MS;
+  while (list.length && runLength(list) > everyMs - EVENT_END_MS) list.pop();
+  if (key in night.picks) return { run: night.picks[key], from: night.picks[key].length ? night.picks[key][0].from : stop };
+  if (now < stop - runLength(list)) return { run: null, from: stop - runLength(list) }; // not yet
+  while (list.length && now - (stop - runLength(list)) > 1000) list.pop();
+  let at = stop - runLength(list);
+  const run = list.map((x) => {
+    const from = at;
+    at += x.secs * 1000 + EVENT_GAP_MS;
+    return { scene: x.id == null ? draw(night, 'ev:' + x.e.name, x.e.ids) : x.id, from, to: from + x.secs * 1000 };
+  });
   remember(night, key, run);
-  return run;
+  return { run, from: run.length ? run[0].from : stop, fresh: true };
 }
 function remember(night, key, value) {
   night.picks[key] = value;
@@ -176,24 +183,30 @@ function pickYear(night, turn, live, faces) {
 const TEAM_MS = 26e3; // the longest a scene with faces runs (24 s for the elves, up to 26 s in festive-year.js)
 const TEAM_STOP_MS = 5 * 60e3; // team elves pause 5 min before the start (6:25 for 6:30), then can play again in Live
 const TEST_MS = 60e3;
-const PRESHOW_GUARD_MS = 60e3; // nothing starts or runs in the last minute before preshow
+const PRESHOW_GUARD_MS = 60e3; // only the event run may use the last minute before preshow
 
 function inSeason(f, dateKey) {
   const md = String(dateKey || '').slice(5);
   return f.from <= f.to ? md >= f.from && md <= f.to : md >= f.from || md <= f.to; // may cross New Year
 }
 
-function inPreshow(snap, mode) {
+// Jozef's hard rule: NO animation in Preshow, ever. Only Pre-Encounter and Live. The screens
+// check it again themselves (public/festive.js).
+function isPreshowNow(snap, mode) {
   // isPreshow matters too: a dashboard without a Preshow layout shows Live then.
   if (mode === 'preshow' || snap.isPreshow) return true;
   const p = snap.preshow;
-  return !!p && (p.state !== 'waiting' || p.startMs - snap.now <= PRESHOW_GUARD_MS);
+  return !!p && p.state !== 'waiting';
+}
+// Everything but the event run also stays off for the last minute before preshow.
+function nearPreshow(snap, mode) {
+  return mode === 'pre' && Number.isFinite(snap.nextPreshowMs) && snap.nextPreshowMs - snap.now <= PRESHOW_GUARD_MS;
 }
 
 // What to tell a screen: { turn, scene, into } or null (nothing; stop if playing).
 // night: { store, callMs, save } from server/index.js.
 function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.now()) {
-  if (inPreshow(snap, mode)) return null;
+  if (isPreshowNow(snap, mode)) return null;
   // "Play one now" in Settings also works midweek and out of season.
   if (test && realNow - test.at < TEST_MS) return { turn: 'test-' + test.at, scene: test.scene, into: realNow - test.at };
   const f = { ...DEFAULTS, ...(settings || {}) };
@@ -216,22 +229,21 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   const t0 = turn * every;
   // Events first: they own the screens while their run lasts, in any season.
   if (f.yearRound && EVENTS.some((e) => eventOn(e, dateKey))) {
-    const everyEv = Math.max(1, Number(f.eventMinutes) || 10) * 60e3;
-    const evTurn = Math.floor(snap.now / everyEv);
-    const e0 = evTurn * everyEv;
-    const known = 'e' + evTurn in n.picks;
-    const guard = mode === 'pre' && snap.preshow && snap.preshow.startMs ? snap.preshow.startMs - PRESHOW_GUARD_MS - e0 : Infinity;
-    const run = eventRun(n, evTurn, dateKey, Math.min(everyEv, guard), mode === 'live' || !start ? Infinity : start - TEAM_STOP_MS - e0);
-    if (!known && night.save) night.save();
-    const into = snap.now - e0;
-    const last = run[run.length - 1];
-    // Any other animation whose turn came up during the run is skipped, not squeezed in after.
-    if (last && (into < last.end + EVENT_GAP_MS || (t0 >= e0 && t0 < e0 + last.end + EVENT_GAP_MS))) {
-      let k = 0;
-      while (k + 1 < run.length && into >= run[k + 1].at) k++;
-      return { turn: 'e' + evTurn + '.' + k, scene: run[k].scene, into: into - run[k].at };
-    }
+    const ev = Math.max(1, Number(f.eventMinutes) || 10) * 60e3;
+    if (Number.isFinite(snap.nextPreshowMs)) n.evAnchor = snap.nextPreshowMs; // after the last preshow, keep the same rhythm
+    const anchor = n.evAnchor || 0;
+    const end = anchor - Math.floor((anchor - snap.now) / ev) * ev; // the next end time, now or later
+    const next = eventRun(n, end, ev, snap.now, dateKey);
+    if (next.fresh && night.save) night.save();
+    const now = (next.run || []).filter((x) => snap.now >= x.from).pop();
+    if (now) return { turn: 'e' + end + '.' + next.run.indexOf(now), scene: now.scene, into: snap.now - now.from };
+    // Other animations keep clear: none that would still be on when the run starts, and
+    // none whose turn came up during a run.
+    if (t0 + TEAM_MS + EVENT_GAP_MS > next.from) return null;
+    const before = n.picks['e' + (end - ev)];
+    if (before && before.length && t0 >= before[0].from && t0 < before[before.length - 1].to) return null;
   }
+  if (nearPreshow(snap, mode)) return null;
   if (!christmas) {
     const before = n.step;
     const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, faces);

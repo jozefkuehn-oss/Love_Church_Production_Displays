@@ -1085,6 +1085,9 @@ function makeEngine({ config, db, clock, log }) {
       isPreshow: !!preshowEnc,
       attention: needsAttention(null, stampNow).filter((x) => !x.hidden),
       ranLong: liveEnc ? Math.round(liveEnc.longMs / 60e3) : 0,
+      // When the next preshow begins. An event night without one: 5 minutes before the start.
+      // The event announcements are timed to end right then (server/festive.js).
+      nextPreshowMs: Math.min(...encs.map((e) => (e.preshowFrom < e.startMs ? e.preshowFrom : e.startMs - 5 * 60e3)).concat(preshow && preshow.state === 'waiting' ? preshow.startMs : []).filter((t) => t > now), Infinity),
       nextEncounter: nextEnc ? { label: nextEnc.label, startMs: nextEnc.startMs, streamStartMs: nextEnc.streamStartMs, recorded: !!nextEnc.recorded } : null,
       preshow,
       preshowLenSec: Math.round((isEvent ? (enc && enc.psLen) || evLen : (d().schedule.preshowSeconds ?? 270) * 1000) / 1000),

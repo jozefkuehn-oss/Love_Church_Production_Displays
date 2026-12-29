@@ -2242,7 +2242,7 @@
         <label class="inline"><input type="checkbox" id="c_fxq" ${fx.quirkyInLive ? 'checked' : ''}> Let the quirky ones (camera cart, tangled cable, coffee cup, sheep) play in Live too. Unticked, they only play in Pre-Encounter.</label>
         <label class="inline"><input type="checkbox" id="c_fxs" ${fx.sillyInLive !== false ? 'checked' : ''}> Christmas: let the silly ones (elf toot, cat, yeti…) and the team elves play in Live too.</label>
         <div class="grid2"><label>One animation every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes || 3)}"></label>
-        <label>Event announcements every (minutes), all of them back to back<input type="number" min="3" max="60" id="c_fxv" value="${esc(fx.eventMinutes || 10)}"></label>
+        <label>Event announcements every (minutes), all back to back, ending as Preshow starts<input type="number" min="3" max="60" id="c_fxv" value="${esc(fx.eventMinutes || 10)}"></label>
         <label>Christmas ones: first day (MM-DD)<input id="c_fxf" value="${esc(fx.from || '12-01')}"></label>
         <label>Christmas ones: last day (MM-DD)<input id="c_fxt" value="${esc(fx.to || '12-31')}"></label></div>
         <p class="dim" style="margin:0">Changes in this card save right away. An event drops off this list the day after it. Play one now:</p>${(c.festiveGroups || []).map((g) => `<details><summary style="cursor:pointer;padding:6px 0">${esc(g.title)}</summary><div class="row" style="flex-wrap:wrap">${g.items.map((x) => `<button class="small" data-fx="${x.id}">${esc(x.name)}</button>`).join('')}</div></details>`).join('')}</div>

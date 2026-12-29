@@ -246,14 +246,31 @@ window.LCDFestive = (function () {
     document.body.appendChild(layer);
     endTimer = setTimeout(stop, fn.ms || LENGTH);
   }
-  // Called after every snapshot is drawn.
-  function update(f, snap) {
-    if (!f || document.querySelector('.mb:not(.idle)')) return stop();
-    if (layer && f.scene !== scene) stop(); // e.g. a silly one still playing when Live starts
+  // Sits an event announcement on top of a message bar along the bottom, so both show.
+  function lift() {
+    var bar = document.querySelector('.mb'), r = bar && bar.getBoundingClientRect(), up = r && r.height ? window.innerHeight - r.top : 0;
+    layer.style.bottom = (up > 0 && up < window.innerHeight * 0.3 ? up + 4 : 0) + 'px';
+  }
+  // Called after every snapshot is drawn. mode: this screen's (pre, preshow or live).
+  function update(f, snap, mode) {
+    // Hard rule: never in Preshow, whatever the server says. Gone at once, no fade.
+    if (mode === 'preshow' || (snap && snap.isPreshow)) {
+      var old = layer;
+      stop();
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      return;
+    }
+    // Event announcements (turn "e…") run right up to preshow, so the "1 minute to
+    // preshow" warnings don't stop them; a producer message or mic change still does.
+    var event = !!f && String(f.turn).charAt(0) === 'e';
+    if (!f || document.querySelector(event ? '.mb:not(.idle):not(.pscue)' : '.mb:not(.idle)')) return stop();
+    if (layer && f.turn !== played) stop(); // the next one's turn, or one still playing when Live starts
+    if (event && layer) lift();
     if (f.turn === played || f.into > START_WITHIN) return;
     played = f.turn;
     scene = f.scene;
     play(f.scene, snap, f.turn);
+    if (event) lift();
     if (onPlayed && snap && snap.date) seenTimer = setTimeout(function () { onPlayed({ date: snap.date.key, turn: f.turn, scene: f.scene }); }, 12000);
   }
   var kit = { rnd: rnd, snow: snow, cross: cross, rise: rise, at: at, leg: leg, deer: deer, gift: gift, bigStar: bigStar, elfBase: elfBase };

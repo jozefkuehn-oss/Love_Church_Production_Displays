@@ -696,7 +696,7 @@
     const cue = o.hidePreshowCues || (ctx && ctx.location === 'The Dock') ? null : preshowCue(s);
     if (cue) {
       const txt = cue.final ? `PRESHOW IN ${cue.secs}` : cue.text;
-      return `<div class="mb urgent flash ${o.big ? 'big' : ''}"><span class="badge">PRESHOW${cue.label ? ' · ' + esc(cue.label) : ''}</span><span class="txt">${esc(txt)}</span></div>`;
+      return `<div class="mb urgent flash pscue ${o.big ? 'big' : ''}"><span class="badge">PRESHOW${cue.label ? ' · ' + esc(cue.label) : ''}</span><span class="txt">${esc(txt)}</span></div>`;
     }
     const mine = (s.messages || []).filter((m) => m.targets.includes('all') || m.targets.includes(ctx.profileId));
     const m = mine[mine.length - 1];

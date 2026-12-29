@@ -240,7 +240,7 @@
     if (!msg) return;
     render(msg);
     try {
-      if (window.LCDFestive) window.LCDFestive.update(msg.festive, msg.snap); // Christmas animations
+      if (window.LCDFestive) window.LCDFestive.update(msg.festive, msg.snap, msg.profile && msg.profile.mode); // screen animations
     } catch (e) {
       console.error('festive', e);
     }

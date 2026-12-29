@@ -177,8 +177,11 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
 - **Year-round animations** (Dec 29, 2026; Settings → **Screen animations**): outside the Christmas season the screens play
   `YEAR` + `EVENTS` from `server/festive.js`; art in `public/festive-year.js`, **same order**. Rotation: team, brand,
   creative, quirky. Quirky ones stay out of Live. Never in Preshow.
-  - **Event announcements** have their own clock (Jozef): every 10 minutes (`eventMinutes`, in Settings) all upcoming events play
-    **back to back**, soonest first, in Pre-Encounter and Live (`eventRun`). On its own day an event shows all its scenes.
+  - **Hard rule (Jozef): no animation in Preshow, ever.** Pre-Encounter and Live only. Checked on the server and again on each screen.
+  - **Event announcements**: all upcoming events play **back to back**, soonest first, timed so the last one ends as preshow starts
+    (`snap.nextPreshowMs`), and every 10 minutes (`eventMinutes`) counted back from there, in Pre-Encounter and Live (`eventRun`).
+    "N to preshow" warnings in the message bar don't stop a run (it sits above the bar); producer messages and mic changes do.
+    Events get no extra turns on their day; an event with several scenes (REV) shows them all in the run that day.
   - **Special events** (Jozef): the date must be on the art, they may play up to and including the day, and **never after**
     (`until`). A changed date needs new art. January 2027 is built; later events are not.
   - **Look**: Creative's SZN 27.1 guide (palette at the top of festive-year.js). Drive: the "SZN 1" folder. Mission Mentality runs all year.
