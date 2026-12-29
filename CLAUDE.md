@@ -226,9 +226,9 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
 - **Moved Sunday start times** (Jan 3, 2027: PCO has 8:00 / 9:30 / 11:00): a PCO start the Schedule doesn't
   know still gets a preshow ending 0:30 before it (`encountersFor`), unless the Encounter in that spot has none.
   Stream times are estimated from the Encounter in that spot until Jozef confirms them ("These are right").
-- **2027 Sunday times** (Jozef, Dec 29, 2026; `sunday2027Times`, `sunday2027Fix`): Encounters run 75 min. Live in Resi:
-  7:50–9:15 and 9:20–10:49 (pre-roll 10 min before; Resi refused a 1-minute gap between live streams on the same
-  encoder, 5 min works). **The 11:00 isn't live**: replay at 11:00 and always one at 4:45 PM. Like the old 11:45, the
+- **2027 Sunday times** (Jozef, Dec 29, 2026; `sunday2027Times`, `sunday2027Fix2`): Encounters run 75 min. Live in Resi:
+  7:50–9:15 and 9:20–11:00 (pre-roll 10 min before; as long as possible. Resi needs a full 5 minutes between live
+  streams on the same encoder: 4 is refused). **The 11:00 isn't live**: replay at 11:00 and always one at 4:45 PM. Like the old 11:45, the
   11:00 has no stream and no preshow in the app. The minutes after an Encounter end when the next stream starts (`liveUntil`).
 - **Schedule page** (rebuilt Dec 29, 2026; Jozef: least setup possible): "Next up" (what the screens will do) +
   tabs **Standard Sunday**, **Special Events**, **More settings**. `server/schedule.js` `dayRows()` works out every
