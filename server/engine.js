@@ -757,7 +757,7 @@ function makeEngine({ config, db, clock, log }) {
       });
     }
     encs.forEach((e) => {
-      e.preshowFrom = isEvent ? e.psFired || (e.countdown ? e.startMs - e.psLen - evGap : e.psAt != null ? Math.min(e.psAt, e.startMs) : e.startMs) : Math.min(e.startMs - psLead, e.preshowSeconds && hmsMs(e.preshowEnd) != null ? hmsMs(e.preshowEnd) - e.preshowSeconds * 1000 : Infinity);
+      e.preshowFrom = isEvent ? e.psFired || (e.countdown ? e.startMs - e.psLen - evGap : e.psAt != null ? Math.min(e.psAt, e.startMs) : e.startMs) : !e.preshowEnd ? e.startMs /* no preshow: straight to Live */ : Math.min(e.startMs - psLead, e.preshowSeconds && hmsMs(e.preshowEnd) != null ? hmsMs(e.preshowEnd) - e.preshowSeconds * 1000 : Infinity);
       e.liveFrom = e.startMs;
       // Running long: "+5 minutes" on the Live tab keeps the screens in Live.
       e.longMs = ((d().runLong || {})[`${dateKey}|${e.label}`] || 0) * 60e3;
