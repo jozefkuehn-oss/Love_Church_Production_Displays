@@ -219,6 +219,13 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   "Preshow at" (hh:mm:ss) + "length" (m:ss) on the Live tab (added Nov 18; `db.eventPreshow[date] =
   { at, seconds }`): the preshow starts by itself then for the first start after it; the start
   stays PCO's time; length applies to tonight's preshow (default `eventPreshowSeconds`).
+  **"Preshow ends" in Schedule → Special Events runs the preshow on event nights too** (Dec 29, 2026), per
+  Encounter, at `preshowSeconds` (4:30). Before that it was ignored on event nights: on Christmas Eve the
+  teleprompter never went to Preshow unless "Preshow at" was set on the Live tab before each Encounter.
+  Order: fired by hand → countdown → Live tab "Preshow at" → Schedule. Both blank = no preshow (VALOR, REV).
+- **Moved Sunday start times** (Jan 3, 2027: PCO has 8:00 / 9:30 / 11:00): a PCO start the Schedule doesn't
+  know still gets a preshow ending 0:30 before it (`encountersFor`), unless the Encounter in that spot has none.
+  Stream times still have to be entered under Schedule → Every Sunday.
 - **Timing (Nov 15, 2026):** screens get the Mac's time (Mac clock checked: correct, network
   time on). Pushes are lined up to the second (`schedulePush`), screens skip stale snapshots, and
   Admin → Displays shows each screen's delay. Broadcast Top's Roku video ran ~8 s behind (HLS), so

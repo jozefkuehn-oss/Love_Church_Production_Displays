@@ -396,7 +396,7 @@
       const mss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       if (!typing) $('#ps').innerHTML = `<div class="row sp"><strong>Preshow timer</strong><span class="status"><span class="dot ${p && p.state === 'over' ? 'bad' : p && p.state === 'running' ? 'ok' : ''}"></span>${esc(st)}${p && p.manual ? ' · started by hand' : ''}</span></div>
         ${ev ? `<div class="row sp" style="margin-bottom:8px"><span class="dim">${d.eventCountdown && d.startMs ? `${esc(ev)} starts ${new Date(d.startMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}` : `${esc(ev)} start: Planning Center time`}</span><span class="row"><label class="row" style="gap:6px"><input type="checkbox" id="evstream" ${d.eventStreamed ? 'checked' : ''}> Streamed tonight</label>${ev ? `<label class="row" style="gap:6px">stream from <input type="time" id="evsfrom" value="${esc((d.eventStreamTimes || {}).from || '')}"></label><label class="row" style="gap:6px">to <input type="time" id="evsto" value="${esc((d.eventStreamTimes || {}).to || '')}"></label><span class="dim">${d.eventStreamed && d.eventStreamStartMs ? `${tod(d.eventStreamStartMs)}–${d.eventStreamEndMs ? tod(d.eventStreamEndMs) : '?'}` : ''}</span>` : ''}<button class="small" data-es="countdown">Start 10:00 countdown</button>${d.eventCountdown ? '<button class="small ghost" data-es="reset">Back to PCO time</button>' : ''}</span></div>` : ''}
-        ${ev ? `<div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px">Preshow at <input type="time" step="1" id="evpsat" value="${esc(evp.at || '')}"></label><label class="row" style="gap:6px">length <input id="evpslen" style="width:70px" placeholder="3:00" value="${evp.seconds ? mss(evp.seconds) : ''}"></label><span class="dim">${evp.at ? `starts by itself at ${esc(evp.at.length === 5 ? evp.at + ':00' : evp.at)}, ${mss(len)} long` : 'blank = by hand'}</span></div>` : ''}
+        ${ev ? `<div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px">Preshow at <input type="time" step="1" id="evpsat" value="${esc(evp.at || '')}"></label><label class="row" style="gap:6px">length <input id="evpslen" style="width:70px" placeholder="3:00" value="${evp.seconds ? mss(evp.seconds) : ''}"></label><span class="dim">${evp.at ? `starts by itself at ${esc(evp.at.length === 5 ? evp.at + ':00' : evp.at)}, ${mss(len)} long` : 'blank = Preshow ends in the Schedule, or by hand'}</span></div>` : ''}
         <div class="row"><button class="primary" data-ps="start">${ev ? `Fire preshow now (${lenTxt}, ${esc(ev)} starts 0:30 after; starts by itself at 3:30 on the countdown)` : `Start preshow now (${lenTxt})`}</button><button class="ghost" data-ps="end" ${p && p.state !== 'waiting' ? '' : 'disabled'}>End early</button>${p && p.manual ? '<button class="ghost small" data-ps="reset">Back to scheduled time</button>' : ''}</div>`;
       const sendStream = (on) => api('/api/event-streamed', { method: 'PUT', body: { on, from: $('#evsfrom') ? $('#evsfrom').value : '', to: $('#evsto') ? $('#evsto').value : '' } });
       if ($('#evstream')) $('#evstream').onchange = (e) => sendStream(e.target.checked).then(() => { toast(e.target.checked ? 'Streamed tonight' : 'Not streamed'); load(); }).catch(fail);
@@ -1638,14 +1638,30 @@
           <label>Band to stage (minutes before start)<input type="number" id="s_bs" value="${esc(s.bandToStageMinutes)}"></label>
           <label>Preshow length (m:ss)<input id="s_pl" value="${Math.floor((s.preshowSeconds ?? 270) / 60)}:${String((s.preshowSeconds ?? 270) % 60).padStart(2, '0')}"></label></div>
           <p class="dim" style="margin:0">The preshow timer is built in (no ProPresenter needed). It counts down to each Encounter’s <em>Preshow ends</em> time (leave blank for no preshow), or producers start it by hand from the Live tab. Before it starts, the screens flash “15 / 10 / 5 / 3 / 2 / 1 minutes, 30 / 15 seconds to preshow”, then count down the last 10 seconds. If it runs over, they count negative and flash red until the Encounter starts.</p></div>
-        <h2>Special Events</h2><p class="dim">Different times for one date, any day of the week (Christmas Eve, a worship night, baptism Sunday). Replaces the normal schedule that day.</p>
+        <h2>Special Events</h2><p class="dim">Different times for one date, any day of the week (Christmas Eve, a worship night, baptism Sunday). Replaces the normal schedule that day. On event nights, <i>Preshow ends</i> runs that Encounter’s preshow by itself; leave it blank for no preshow.</p>
         ${Object.entries(s.overrides || {})
           .map(([d, o]) => `<div class="card" style="margin-bottom:12px"><div class="row sp"><strong>${esc(d)}</strong><button class="small danger" data-rmo="${esc(d)}">Remove</button></div>${table(o.encounters, 'o:' + d)}</div>`)
           .join('')}
         <div class="row"><input type="date" id="s_od" style="max-width:220px"><button id="s_oa">Add special event</button></div>
         <div style="margin-top:18px"><button class="primary" id="s_save">Save schedule</button></div>`;
       const listFor = (key) => (key === 'default' ? s.encounters : s.overrides[key.slice(2)].encounters);
-      $$('[data-f]').forEach((i) => (i.oninput = () => (listFor(i.dataset.k)[i.dataset.i][i.dataset.f] = i.value)));
+      // Moving a start time moves its Preshow ends too, when that was the usual 0:30 before the start.
+      const usualEnd = (hm) => { const m = (Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)) + 1439) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:30`; };
+      $$('[data-f]').forEach((i) => {
+        let was = i.value;
+        i.oninput = () => {
+          const e = listFor(i.dataset.k)[i.dataset.i];
+          e[i.dataset.f] = i.value;
+          if (i.dataset.f !== 'start' || !i.value) return;
+          if (was && e.preshowEnd === usualEnd(was)) {
+            e.preshowEnd = usualEnd(i.value);
+            const box = i.closest('tr').querySelector('.hms');
+            box.querySelector('[data-pe="t"]').value = e.preshowEnd.slice(0, 5);
+            box.querySelector('[data-pe="s"]').value = e.preshowEnd.slice(6, 8);
+          }
+          was = i.value;
+        };
+      });
       // Preshow ends = its time box + its seconds list ("" when the time is blank).
       $$('[data-pe]').forEach((i) => (i.oninput = i.onchange = () => {
         const box = i.closest('.hms');

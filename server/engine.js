@@ -292,9 +292,15 @@ function makeEngine({ config, db, clock, log }) {
     if (plan && plan.times && plan.times.length && plan.date === dateKey) {
       // Use the plan's service times; take stream windows from the schedule by
       // matching start time (or default to 5 min before / plan length after).
-      return plan.times.map((t) => {
+      return plan.times.map((t, i) => {
         const m = base.find((e) => e.start === t.start || e.label === t.label);
-        return m ? { ...m, label: t.label, start: t.start } : { label: t.label, start: t.start, streamStart: minus(t.start, 5), streamEnd: plus(t.start, 75) };
+        if (m) return { ...m, label: t.label, start: t.start };
+        // A start time the Schedule doesn't know (Planning Center's times moved):
+        // it still gets its preshow, ending 0:30 before the start, unless the
+        // Encounter in that spot in the Schedule has none.
+        const spot = base[i];
+        const preshowEnd = !spot || spot.preshowEnd ? `${minus(t.start, 1)}:30` : '';
+        return { label: t.label, start: t.start, streamStart: minus(t.start, 5), streamEnd: plus(t.start, 75), preshowEnd };
       });
     }
     return base;
@@ -683,9 +689,14 @@ function makeEngine({ config, db, clock, log }) {
         const key = `${dateKey}|${e.label}`;
         const ps = psAll[key] || {};
         const sc = scAll[key];
+        // "Preshow ends" in the Schedule (Special Events) runs this Encounter's
+        // preshow by itself, at the Schedule's preshow length (4:30) unless a
+        // length was typed for tonight on the Live tab.
+        const schEnd = hmsMs(e.preshowEnd);
+        e.psLen = schEnd != null && !(evPs && evPs.seconds) ? (sched0.preshowSeconds ?? 270) * 1000 : evLen;
         if (ps.startedAt) {
           e.psFired = ps.startedAt;
-          e.startMs = ps.startedAt + evLen + evGap;
+          e.startMs = ps.startedAt + e.psLen + evGap;
         } else if (sc && sc.startMs) {
           // Countdown running: the preshow starts by itself at 3:30 to go.
           e.countdown = true;
@@ -694,6 +705,8 @@ function makeEngine({ config, db, clock, log }) {
           // Preshow set for a time tonight: it starts then; the start stays
           // Planning Center's time.
           e.psAt = psAtMs;
+        } else if (schEnd != null && schEnd <= e.startMs) {
+          e.psAt = schEnd - e.psLen;
         }
         // Streamed tonight (Live tab checkbox): the stream starts with the
         // preshow (3:30 before the start) and ends at Planning Center's end time,
@@ -701,13 +714,13 @@ function makeEngine({ config, db, clock, log }) {
         const se = (d().streamedEvents || {})[dateKey];
         if (se) {
           e.noStream = false;
-          e.streamStartMs = se.from ? zoned(dateKey, se.from, tz) : e.startMs - evLen - evGap;
+          e.streamStartMs = se.from ? zoned(dateKey, se.from, tz) : e.startMs - e.psLen - evGap;
           e.streamEndMs = se.to ? zoned(dateKey, se.to, tz) : e.end ? zoned(dateKey, e.end, tz) : e.startMs + 75 * 60e3;
         }
       });
     }
     encs.forEach((e) => {
-      e.preshowFrom = isEvent ? e.psFired || (e.countdown ? e.startMs - evLen - evGap : e.psAt != null ? Math.min(e.psAt, e.startMs) : e.startMs) : e.startMs - psLead;
+      e.preshowFrom = isEvent ? e.psFired || (e.countdown ? e.startMs - e.psLen - evGap : e.psAt != null ? Math.min(e.psAt, e.startMs) : e.startMs) : e.startMs - psLead;
       e.liveFrom = e.startMs;
       e.liveUntil = (e.streamEndMs ?? (e.end ? zoned(dateKey, e.end, tz) : e.startMs + 75 * 60e3)) + tail;
     });
@@ -931,17 +944,17 @@ function makeEngine({ config, db, clock, log }) {
     // negative and flashes red until the Encounter starts.
     const preshow = (() => {
       const sch = d().schedule;
-      const len = isEvent ? evLen : (sch.preshowSeconds ?? 270) * 1000;
       const ctlAll = d().preshowCtl || {};
       for (const e of encs) {
         const ctl = ctlAll[`${dateKey}|${e.label}`] || {};
         if (ctl.endedAt) continue;
+        const len = isEvent ? e.psLen : (sch.preshowSeconds ?? 270) * 1000;
         let startMs, endMs;
         if (isEvent && !ctl.startedAt) {
           // Not fired yet: shown while a countdown is running, or when a
           // preshow time is set for tonight.
           if (e.psAt != null) startMs = e.psAt;
-          else if (e.countdown) startMs = e.startMs - evLen - evGap;
+          else if (e.countdown) startMs = e.startMs - len - evGap;
           else continue;
           endMs = startMs + len;
         } else if (ctl.startedAt) {
@@ -1016,7 +1029,7 @@ function makeEngine({ config, db, clock, log }) {
       isPreshow: !!preshowEnc,
       nextEncounter: nextEnc ? { label: nextEnc.label, startMs: nextEnc.startMs, streamStartMs: nextEnc.streamStartMs, recorded: !!nextEnc.recorded } : null,
       preshow,
-      preshowLenSec: Math.round((isEvent ? evLen : (d().schedule.preshowSeconds ?? 270) * 1000) / 1000),
+      preshowLenSec: Math.round((isEvent ? (enc && enc.psLen) || evLen : (d().schedule.preshowSeconds ?? 270) * 1000) / 1000),
       eventStreamed: isEvent && !!(d().streamedEvents || {})[dateKey],
       eventPreshow: evPs,
       eventStreamTimes: (isEvent && (d().streamedEvents || {})[dateKey]) || null,
