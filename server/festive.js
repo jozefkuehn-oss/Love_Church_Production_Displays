@@ -35,14 +35,16 @@ const YEAR = [
 ];
 // Special events. Each scene has its date drawn on it, so a new date needs new art.
 // They play from `from` through `until` (the event's day) and never after it.
+// All the ones that are on play back to back, soonest first. secs = how long its scene
+// runs (same as in public/festive-year.js).
 // day: the date it has its own Encounter or event night; then it leads the rotation.
 const EVENTS = [
-  { name: 'Prayer & Fasting, Jan 5–7', from: '2027-01-01', until: '2027-01-07', scenes: ['Prayer & Fasting'] },
-  { name: 'Sending Sunday, Jan 10', from: '2027-01-01', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'] },
-  { name: 'Radiant, Jan 14', from: '2027-01-01', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'] },
-  { name: 'Baptism Sunday, Jan 17', from: '2027-01-01', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'] },
-  { name: 'Leader Appreciation, Jan 21', from: '2027-01-01', until: '2027-01-21', day: '2027-01-21', scenes: ['Leader Appreciation'], faces: true },
-  { name: 'REV Rally, Jan 6', from: '2027-01-01', until: '2027-01-06', day: '2027-01-06', scenes: ['REV sneakers', 'REV RALLY letters', 'REV confetti'] },
+  { name: 'Prayer & Fasting, Jan 5–7', from: '2027-01-01', until: '2027-01-07', scenes: ['Prayer & Fasting'], secs: 15 },
+  { name: 'Sending Sunday, Jan 10', from: '2027-01-01', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'], secs: 14 },
+  { name: 'Radiant, Jan 14', from: '2027-01-01', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'], secs: 14 },
+  { name: 'Baptism Sunday, Jan 17', from: '2027-01-01', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'], secs: 14 },
+  { name: 'Leader Appreciation, Jan 21', from: '2027-01-01', until: '2027-01-21', day: '2027-01-21', scenes: ['Leader Appreciation'], secs: 26, faces: true },
+  { name: 'REV Rally, Jan 6', from: '2027-01-01', until: '2027-01-06', day: '2027-01-06', scenes: ['REV sneakers', 'REV RALLY letters', 'REV confetti'], secs: 15 },
 ];
 const yearOf = (kind) => YEAR.map((y, i) => (y[1] === kind ? YEAR_FIRST + i : -1)).filter((i) => i >= 0);
 NAMES.push(...YEAR.map((y) => y[0]));
@@ -129,27 +131,56 @@ function teamTime(night, snap, every, callMs) {
   const from = Math.min(night.call || Infinity, latest || Infinity);
   return from === Infinity || snap.now >= from;
 }
-// The year-round set: a turn each for the team, the brand, a special event and a
-// fun one. On an event's own day it gets every other turn.
-function pickYear(night, turn, live, dateKey, faces) {
-  const key = (live ? 'l' : 'y') + (faces ? 'f' : '') + turn;
-  if (key in night.picks) return night.picks[key];
-  const on = EVENTS.filter((e) => eventOn(e, dateKey) && (faces || !e.faces));
+// The event scenes for one turn, back to back: today's event first (all its scenes),
+// then the others, soonest first, one scene each. What doesn't fit in `room` (ms) goes
+// first next time. facesUntil: when a scene with faces has to be done (ms into the turn).
+function eventRun(night, dateKey, todayOnly, room, facesUntil) {
+  const on = EVENTS.filter((e) => eventOn(e, dateKey)).sort((a, b) => (a.until < b.until ? -1 : 1));
   const today = on.filter((e) => e.day === dateKey);
-  const slots = today.length ? ['event', 'team', 'event', 'fun'] : ['team', 'brand', 'event', 'creative', 'fun'];
+  const skipped = night.evSkipped || [];
+  const rest = todayOnly ? [] : on.filter((e) => e.day !== dateKey).sort((a, b) => skipped.includes(b.name) - skipped.includes(a.name));
+  const want = [...today.flatMap((e) => e.ids.map((id) => [e, id])), ...rest.map((e) => [e, null])];
+  const run = [];
+  const left = [];
+  let at = 0;
+  for (const [e, id] of want) {
+    const end = at + e.secs * 1000;
+    if (end > room || (e.faces && end > facesUntil)) {
+      left.push(e.name);
+      continue;
+    }
+    run.push({ scene: id == null ? draw(night, 'ev:' + e.name, e.ids) : id, at });
+    at = end + EVENT_GAP_MS;
+  }
+  if (!todayOnly) night.evSkipped = left;
+  return run;
+}
+const EVENT_GAP_MS = 1000; // screens hear from the Mac once a second, so the next one starts right after
+
+// The year-round set: a turn each for the team, the brand, the special events (back to
+// back) and a fun one. On an event's own day, events get every other turn.
+// -> a scene number, or for events a list of { scene, at } (ms into the turn)
+function pickYear(night, turn, live, dateKey, faces, room, facesUntil) {
+  const key = (live ? 'l' : 'y') + turn;
+  if (key in night.picks) return night.picks[key];
+  const today = EVENTS.some((e) => eventOn(e, dateKey) && e.day === dateKey);
+  const slots = today ? ['event', 'team', 'today', 'fun'] : ['team', 'brand', 'event', 'creative', 'fun'];
   const slot = slots[(night.step = (night.step || 0) + 1) % slots.length];
-  const events = (today.length ? today : on).flatMap((e) => e.ids);
-  const tag = faces ? 'F' : '';
-  let scene;
-  if (slot === 'event' && events.length) scene = draw(night, 'yEvent' + tag, events);
-  else if (slot === 'team' && faces) scene = draw(night, 'yTeam', yearOf('team'));
-  else if (slot === 'creative') scene = draw(night, 'yCreative', yearOf('creative'));
-  else if (slot === 'fun' && !live) scene = draw(night, 'yQuirky', yearOf('quirky'));
-  else scene = draw(night, 'yBrand', yearOf('brand'));
-  night.picks[key] = scene;
+  let out;
+  if (slot === 'event' || slot === 'today') {
+    out = eventRun(night, dateKey, slot === 'today', room, facesUntil);
+    if (!out.length) out = null;
+  }
+  if (out == null) {
+    if (slot === 'team' && faces) out = draw(night, 'yTeam', yearOf('team'));
+    else if (slot === 'creative') out = draw(night, 'yCreative', yearOf('creative'));
+    else if (slot === 'fun' && !live) out = draw(night, 'yQuirky', yearOf('quirky'));
+    else out = draw(night, 'yBrand', yearOf('brand'));
+  }
+  night.picks[key] = out;
   const keys = Object.keys(night.picks);
   if (keys.length > 8) delete night.picks[keys[0]];
-  return scene;
+  return out;
 }
 const TEAM_MS = 26e3; // the longest a scene with faces runs (24 s for the elves, up to 26 s in festive-year.js)
 const TEAM_STOP_MS = 5 * 60e3; // team elves pause 5 min before the start (6:25 for 6:30), then can play again in Live
@@ -193,9 +224,17 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
     (mode === 'live' || !start || start - (turn * every + TEAM_MS) >= TEAM_STOP_MS);
   if (!christmas) {
     const before = n.step;
-    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, dateKey, faces);
+    const t0 = turn * every;
+    // Events stop short of the next turn and of the last minute before preshow.
+    const pre = mode === 'pre' && snap.preshow && snap.preshow.startMs ? snap.preshow.startMs - PRESHOW_GUARD_MS - t0 : Infinity;
+    const facesUntil = mode === 'live' || !start ? Infinity : start - TEAM_STOP_MS - t0;
+    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, dateKey, faces, Math.min(every, pre), facesUntil);
     if (n.step !== before && night.save) night.save();
-    return { turn, scene: s, into: snap.now - turn * every };
+    const into = snap.now - t0;
+    if (!Array.isArray(s)) return { turn, scene: s, into };
+    let k = 0;
+    while (k + 1 < s.length && into >= s[k + 1].at) k++;
+    return { turn: turn + '.' + k, scene: s[k].scene, into: into - s[k].at };
   }
   const teamTurn = kind === 'a' && faces && teamTime(n, snap, every, night.callMs);
   const scene = pick(n, turn, kind, teamTurn);
