@@ -67,6 +67,18 @@ if (!db.data.christmas2026Times) {
   db.data.christmas2026Times = true;
   db.save();
 }
+// The 2027 Sunday times (Jozef, Dec 29, 2026): Resi starts 10 minutes before
+// each Encounter, all three are streamed with a preshow. Filled in once.
+if (!db.data.sunday2027Times) {
+  const sch = db.data.schedule || (db.data.schedule = {});
+  sch.encounters = [
+    { label: '8:00', start: '08:00', streamStart: '07:50', streamEnd: '09:19', preshowEnd: '07:59:30' },
+    { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '10:49', preshowEnd: '09:29:30' },
+    { label: '11:00', start: '11:00', streamStart: '10:50', streamEnd: '12:20', preshowEnd: '10:59:30' },
+  ];
+  db.data.sunday2027Times = true;
+  db.save();
+}
 // Song bank from the Broadcast Notes song repository (progression + feel).
 // Added once; songs already in the bank (or edited in Admin → Songs) are kept.
 if ((db.data.songbankVersion || 0) < 1) {

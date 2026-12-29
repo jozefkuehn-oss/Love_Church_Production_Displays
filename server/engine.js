@@ -764,6 +764,12 @@ function makeEngine({ config, db, clock, log }) {
       e.endMs = (e.end ? zoned(dateKey, e.end, tz) : e.startMs + 75 * 60e3) + e.longMs;
       e.liveUntil = (e.streamEndMs != null ? e.streamEndMs + e.longMs : e.endMs) + tail;
     });
+    // The minutes screens stay Live after an Encounter stop when the next
+    // Encounter's stream (Resi's pre-roll) starts.
+    encs.forEach((e, i) => {
+      const next = encs[i + 1];
+      if (next && next.streamStartMs != null) e.liveUntil = Math.min(e.liveUntil, Math.max(e.liveUntil - tail, next.streamStartMs));
+    });
     const activeEnc = encs.find((e) => now >= e.preshowFrom && now <= e.liveUntil) || null;
     const liveEnc = activeEnc && now >= activeEnc.liveFrom ? activeEnc : null;
     const preshowEnc = activeEnc && !liveEnc ? activeEnc : null;

@@ -647,11 +647,10 @@ const dbDefaults = {
     // Default Sunday. Times are local (America/Chicago). Stream windows are
     // what the stream-end countdown uses until Resi sync exists.
     encounters: [
-      // Broadcast windows: 8:15–9:40 and 9:45–11:40. 11:45 isn't streamed
-      // (blank stream times).
-      { label: '8:30', start: '08:30', streamStart: '08:15', streamEnd: '09:40', preshowEnd: '08:29:30' },
-      { label: '10:00', start: '10:00', streamStart: '09:45', streamEnd: '11:40', preshowEnd: '09:59:30' },
-      { label: '11:45', start: '11:45', streamStart: '', streamEnd: '' },
+      // Resi's stream times: pre-roll 10 minutes before each start (from Jan 3, 2027).
+      { label: '8:00', start: '08:00', streamStart: '07:50', streamEnd: '09:19', preshowEnd: '07:59:30' },
+      { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '10:49', preshowEnd: '09:29:30' },
+      { label: '11:00', start: '11:00', streamStart: '10:50', streamEnd: '12:20', preshowEnd: '10:59:30' },
     ],
     positions: '08:15', // "Positions in" countdown (optional widget)
     // Displays set to Automatic switch to their Live layout this many minutes

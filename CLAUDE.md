@@ -14,8 +14,8 @@ so a new session (for example, on the church's Claude account) starts with the c
   (`192.168.10.193:8080`, reserve this address; since Oct 29 on **Wi-Fi** with .193 set by hand,
   because its Ethernet port had no internet; Ethernet is set to automatic) pushes a snapshot every second to
   every screen. TVs open `/display` and the control app is `/admin`.
-- **Weekly gatherings** are called **Encounters** (Sunday 8:30 / 10:00 / 11:45; the
-  11:45 isn't streamed but is sometimes recorded). **Event nights** (REV Rally,
+- **Weekly gatherings** are called **Encounters** (from Jan 3, 2027: Sunday 8:00 / 9:30 / 11:00, **all
+  three streamed**; before that 8:30 / 10:00 / 11:45, with the 11:45 unstreamed and sometimes recorded). **Event nights** (REV Rally,
   All-In Leadership Night, VALOR, AGAPE) run like a service but aren't streamed.
 
 ## How Jozef works (please follow)
@@ -226,6 +226,9 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
 - **Moved Sunday start times** (Jan 3, 2027: PCO has 8:00 / 9:30 / 11:00): a PCO start the Schedule doesn't
   know still gets a preshow ending 0:30 before it (`encountersFor`), unless the Encounter in that spot has none.
   Stream times are estimated from the Encounter in that spot until Jozef confirms them ("These are right").
+- **2027 Sunday times** (Jozef, Dec 29, 2026; `sunday2027Times` fills them in once): Encounters run 75 min; Resi
+  7:50–9:19, 9:20–10:49, 10:50–12:20 (pre-roll 10 min before); preshow 4:30 for all three (the 11:00's is assumed,
+  not objected to). The minutes after an Encounter end when the next stream starts (`liveUntil`).
 - **Schedule page** (rebuilt Dec 29, 2026; Jozef: least setup possible): "Next up" (what the screens will do) +
   tabs **Standard Sunday**, **Special Events**, **More settings**. `server/schedule.js` `dayRows()` works out every
   Encounter: a date's own entry (`schedule.overrides[date].encounters`) → PCO's times + the event's usual setup
