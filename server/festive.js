@@ -1,8 +1,9 @@
-// Christmas / winter animations that cross the screens every few minutes
-// (public/festive.js draws them). This decides when. They play only in
+// Animations that cross the screens every few minutes (public/festive*.js draw
+// them): the Christmas ones in season, the year-round ones the rest of the year,
+// and special events up to their day. This decides when. They play only in
 // Pre-Encounter and Live: never in Preshow, and not on the Midweek dashboard.
 // Every screen gets the same turn number, so they all play together.
-const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: true }; // month-day, both included
+const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: true, yearRound: true, quirkyInLive: false }; // from/to: the Christmas season, month-day, both included
 // Same order as the scenes in public/festive.js, festive-more.js, then festive-extra.js.
 const NAMES = [
   'Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train',
@@ -22,7 +23,37 @@ const SILLY = [
 const TEAM = ['Team: worship elves', 'Team: broadcast elves', 'Team: production elves', 'Team: host sleigh', 'Team: elf parade', 'Team: elf sled ride', 'Team: elf choir', 'Team: toy workshop', 'Team: snowball fight', 'Team: ice skating', 'Team: train ride', 'Team: tree trimming', 'Team: stockings', 'Team: snow globes', 'Team: pop-up presents', 'Team: dance party',
   'Team: Santa’s list', 'Team: rock paper scissors', 'Team: gingerbread', 'Team: nutcrackers', 'Team: reindeer', 'Team: advent calendar', 'Team: human tree', 'Team: elf of the night', 'Team: multiview takeover'];
 NAMES.push(...SILLY, ...TEAM);
+const YEAR_FIRST = NAMES.length;
+// All year outside the Christmas season, in the order of public/festive-year.js.
+// kind: brand (Mission Mentality + Love Church), creative (departments), quirky, or
+// team (shows the faces of the people serving).
+const YEAR = [
+  ['Arrow launch', 'brand'], ['Paper airplane', 'brand'], ['Globe', 'brand'], ['Arrows make L©', 'brand'], ['Mission Mentality', 'brand'], ['Sent?', 'brand'], ['Team rides the arrow', 'team'], ['Boarding passes', 'team'],
+  ['There’s More To Life', 'brand'], ['Experience God’s Best', 'brand'], ['Worship · Word · Witness', 'brand'], ['5S Life', 'brand'], ['Thank you for serving', 'team'], ['We Get To', 'brand'], ['You Belong', 'brand'], ['Heart of faces', 'team'], ['ESSENTIALS', 'brand'], ['The Gameplan is Simple', 'brand'], ['Love God, Love people', 'brand'], ['Prayer', 'brand'], ['Lost sheep', 'brand'],
+  ['Worship team', 'team'], ['Broadcast crew', 'team'], ['Production crew', 'team'], ['Content team', 'team'], ['#TALLY', 'creative'], ['Soundcheck', 'creative'], ['Runaway spotlight', 'creative'], ['The typo', 'creative'], ['Photo wall', 'team'], ['Stopwatch', 'creative'], ['Stage build', 'creative'], ['Rolling credits', 'team'],
+  ['Runaway camera cart', 'quirky'], ['Tangled cable', 'quirky'], ['Coffee cup', 'quirky'], ['Sheep in the shot', 'quirky'],
+];
+// Special events. Each scene has its date drawn on it, so a new date needs new art.
+// They play from `from` through `until` (the event's day) and never after it.
+// day: the date it has its own Encounter or event night; then it leads the rotation.
+const EVENTS = [
+  { name: 'Prayer & Fasting, Jan 5–7', from: '2027-01-01', until: '2027-01-07', scenes: ['Prayer & Fasting'] },
+  { name: 'Sending Sunday, Jan 10', from: '2027-01-01', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'] },
+  { name: 'Radiant, Jan 14', from: '2027-01-01', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'] },
+  { name: 'Baptism Sunday, Jan 17', from: '2027-01-01', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'] },
+  { name: 'Leader Appreciation, Jan 21', from: '2027-01-01', until: '2027-01-21', day: '2027-01-21', scenes: ['Leader Appreciation'], faces: true },
+  { name: 'REV Rally, Jan 6', from: '2027-01-01', until: '2027-01-06', day: '2027-01-06', scenes: ['REV sneakers', 'REV RALLY letters', 'REV confetti'] },
+];
+const yearOf = (kind) => YEAR.map((y, i) => (y[1] === kind ? YEAR_FIRST + i : -1)).filter((i) => i >= 0);
+NAMES.push(...YEAR.map((y) => y[0]));
+for (const e of EVENTS) {
+  e.ids = e.scenes.map((n, i) => NAMES.length + i);
+  NAMES.push(...e.scenes);
+}
 const SCENES = NAMES.length;
+// An event's scenes are off before it opens and for good once its day is over.
+const eventOn = (e, dateKey) => dateKey >= e.from && dateKey <= e.until;
+const isOver = (scene, dateKey) => EVENTS.some((e) => e.ids.includes(scene) && dateKey > e.until);
 
 const FIRST_TEAM = CALM + SILLY.length;
 const TEAM_ALL = TEAM.map((n, i) => FIRST_TEAM + i);
@@ -98,7 +129,29 @@ function teamTime(night, snap, every, callMs) {
   const from = Math.min(night.call || Infinity, latest || Infinity);
   return from === Infinity || snap.now >= from;
 }
-const TEAM_MS = 24e3; // how long a team elf scene runs (public/festive-team.js)
+// The year-round set: a turn each for the team, the brand, a special event and a
+// fun one. On an event's own day it gets every other turn.
+function pickYear(night, turn, live, dateKey, faces) {
+  const key = (live ? 'l' : 'y') + (faces ? 'f' : '') + turn;
+  if (key in night.picks) return night.picks[key];
+  const on = EVENTS.filter((e) => eventOn(e, dateKey) && (faces || !e.faces));
+  const today = on.filter((e) => e.day === dateKey);
+  const slots = today.length ? ['event', 'team', 'event', 'fun'] : ['team', 'brand', 'event', 'creative', 'fun'];
+  const slot = slots[(night.step = (night.step || 0) + 1) % slots.length];
+  const events = (today.length ? today : on).flatMap((e) => e.ids);
+  const tag = faces ? 'F' : '';
+  let scene;
+  if (slot === 'event' && events.length) scene = draw(night, 'yEvent' + tag, events);
+  else if (slot === 'team' && faces) scene = draw(night, 'yTeam', yearOf('team'));
+  else if (slot === 'creative') scene = draw(night, 'yCreative', yearOf('creative'));
+  else if (slot === 'fun' && !live) scene = draw(night, 'yQuirky', yearOf('quirky'));
+  else scene = draw(night, 'yBrand', yearOf('brand'));
+  night.picks[key] = scene;
+  const keys = Object.keys(night.picks);
+  if (keys.length > 8) delete night.picks[keys[0]];
+  return scene;
+}
+const TEAM_MS = 26e3; // the longest a scene with faces runs (24 s for the elves, up to 26 s in festive-year.js)
 const TEAM_STOP_MS = 5 * 60e3; // team elves pause 5 min before the start (6:25 for 6:30), then can play again in Live
 const TEST_MS = 60e3;
 const PRESHOW_GUARD_MS = 60e3; // nothing starts or runs in the last minute before preshow
@@ -122,21 +175,29 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   // "Play one now" in Settings also works midweek and out of season.
   if (test && realNow - test.at < TEST_MS) return { turn: 'test-' + test.at, scene: test.scene, into: realNow - test.at };
   const f = { ...DEFAULTS, ...(settings || {}) };
-  if (!f.enabled || midweek || !['pre', 'live'].includes(mode) || !inSeason(f, snap.date && snap.date.key)) return null;
+  if (!f.enabled || midweek || !['pre', 'live'].includes(mode) ) return null;
+  const dateKey = (snap.date && snap.date.key) || '';
+  const christmas = inSeason(f, dateKey);
+  if (!christmas && !f.yearRound) return null;
   const every = Math.max(1, Number(f.everyMinutes) || 3) * 60e3;
   const turn = Math.floor(snap.now / every);
-  const n = nightFor(night.store, snap.date.key);
+  const n = nightFor(night.store, dateKey);
   // a = everything (Pre-Encounter, and Live unless Settings says otherwise), c = Live without silly or team
   const kind = mode === 'pre' || f.sillyInLive ? 'a' : 'c';
   const fresh = !(kind + turn in n.picks);
   const start = snap.nextEncounter && snap.nextEncounter.startMs;
-  const teamTurn =
-    kind === 'a' &&
+  const faces =
     !!snap.people &&
     Object.values(snap.people).some((g) => g && g.length) &&
-    teamTime(n, snap, every, night.callMs) &&
     // Before an Encounter, the whole scene has to fit before the stop.
     (mode === 'live' || !start || start - (turn * every + TEAM_MS) >= TEAM_STOP_MS);
+  if (!christmas) {
+    const before = n.step;
+    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, dateKey, faces);
+    if (n.step !== before && night.save) night.save();
+    return { turn, scene: s, into: snap.now - turn * every };
+  }
+  const teamTurn = kind === 'a' && faces && teamTime(n, snap, every, night.callMs);
   const scene = pick(n, turn, kind, teamTurn);
   if (fresh && night.save) night.save();
   return { turn, scene, into: snap.now - turn * every };
@@ -151,7 +212,20 @@ function clean(v) {
     from: md(b.from, DEFAULTS.from),
     to: md(b.to, DEFAULTS.to),
     sillyInLive: b.sillyInLive !== false,
+    yearRound: b.yearRound !== false,
+    quirkyInLive: b.quirkyInLive === true,
   };
 }
 
-module.exports = { DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean };
+// Buttons for Settings, in groups. Events that are over are left out.
+function groups(dateKey) {
+  const list = (from, n) => range(n).map((i) => ({ id: from + i, name: NAMES[from + i] }));
+  const year = (title, a, b) => ({ title, items: list(YEAR_FIRST + a, b - a) });
+  return [
+    ...EVENTS.filter((e) => dateKey <= e.until).sort((x, y) => (x.until < y.until ? -1 : 1)).map((e) => ({ title: e.name, items: e.ids.map((id) => ({ id, name: NAMES[id] })) })),
+    year('Mission Mentality', 0, 8), year('Love Church', 8, 21), year('Creative departments', 21, 33), year('Quirky', 33, YEAR.length),
+    { title: 'Christmas', items: list(0, YEAR_FIRST) },
+  ];
+}
+
+module.exports = { YEAR, YEAR_FIRST, EVENTS, isOver, groups, DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean };

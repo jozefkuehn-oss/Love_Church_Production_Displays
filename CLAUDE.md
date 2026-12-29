@@ -174,6 +174,18 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   before preshow), all 25 play first; a screen reports each one that really played (`festive-played`,
   `db.festiveNights`). Then two others, one face-mixing team scene, and so on. The first 4 (real roles) play once a night. Face positions: `server/seed/faces.json` (`photos.faceFor`). Keep faces off
   the joke scenes.
+- **Year-round animations** (Dec 29, 2026; Settings → **Screen animations**): outside the Christmas season the screens play
+  `YEAR` + `EVENTS` from `server/festive.js`; art in `public/festive-year.js`, **same order**. Rotation: team, brand, event,
+  creative, quirky; on an event's own day it gets every other turn. Quirky ones stay out of Live. Never in Preshow.
+  - **Special events** (Jozef): the date must be on the art, they may play up to and including the day, and **never after**
+    (`until`). A changed date needs new art. January 2027 is built; later events are not.
+  - **Look**: Creative's SZN 27.1 guide (palette at the top of festive-year.js). Drive: the "SZN 1" folder. Mission Mentality runs all year.
+    Use Creative's official logo files, never redraw them. In the L the up arrow is taller than the side arrow.
+  - **Type**: Awesome Serif Bold Regular + Neue Haas, stored as finished phrases in `public/festive-art.js`. Jozef says logos and
+    fonts are cleared for this (Dec 29). Still never add the font files to the repo. New wording needs the fonts from Jozef again.
+  - **Faces** include the Content team's video and photo positions (`people.content`, not the photo booth); no photo = initials.
+  - Church appropriate only (no potty humor, nothing scary, no jokes about Jesus, Scripture, worship, prayer or baptism). Jozef cut: Serve One
+    Sit One, the outreach boats, Love Out Loud. "The Gameplan is Simple." is about Self-Fed and studying the Bible, not ESSENTIALS.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
   messages + all mics/IEMs + speaking mics; producers more; Recording the 11:45 =
   Broadcast Producer; Rehearsal = admins.

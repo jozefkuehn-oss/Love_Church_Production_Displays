@@ -476,6 +476,12 @@ function makeEngine({ config, db, clock, log }) {
     const production = fromTeam(/production/i, PRODUCTION_ORDER);
     const service = fromTeam(/service management|service producer|stage management/i, SERVICE_ORDER);
 
+    // The Content team's video and photo people (not the photo booth, design, blog or social
+    // jobs). Only the animations use this (public/festive-team.js, festive-year.js).
+    const content = roster
+      .filter((p) => /content/i.test(p.team) && /photo|video|film|reel|b-?roll/i.test(p.position || '') && !/booth/i.test(p.position))
+      .map((p) => card(byName.get(p.name), short(p.position), p.position));
+
     const leaderRoles = cfg().leaderRoles || [];
     const leadership = roster
       .filter((p) => leaderRoles.includes(p.position))
@@ -497,6 +503,7 @@ function makeEngine({ config, db, clock, log }) {
       broadcast: dedupe(broadcast),
       production: dedupe(production),
       service: dedupe(service),
+      content: dedupe(content),
       leadership: dedupe(leadership),
     };
   }

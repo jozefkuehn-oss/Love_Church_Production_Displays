@@ -39,7 +39,9 @@
     }
     return inside;
   }
+  var PLAIN = null; // set while festive-year.js draws the crew without elf outfits: draws the head
   function head(p, hat) {
+    if (PLAIN) return PLAIN(p);
     return shape('M-26-8L-52-20L-28 12Z', '#e0a883') + shape('M26-8L52-20L28 12Z', '#e0a883') + face(p) +
       shape('M-32-24C-26-64 6-86 46-66C36-66 32-46 32-24Z', hat) + dot(47, -64, 6.5, GOLD) + line('M-30-25Q0-33 30-25', '#fff', 11);
   }
@@ -53,6 +55,10 @@
   function elf(p, i, o) {
     o = o || {};
     var c = OUTFITS[i % OUTFITS.length];
+    if (PLAIN) {
+      var leg = function (x) { return line('M' + x + '-30V-10', '#46608f', 16) + shape('M' + (x - 10) + '-13H' + (x + 8) + 'Q' + (x + 18) + '-11 ' + (x + 18) + ' 0H' + (x - 10) + 'Z', '#fff'); };
+      return anim(o.move || 'fx-bop', (o.back || '') + leg(-12) + leg(12) + shape('M-27-28V-70Q-26-86 0-86Q26-86 27-70V-28Z', c[0]) + at(0, -114, head(p)) + (o.headset ? at(0, -114, line('M-32-6C-34-50 34-50 32-6', '#111', 5) + rect(-40, -12, 13, 24, '#111', 6) + rect(27, -12, 13, 24, '#111', 6) + line('M-32 12Q-26 33-8 31', '#111', 3.5) + dot(-7, 31, 4, '#111')) : '') + (o.front || ''), (-i * 0.27).toFixed(2)) + label(p);
+    }
     var foot = function (s, late) {
       var l = line('M0 0V24', '#fff', 11) + line('M0 2v4M0 11v4M0 20v4', RED, 11, ' style="stroke-linecap:butt"') + '<g transform="scale(' + (o.walk ? 1 : s) + ' 1)">' + shape('M-7 22H8Q22 22 22 10Q30 30 14 33H-7Z', c[1]) + dot(22, 10, 3.5, GOLD) + '</g>';
       return at(s * 11, -33, o.walk ? '<g class="fx-leg' + (late ? ' late' : '') + '">' + l + '</g>' : l);
@@ -105,10 +111,11 @@
     if (is(p, /cam(era)?\s*\d|camera|handheld|jib|slider/i)) return cameraOp(p, i);
     if (is(p, /video director|technical director|\bTD\b|switch/i)) o = { back: rect(-66, -196, 132, 84, '#111', 6) + each(6, function (n) { return rect(-60 + (n % 3) * 41, -190 + Math.floor(n / 3) * 38, 37, 33, ['#7d3550', '#2f5f92', '#2c7a4c'][n % 3], 2) + anim('fx-take', '<rect x="' + (-60 + (n % 3) * 41) + '" y="' + (-190 + Math.floor(n / 3) * 38) + '" width="37" height="33" fill="none" stroke="' + PINK + '" stroke-width="4"/>', n * 1.2); }), front: desk(each(12, function (n) { return rect(-48 + (n % 6) * 16, -47 + Math.floor(n / 6) * 7, 12, 5, n === 2 ? '#ff453a' : n === 8 ? '#30d158' : '#8b8b96', 1); })) + reach(i), headset: true };
     else if (is(p, /audio|foh a|sound|monitor/i)) o = { front: desk(each(9, function (n) { return at(-48 + n * 12, -42, anim('fx-tfade', rect(-3.5, -4, 7, 8, n % 3 ? CREAM : PINK, 1.5), -n * 0.4)); }), each(10, function (n) { return at(-45 + n * 10, -6, anim('fx-meter', rect(-3, -20, 6, 20, n % 4 === 3 ? GOLD : '#30d158'), -n * 0.23)); })) + reach(i), headset: true };
-    else if (is(p, /prop|pro ?presenter|lyric|graphic|slide/i)) o = { front: desk('', rect(-30, -30, 60, 27, '#111', 3) + '<text x="0" y="-12" text-anchor="middle" font-family="Inter Tight, Arial, sans-serif" font-weight="800" font-size="13" fill="#fff">JOY!</text>') + rect(-24, -46, 48, 8, '#8b8b96', 2) + reach(i), headset: true };
+    else if (is(p, /prop|pro ?presenter|lyric|graphic|slide/i)) o = { front: desk('', rect(-30, -30, 60, 27, '#111', 3) + '<text x="0" y="-12" text-anchor="middle" font-family="Inter Tight, Arial, sans-serif" font-weight="800" font-size="13" fill="#fff">' + (PLAIN ? 'NEXT' : 'JOY!') + '</text>') + rect(-24, -46, 48, 8, '#8b8b96', 2) + reach(i), headset: true };
     else if (is(p, /light/i)) o = { back: '<g class="fx-tbeam">' + shape('M-6-60L-86-230H-26Z', PINK, ' opacity=".35"') + shape('M6-60L26-230H86Z', BLUE, ' opacity=".35"') + '</g>', front: desk(each(10, function (n) { return dot(-45 + n * 10, -42, 3.6, [PINK, GOLD, BLUE, '#30d158'][n % 4]); }), each(4, function (n) { return anim('fx-glow', rect(-46 + n * 24, -24, 20, 14, [RED, GREEN, '#2f6fae', PINK][n], 2), -n * 0.4); })) + reach(i), headset: true };
     if (o) return { w: 146, o: o };
     if (is(p, /producer|director|stage manager|floor manager|manager/i)) return { w: 112, o: { headset: true, front: clipboard(i) + swing('fx-praise', 24, -72, sleeve(i, 'M0 0L32-22') + mitt(34, -24), -i * 0.5) } };
+    if (PLAIN) return { w: 112, o: { headset: true, front: clipboard(i) + sleeve(i, 'M24-72L36-46') + mitt(37, -42) } };
     return { w: 112, o: { headset: true, front: sleeve(i, 'M-24-72Q-30-50-14-46M24-72Q30-50 14-46') + '<g transform="translate(-20 -66) scale(.5)">' + gift(0, 80, 60, PINK, '#fff') + '</g>' + mitt(-20, -22) + mitt(20, -22) } };
   }
 
@@ -116,10 +123,10 @@
   function row(list, role, behind, flakes) {
     var x = 0, body = '';
     list.forEach(function (p, i) { var r = role(p, i, list.length); body += at(x + r.w / 2, -30, elf(p, i, r.o)); x += r.w + 6; });
-    var scale = Math.min(0.088, 96 / (x + 20)); // vw per unit
+    var scale = Math.min(PLAIN ? 0.105 : 0.088, 96 / (x + 20)); // vw per unit
     var W = 100 / scale, H = 290, pad = (W - x) / 2;
     return '<div class="fx-rise" style="left:0;width:100vw;height:' + (H * scale).toFixed(2) + 'vw"><svg viewBox="' + (-pad).toFixed(0) + ' -' + (H - 36) + ' ' + W.toFixed(0) + ' ' + H + '">' + DEFS + behind(x, pad) +
-      '<rect x="' + (-pad).toFixed(0) + '" y="-32" width="' + W.toFixed(0) + '" height="70" fill="#232329"/><rect x="' + (-pad).toFixed(0) + '" y="-32" width="' + W.toFixed(0) + '" height="4" fill="' + GOLD + '"/>' + body + '</svg></div>' + snow(flakes || 14);
+      '<rect x="' + (-pad).toFixed(0) + '" y="-32" width="' + W.toFixed(0) + '" height="70" fill="#232329"/><rect x="' + (-pad).toFixed(0) + '" y="-32" width="' + W.toFixed(0) + '" height="4" fill="' + (PLAIN ? '#db4b3e' : GOLD) + '"/>' + body + '</svg></div>' + (PLAIN ? '' : snow(flakes || 14));
   }
   function lights(x, pad) {
     var cols = [PINK, BLUE, GOLD, '#30d158', PINK, BLUE], n = 6;
@@ -157,7 +164,7 @@
     return travel('fx-bob', Math.min(88, W * 0.1), W, -210, 270, line('M' + (S + 20) + ' -20C' + (S + 100) + ' 10 ' + (S + 220) + ' 10 ' + (W - 60) + ' -30', GOLD, 4) + team + riders + shape('M4-40C0 10 20 28 60 28H' + (S - 30) + 'C' + (S + 14) + ' 28 ' + (S + 30) + ' 2 ' + (S + 22) + '-34Q' + (S - 10) + '-14 ' + (S - 40) + '-24H40Q22-24 4-40Z', RED) + line('M4-40C0 10 20 28 60 28H' + (S - 30) + 'C' + (S + 14) + ' 28 ' + (S + 30) + ' 2 ' + (S + 22) + '-34', GOLD, 6) + line('M60 28V44M' + (S - 40) + ' 28V44M24 46H' + (S - 4) + 'Q' + (S + 34) + ' 46 ' + (S + 30) + ' 26', GOLD, 7) + names, '24vh') + snow(18);
   }
   function parade(snap) {
-    var list = shuffle(orExtras(people(snap, ['stage', 'communicators', 'broadcast', 'production', 'service']), ['', '', '', '', '', ''])).slice(0, 16);
+    var list = shuffle(orExtras(people(snap, ['stage', 'communicators', 'broadcast', 'production', 'service', 'content']), ['', '', '', '', '', ''])).slice(0, 16);
     var props = [
       function (i) { return swing('fx-praise', 24, -72, sleeve(i, 'M0 0L24-34') + line('M26-20V-78Q26-96 40-96Q54-96 54-82', '#fff', 10) + line('M26-20V-78Q26-96 40-96Q54-96 54-82', RED, 10, ' stroke-dasharray="8 9" style="stroke-linecap:butt"') + mitt(25, -36), 0) + sleeve(i, 'M-24-72L-40-50') + mitt(-41, -48); },
       function (i) { return sleeve(i, 'M-24-72Q-30-50-16-46M24-72Q30-50 16-46') + '<g transform="translate(-22 -88) scale(.55)">' + gift(0, 80, 66, [PINK, BLUE, GOLD][i % 3], '#fff') + '</g>' + mitt(-22, -36) + mitt(22, -36); },
@@ -168,14 +175,14 @@
     return travel('', W * 0.092, W, -216, 254, list.map(function (p, i) { return at(66 + i * 112, 0, elf(p, i, { walk: true, move: 'fx-hop', front: props[i % 4](i) })); }).join('')) + snow(16);
   }
   function sled(snap) {
-    var list = shuffle(orExtras(people(snap, ['stage', 'communicators', 'broadcast', 'production', 'service']), ['', '', '', ''])).slice(0, 6), n = list.length, S = n * 84 + 40, W = S + 90;
+    var list = shuffle(orExtras(people(snap, ['stage', 'communicators', 'broadcast', 'production', 'service', 'content']), ['', '', '', ''])).slice(0, 6), n = list.length, S = n * 84 + 40, W = S + 90;
     var riders = list.map(function (p, i) { return at(60 + i * 84, 14, elf(p, i, { front: swing('fx-praise', -24, -72, sleeve(i, 'M0 0L-18-40') + mitt(-19, -43), -i * 0.2) + swing('fx-praise', 24, -72, sleeve(i, 'M0 0L18-40') + mitt(19, -43), -i * 0.3) }).replace(label(p), '')); }).join('');
     var spray = each(10, function (i) { return anim('fx-puff', dot(20 + (i % 3) * 14, 26 - (i % 4) * 5, 7 + (i % 3) * 3, '#fff'), i * 0.2); });
     return travel('fx-slide', W * 0.115, W, -210, 250, riders + shape('M6-22H' + (S + 10) + 'Q' + (S + 60) + '-22 ' + (S + 52) + '-62Q' + (S + 44) + '-78 ' + (S + 30) + '-66Q' + (S + 40) + '-44 ' + (S + 6) + '-42H6Z', WOOD) + rect(6, -20, S, 30, WOOD, 4) + line('M14-4H' + S, DARK, 3) + line('M20 18H' + (S + 20) + 'Q' + (S + 60) + ' 16 ' + (S + 66) + '-10', '#c9ccd3', 7) + list.map(function (p, i) { return at(60 + i * 84, -24, label(p)); }).join('') + spray) + snow(34);
   }
 
   // ---- more scenes with whoever is serving (a random mix each time) ----
-  var ALL = ['stage', 'communicators', 'broadcast', 'production', 'service'];
+  var ALL = ['stage', 'communicators', 'broadcast', 'production', 'service', 'content'];
   function mix(snap, n) { return shuffle(orExtras(people(snap, ALL), ['', '', '', '', '', ''])).slice(0, n); }
   function bare(p, i, o) { return elf(p, i, o).replace(label(p), ''); }
   // A drawing w units wide, resting on the bottom of the screen: up units above its floor, down below.
@@ -397,6 +404,22 @@
       return at(18 + (i % C) * 176, -H - 18 + Math.floor(i / C) * 122, '<g clip-path="url(#fxMon)">' + rect(0, 0, 164, 96, bg[(i + Math.floor(i / C)) % 4]) + at(82, 178, bare(p, i, { headset: i % 3 === 0, front: i % 2 ? armsUp(i, 26) : '' })) + '</g>' + rect(0, 97, 164, 18, '#1d1d22', 3) + text(82, 111, 13, '#fff', p.name || 'Elf') + tally[i]);
     }).join(''), 10);
   }
+
+  // Content team: photographers with a flash, video people with a camera on a gimbal.
+  function contentRole(p, i) {
+    if (/video|film|reel|roll/i.test(p.position || '')) return { w: 150, o: { front: sleeve(i, 'M-24-72Q-10-52 30-58M24-72L44-60') + line('M46-88V-44', '#55555c', 7) + rect(40, -58, 13, 28, BLACK, 5) + '<g transform="translate(50 -102) scale(.8)">' + anim('fx-pan', m.camera(true), (-i * 0.6).toFixed(1)) + '</g>' + mitt(38, -56) + mitt(47, -46) } };
+    var flash = anim('fx-flash', shape('M0-40Q4-4 40 0Q4 4 0 40Q-4 4-40 0Q-4-4 0-40Z', '#fff'), (i * 0.9 % 3).toFixed(1));
+    return { w: 128, o: { front: sleeve(i, 'M-24-72Q-34-58-22-52M24-72Q34-58 22-52') + rect(-25, -68, 50, 33, BLACK, 6) + rect(-9, -75, 18, 9, BLACK, 2) + '<circle cy="-51" r="13" fill="#55555f" stroke="#c9ccd3" stroke-width="3"/>' + dot(0, -51, 6, '#2f5f92') + mitt(-26, -50) + mitt(26, -50) + at(0, -76, flash) } };
+  }
+  function content(snap) { return row(orExtras(people(snap, ['content']), ['Photographer', 'Video', 'Photographer']).slice(0, 13), contentRole, function () { return ''; }); }
+
+  F.team = { people: people, mix: mix, face: function (p) { return DEFS + face(p); }, esc: esc, startAt: startAt,
+    // The crew at their real posts in everyday clothes. which: worship, broadcast, production or content.
+    crewRow: function (which, snap, drawHead) {
+      var keep = OUTFITS;
+      PLAIN = drawHead; OUTFITS = [['#3a3a44'], ['#335d8d'], ['#db4b3e'], ['#4a4a55'], ['#417e55'], ['#e97654']];
+      try { return { worship: worship, broadcast: broadcast, production: production, content: content }[which](snap); } finally { PLAIN = null; OUTFITS = keep; }
+    } }; // for festive-year.js
 
   [worship, broadcast, production, sleigh, parade, sled, choir, workshop, snowballFight, skate, trainRide, trimming, stockings, globes, popUp, dance,
     santaList, rps, gingerTeam, nutcrackers, deerTeam, calendar, humanTree, elfOfNight, multiview].forEach(function (s) {

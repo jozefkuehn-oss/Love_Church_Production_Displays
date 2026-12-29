@@ -2236,13 +2236,15 @@
         <label>Messages clear after (seconds, default)<input type="number" id="c_msgsec" value="${esc(c.messageDefaultSeconds)}"></label>
         <label>Roku picture runs ahead by (seconds) — the Roku TV (Broadcast Top) plays a video that arrives a few seconds late, so its clocks and countdowns are drawn this far ahead. If it still runs behind your watch, raise this; if ahead, lower it.<input type="number" min="0" max="30" step="0.5" id="c_lead" value="${esc(c.streamLeadSeconds ?? 5)}"></label></div></div>
 
-      <div class="card" style="margin-top:14px"><h2 style="margin:0">Christmas animations</h2>
-        <label class="inline"><input type="checkbox" id="c_fx" ${fx.enabled ? 'checked' : ''}> Play a short winter animation across every screen in Pre-Encounter and Live. Never in Preshow, and they stay out of the way of messages.</label>
-        <label class="inline"><input type="checkbox" id="c_fxs" ${fx.sillyInLive ? 'checked' : ''}> Let the silly ones (elf toot, cat, yeti…) and the team elves play in Live too. Unticked, they only play in Pre-Encounter.</label>
-        <div class="grid2"><label>Every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes)}"></label>
-        <label>First day (MM-DD)<input id="c_fxf" value="${esc(fx.from)}"></label>
-        <label>Last day (MM-DD)<input id="c_fxt" value="${esc(fx.to)}"></label></div>
-        <p class="dim" style="margin:0">Changes in this card save right away. From call time, every team elf one plays once first; then the rest are shuffled in. Play one now:</p><div class="row" style="flex-wrap:wrap">${(c.festiveNames || []).map((n, i) => `<button class="small" data-fx="${i}">${n}</button>`).join('')}</div></div>
+      <div class="card" style="margin-top:14px"><h2 style="margin:0">Screen animations</h2>
+        <label class="inline"><input type="checkbox" id="c_fx" ${fx.enabled !== false ? 'checked' : ''}> Play a short animation across every screen in Pre-Encounter and Live. Never in Preshow, and they stay out of the way of messages.</label>
+        <label class="inline"><input type="checkbox" id="c_fxy" ${fx.yearRound !== false ? 'checked' : ''}> All year: Mission Mentality, Love Church, creative departments and quirky ones, plus special events up to and including their day. Unticked, only the Christmas ones play, in their season.</label>
+        <label class="inline"><input type="checkbox" id="c_fxq" ${fx.quirkyInLive ? 'checked' : ''}> Let the quirky ones (camera cart, tangled cable, coffee cup, sheep) play in Live too. Unticked, they only play in Pre-Encounter.</label>
+        <label class="inline"><input type="checkbox" id="c_fxs" ${fx.sillyInLive !== false ? 'checked' : ''}> Christmas: let the silly ones (elf toot, cat, yeti…) and the team elves play in Live too.</label>
+        <div class="grid2"><label>Every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes || 3)}"></label>
+        <label>Christmas ones: first day (MM-DD)<input id="c_fxf" value="${esc(fx.from || '12-01')}"></label>
+        <label>Christmas ones: last day (MM-DD)<input id="c_fxt" value="${esc(fx.to || '12-31')}"></label></div>
+        <p class="dim" style="margin:0">Changes in this card save right away. An event drops off this list the day after it. Play one now:</p>${(c.festiveGroups || []).map((g) => `<details><summary style="cursor:pointer;padding:6px 0">${esc(g.title)}</summary><div class="row" style="flex-wrap:wrap">${g.items.map((x) => `<button class="small" data-fx="${x.id}">${esc(x.name)}</button>`).join('')}</div></details>`).join('')}</div>
 
       <div class="card" style="margin-top:14px"><h2 style="margin:0">Planning Center</h2>
         <p class="dim">A Planning Center admin creates a Personal Access Token at api.planningcenteronline.com (Developers → Personal Access Tokens) and enters the Client ID (Application ID) and Secret here. The Secret starts with pco_pat_. Read-only.</p>
@@ -2282,8 +2284,8 @@
     };
     $$('[data-fx]').forEach((b) => (b.onclick = () => api('/api/festive/test', { body: { scene: Number(b.dataset.fx) } }).then(() => toast('Playing on the screens (not in Preshow)')).catch(fail)));
     // These save as soon as they change; the Save button is far down the page.
-    const fxNow = () => ({ enabled: $('#c_fx').checked, sillyInLive: $('#c_fxs').checked, everyMinutes: Number($('#c_fxe').value) || 3, from: $('#c_fxf').value.trim(), to: $('#c_fxt').value.trim() });
-    ['#c_fx', '#c_fxs', '#c_fxe', '#c_fxf', '#c_fxt'].forEach((id) => ($(id).onchange = () => api('/api/festive', { method: 'PUT', body: fxNow() }).then(() => toast('Christmas animations saved')).catch(fail)));
+    const fxNow = () => ({ enabled: $('#c_fx').checked, sillyInLive: $('#c_fxs').checked, yearRound: $('#c_fxy').checked, quirkyInLive: $('#c_fxq').checked, everyMinutes: Number($('#c_fxe').value) || 3, from: $('#c_fxf').value.trim(), to: $('#c_fxt').value.trim() });
+    ['#c_fx', '#c_fxy', '#c_fxq', '#c_fxs', '#c_fxe', '#c_fxf', '#c_fxt'].forEach((id) => ($(id).onchange = () => api('/api/festive', { method: 'PUT', body: fxNow() }).then(() => toast('Animations saved')).catch(fail)));
     $('#c_save').onclick = async () => {
       const lines = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
       const body = {

@@ -439,7 +439,7 @@ const PUBLIC = path.join(__dirname, '..', 'public');
 // TV pages and their scripts go out rewritten for older TV browsers (legacy.js).
 const festive = require('./festive');
 const legacy = require('./legacy');
-app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js', 'keepawake.js', 'festive.js', 'festive-more.js', 'festive-extra.js', 'festive-silly.js', 'festive-team.js']));
+app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js', 'keepawake.js', 'festive.js', 'festive-more.js', 'festive-extra.js', 'festive-silly.js', 'festive-team.js', 'festive-art.js', 'festive-year.js']));
 // Revalidated on every load (cheap on the LAN), so browsers pick up an update right away.
 app.use('/static', express.static(PUBLIC, { maxAge: 0 }));
 app.use('/photos', express.static(PHOTO_DIR, { maxAge: '1d' }));
@@ -1012,20 +1012,22 @@ const MASK = '••••••••';
 app.get('/api/config', auth.requireAdmin, (req, res) => {
   const c = structuredClone(config.data);
   for (const [a, b] of SECRET_FIELDS) if (c[a][b]) c[a][b] = MASK;
-  c.festiveNames = festive.NAMES;
+  c.festiveGroups = festive.groups(todayKey());
   ok(res, c);
 });
 
-// Play one Christmas animation on every screen now (not on screens in Preshow).
+const todayKey = () => new Date().toLocaleDateString('en-CA', { timeZone: config.data.timezone || 'America/Chicago' });
+// Play one animation on every screen now (not on screens in Preshow).
 let festiveTest = null;
 app.post('/api/festive/test', auth.requireAdmin, (req, res) => {
   const scene = Number((req.body || {}).scene);
   if (!(scene >= 0 && scene < festive.SCENES)) return bad(res, 'Pick an animation.');
+  if (festive.isOver(Math.floor(scene), todayKey())) return bad(res, 'That event is over, so its animation is off.');
   festiveTest = { at: Date.now(), scene: Math.floor(scene) };
   ok(res);
 });
 
-// The Christmas card saves by itself, without the ProPresenter reconnect a full settings save does.
+// The Screen animations card saves by itself, without the ProPresenter reconnect a full settings save does.
 app.put('/api/festive', auth.requireAdmin, (req, res) => {
   config.data.festive = festive.clean(req.body);
   config.saveNow();
@@ -1590,7 +1592,7 @@ wss.on('connection', (ws, req) => {
   sendTo(ws, ws.isStream ? engine.snapshot(undefined, streamLeadMs()) : engine.snapshot());
 });
 
-// Which Christmas animations have played tonight (server/festive.js).
+// Which animations have played tonight (server/festive.js).
 function festiveNight() {
   const call = engine.firstCallToday();
   return { store: (db.data.festiveNights = db.data.festiveNights || {}), callMs: call && call.ms, save: () => db.save() };

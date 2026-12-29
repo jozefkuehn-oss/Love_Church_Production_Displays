@@ -614,3 +614,75 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor
 @keyframes fxdrop2 { 0% { opacity: 0; transform: translateY(-260px); } 20% { opacity: 1; } 75% { transform: translateY(5px); } 100% { opacity: 1; transform: translateY(0); } }
 .fx-shoot { animation: fxshoot .425s ease-in-out infinite alternate; }
 @keyframes fxshoot { from { transform: translateY(14px); } to { transform: translateY(-20px); } }
+/* festive-year.js */
+.fy-stage { position: absolute; left: 0; bottom: 0; width: 100vw; }
+.fy-drowsy { animation: fyDroop 1.3s ease-in-out infinite alternate; }
+.fy-drowsy .fx-leg { animation-duration: 1.1s; }
+@keyframes fyDroop { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+@keyframes fyBand { 0%, 100% { transform: translateY(115%); } 5%, 95% { transform: translateY(0); } }
+@keyframes fyLeave { to { transform: translateY(32vw); } }
+@keyframes fyPop { 0% { opacity: 0; transform: scale(.2); } 55% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fyUp { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fyIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fyFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fySnap { 0% { opacity: 0; transform: translateX(-160px); } 70% { opacity: 1; transform: translateX(10px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes fySlam { from { transform: translateX(1100px); } to { transform: translateX(0); } }
+@keyframes fyRise { 0% { transform: translateY(350px); } 75% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+@keyframes fyLand { 0% { opacity: 0; transform: translate(-260px, 260px); } 40% { opacity: 1; } 75% { transform: translate(14px, -14px); } 100% { opacity: 1; transform: translate(0, 0); } }
+@keyframes fyNudge { from { transform: translate(0, 0); } to { transform: translate(9px, -9px); } }
+@keyframes fyLaunch { 0% { transform: translate(0, 0); } 18% { transform: translate(-34px, 34px); } 100% { transform: translate(1250px, -1250px); } }
+@keyframes fyGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fyBlip { 0% { opacity: 0; } 4% { opacity: .9; } 50% { opacity: .7; } 100% { opacity: 0; } }
+@keyframes fyDraw { 0% { opacity: 0; stroke-dashoffset: 100; } 2% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes fySpin { from { transform: translateX(-3573px); } to { transform: translateX(-373px); } }
+@keyframes fyPing { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(3); } }
+@keyframes fyGo { to { transform: translateX(var(--go)); } }
+@keyframes fySlide { from { transform: translateX(var(--a)); } to { transform: translateX(var(--b)); } }
+@keyframes fyBar { from { transform: scaleY(.45); } to { transform: scaleY(1.15); } }
+@keyframes fyRollIn { from { transform: translateY(340px); } to { transform: translateY(0); } }
+@keyframes fyRollOut { from { transform: translateY(0); } to { transform: translateY(-360px); } }
+@keyframes fyBreathe { from { transform: scaleY(1); } to { transform: scaleY(1.02); } }
+@keyframes fySeat { 0% { transform: translate(0, 0); } 45% { transform: translate(400px, -120px); } 100% { transform: translate(774px, -24px); } }
+@keyframes fyDust { 0% { opacity: .8; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-90px, -34px); } }
+@keyframes fyRunR { 0% { opacity: 1; transform: translateX(-40vw); } 100% { opacity: 1; transform: translateX(102vw); } }
+@keyframes fyRunL { 0% { opacity: 1; transform: translateX(102vw) scaleX(-1); } 100% { opacity: 1; transform: translateX(-40vw) scaleX(-1); } }
+@keyframes fySleepy { 0% { transform: translateX(-15vw); } 50%, 72% { transform: translateX(48vw); } 100% { transform: translateX(114vw); } }
+@keyframes fyCup { 0%, 14% { transform: translateX(-16vw); } 54%, 72% { transform: translateX(35vw); } 100% { transform: translateX(101vw); } }
+@keyframes fySheep { 0%, 6% { transform: translateX(-21vw); } 39%, 68% { transform: translateX(40vw); } 100% { transform: translateX(102vw); } }
+@keyframes fyStep { from { transform: translateY(0) rotate(4deg); } to { transform: translateY(-62px) rotate(-12deg); } }
+@keyframes fyDrop { 0% { transform: translateY(-1300px); } 55% { transform: translateY(0); } 66% { transform: translateY(8px) scale(1.18, .72); } 80% { transform: translateY(-46px) scale(.94, 1.08); } 92% { transform: translateY(0) scale(1.06, .94); } 100% { transform: translateY(0) scale(1); } }
+@keyframes fyJelly { 0%, 45%, 100% { transform: scale(1); } 10% { transform: scale(1.1, .86); } 22% { transform: translateY(-40px) scale(.94, 1.08); } 34% { transform: scale(1.05, .95); } }
+@keyframes fyConf { 0% { opacity: 0; transform: translate(0, 0); animation-timing-function: cubic-bezier(.1, .7, .4, 1); } 2% { opacity: 1; } 32% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * .4)); animation-timing-function: ease-in; } 100% { opacity: 1; transform: translate(var(--x2), 14vw) rotate(var(--r)); } }
+@keyframes fyKick { 0%, 100% { transform: scale(1); } 30% { transform: translateY(16px) scale(1.16, .8); } 60% { transform: translateY(-12px) scale(.95, 1.08); } }
+@keyframes fyLift { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+@keyframes fyEnter { 0% { opacity: 1; transform: translateX(560px); } 82% { opacity: 1; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateY(-14px) scale(.72); } }
+@keyframes fyBeat { 0%, 50%, 100% { transform: scale(1); } 12% { transform: scale(1.05); } 24% { transform: scale(1); } 36% { transform: scale(1.04); } }
+@keyframes fyWave { from { transform: translateX(0); } to { transform: translateX(200px); } }
+@keyframes fyRiseUp { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: .7; } 100% { opacity: 0; transform: translateY(-330px); } }
+@keyframes fySeek { 0%, 8% { transform: translateX(-120px); } 47%, 54% { transform: translateX(1590px); } 94%, 100% { transform: translateX(560px); } }
+@keyframes fyBlink { 0% { opacity: 1; } 60% { opacity: .18; } }
+@keyframes fyFader { from { transform: translateY(10px); } to { transform: translateY(-190px); } }
+@keyframes fyHost { 0% { transform: translateX(-12vw); } 22% { transform: translateX(30vw); } 27% { transform: translateX(30vw); } 44% { transform: translateX(66vw); } 50% { transform: translateX(66vw); } 62% { transform: translateX(18vw); } 67% { transform: translateX(18vw); } 78%, 90% { transform: translateX(45vw); } 100% { transform: translateX(104vw); } }
+@keyframes fyBeamGo { 0%, 6% { opacity: 0; transform: translateX(42vw); } 9% { opacity: 1; transform: translateX(42vw); } 27% { transform: translateX(10vw); } 35% { transform: translateX(27vw); } 47% { transform: translateX(48vw); } 54% { transform: translateX(72vw); } 66% { transform: translateX(36vw); } 71% { transform: translateX(6vw); } 78%, 90% { transform: translateX(42.7vw); } 97% { opacity: 1; } 100% { opacity: 0; transform: translateX(60vw); } }
+@keyframes fySwapUp { 0% { transform: translate(0, 0); } 30%, 70% { transform: translate(calc(var(--d) / 2), -74px); } 100% { transform: translate(var(--d), 0); } }
+@keyframes fySwapDown { 0%, 25% { transform: translateX(0); } 75%, 100% { transform: translateX(var(--d)); } }
+@keyframes fySwing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes fyTiltUp { 0% { opacity: 0; transform: rotate(-88deg); } 10% { opacity: 1; } 80% { transform: rotate(5deg); } 100% { transform: rotate(0); } }
+@keyframes fyRollO { from { transform: translateX(1300px) translateY(-138px) rotate(620deg) translateY(138px); } to { transform: translateX(0) translateY(-138px) rotate(0) translateY(138px); } }
+@keyframes fyLower { 0% { transform: translateY(-1300px); } 85% { transform: translateY(6px); } 100% { transform: translateY(0); } }
+@keyframes fyPaint { from { transform: translateY(-330px); } to { transform: translateY(0); } }
+@keyframes fyRoller { from { transform: translateY(120px); } to { transform: translateY(420px); } }
+@keyframes fyScroll { from { transform: translateY(var(--a)); } to { transform: translateY(var(--b)); } }
+@keyframes fyShootUp { from { transform: translateY(440px); } to { transform: translateY(0); } }
+@keyframes fyShootOver { from { transform: translateX(-340px); } to { transform: translateX(0); } }
+@keyframes fyRollC { 0% { transform: translateX(980px) rotate(420deg); } 82% { transform: translateX(-14px) rotate(-8deg); } 92% { transform: translateX(10px) rotate(4deg); } 100% { transform: translateX(0) rotate(0); } }
+@keyframes fyBump { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(-20px); } }
+@keyframes fyBlock { 0% { opacity: 0; transform: translate(420px, -60px) rotate(24deg); } 100% { opacity: 1; transform: translate(0, 0) rotate(0); } }
+@keyframes fySendOff { 0% { opacity: 0; transform: translate(-160px, 160px); } 15% { opacity: 1; } 100% { opacity: 1; transform: translate(560px, -560px); } }
+@keyframes fyRay { from { opacity: .35; } to { opacity: 1; } }
+@keyframes fyRaise { from { transform: translateY(290px); } to { transform: translateY(0); } }
+@keyframes fyDrip { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 50% { transform: translateY(-110px); } 100% { opacity: 0; transform: translateY(40px); } }
+@keyframes fyStep4 { from { transform: translateY(380px); } to { transform: translateY(0); } }
+@keyframes fyClimb { 0%, 4% { transform: translate(520px, 480px); } 9%, 18% { transform: translate(845px, 350px); } 22% { transform: translate(1010px, 215px); } 26%, 35% { transform: translate(1170px, 290px); } 39% { transform: translate(1335px, 155px); } 43%, 52% { transform: translate(1495px, 230px); } 56% { transform: translate(1610px, 95px); } 60%, 100% { transform: translate(1700px, 170px); } }
+.fx-flash { opacity: 0; animation: fxflash 3s linear infinite; }
+@keyframes fxflash { 0%, 88%, 100% { opacity: 0; transform: scale(.2); } 91% { opacity: 1; transform: scale(1.3); } 96% { opacity: 0; transform: scale(1.6); } }
