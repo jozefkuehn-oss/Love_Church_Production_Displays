@@ -73,7 +73,7 @@ if (!db.data.sunday2027Times) {
   const sch = db.data.schedule || (db.data.schedule = {});
   sch.encounters = [
     { label: '8:00', start: '08:00', streamStart: '07:50', streamEnd: '09:15', preshowEnd: '07:59:30' },
-    { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '11:00', preshowEnd: '09:29:30' },
+    { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '10:45', preshowEnd: '09:29:30' },
     { label: '11:00', start: '11:00', streamStart: '', streamEnd: '' },
   ];
   db.data.sunday2027Times = true;
@@ -81,17 +81,17 @@ if (!db.data.sunday2027Times) {
 }
 // Corrects a Mac that got an earlier version of these times (the 11:00 as a
 // live stream, other end times). Times Jozef typed himself stay.
-if (!db.data.sunday2027Fix2) {
+if (!db.data.sunday2027Fix3) {
   for (const e of (db.data.schedule && db.data.schedule.encounters) || []) {
     if (e.start === '08:00' && e.streamEnd === '09:19') e.streamEnd = '09:15';
-    if (e.start === '09:30' && ['10:45', '10:49'].includes(e.streamEnd)) e.streamEnd = '11:00';
+    if (e.start === '09:30' && ['10:49', '11:00'].includes(e.streamEnd)) e.streamEnd = '10:45';
     if (e.start === '11:00' && e.streamStart === '10:50' && e.streamEnd === '12:20') {
       e.streamStart = e.streamEnd = '';
       delete e.preshowEnd;
       delete e.streamed;
     }
   }
-  db.data.sunday2027Fix2 = true;
+  db.data.sunday2027Fix3 = true;
   db.save();
 }
 // Song bank from the Broadcast Notes song repository (progression + feel).
