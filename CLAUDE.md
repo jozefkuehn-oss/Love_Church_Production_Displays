@@ -225,7 +225,20 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   Order: fired by hand → countdown → Live tab "Preshow at" → Schedule. Both blank = no preshow (VALOR, REV).
 - **Moved Sunday start times** (Jan 3, 2027: PCO has 8:00 / 9:30 / 11:00): a PCO start the Schedule doesn't
   know still gets a preshow ending 0:30 before it (`encountersFor`), unless the Encounter in that spot has none.
-  Stream times still have to be entered under Schedule → Every Sunday.
+  Stream times are estimated from the Encounter in that spot until Jozef confirms them ("These are right").
+- **Schedule page** (rebuilt Dec 29, 2026; Jozef: least setup possible): "Next up" (what the screens will do) +
+  tabs **Standard Sunday**, **Special Events**, **More settings**. `server/schedule.js` `dayRows()` works out every
+  Encounter: a date's own entry (`schedule.overrides[date].encounters`) → PCO's times + the event's usual setup
+  (`schedule.eventPresets[typeId]`: start, run, preshow, streamed; "Always do this for …") → Standard Sunday.
+  Events in PCO for the next 60 days list themselves (`pco.fetchUpcoming`). Regular events default to no preshow
+  and not streamed. End = run time typed for that date, else PCO's end time. Unconfirmed estimates carry `est`.
+  Preshow length can be set per Encounter (`preshowSeconds`).
+- **"NEEDS YOU" message on Broadcast Top** (`snap.attention`, `attention()` in schedule.js; `#attention` in
+  display.html): yellow bar on top, dashboard shrinks under it. Only profile `broadcast`, only Pre-Encounter and
+  Midweek, never Preshow or Live. Next 7 days: PCO not connecting, unconfirmed Resi estimates, unknown Encounter,
+  streamed without a preshow, start different from PCO; today/tomorrow: message notes missing, songs without a
+  progression or feel. "Ignore" on the Schedule page hides one. Off in sample mode.
+- **"+5 minutes"** (Live tab, while Live): keeps the screens Live longer for that Encounter (`db.runLong`).
 - **Timing (Nov 15, 2026):** screens get the Mac's time (Mac clock checked: correct, network
   time on). Pushes are lined up to the second (`schedulePush`), screens skip stale snapshots, and
   Admin → Displays shows each screen's delay. Broadcast Top's Roku video ran ~8 s behind (HLS), so

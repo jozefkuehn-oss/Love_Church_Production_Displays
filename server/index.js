@@ -640,6 +640,8 @@ app.get('/api/live', auth.requireLeader, (req, res) => {
     eventStreamStartMs: s.eventStreamStartMs,
     eventStreamEndMs: s.eventStreamEndMs,
     startMs: s.encounter ? s.encounter.startMs : null,
+    isLive: s.isLive,
+    ranLong: s.ranLong,
   });
 });
 
@@ -1019,13 +1021,46 @@ app.post('/api/refresh', auth.requireAdmin, async (req, res) => {
 app.get('/api/health', auth.requireLeader, (req, res) => ok(res, engine.health()));
 
 app.get('/api/schedule', auth.requireAdmin, (req, res) => ok(res, db.data.schedule));
-app.put('/api/schedule', auth.requireAdmin, (req, res) => {
-  const s = req.body || {};
+// How the days ahead will run and what still needs a person, for the saved
+// schedule (GET) or for one being edited (POST, nothing is saved).
+app.get('/api/schedule/overview', auth.requireAdmin, (req, res) => ok(res, engine.scheduleOverview()));
+app.post('/api/schedule/overview', auth.requireAdmin, (req, res) => {
+  const err = scheduleError(req.body || {});
+  if (err) return bad(res, err);
+  ok(res, engine.scheduleOverview({ ...db.data.schedule, ...req.body }));
+});
+// "Got it": stop showing one reminder. It comes back if the times change.
+app.put('/api/attention', auth.requireAdmin, (req, res) => {
+  const { key, hide } = req.body || {};
+  const today = engine.scheduleOverview().today;
+  const h = Object.fromEntries(Object.entries(db.data.attentionHidden || {}).filter(([k]) => k.slice(0, 10) >= today));
+  if (key && hide) h[String(key).slice(0, 300)] = true;
+  else if (key) delete h[key];
+  db.data.attentionHidden = h;
+  db.save();
+  ok(res);
+});
+app.post('/api/run-long', auth.requirePerm('live'), (req, res) => {
+  const r = engine.runLong(Math.max(0, Math.min(30, Number((req.body || {}).minutes) || 0)));
+  if (!r) return bad(res, 'Only while an Encounter is live.');
+  log(`Running long: ${r.label} +${r.minutes} min by ${req.account.name}`);
+  pushNow();
+  ok(res, r);
+});
+function scheduleError(s) {
   const hm = /^\d{2}:\d{2}$/;
   for (const e of [...(s.encounters || []), ...Object.values(s.overrides || {}).flatMap((o) => o.encounters || [])]) {
-    if (!hm.test(e.start) || (e.streamStart && !hm.test(e.streamStart)) || (e.streamEnd && !hm.test(e.streamEnd))) return bad(res, 'Times must be HH:MM (24-hour).');
-    if (e.preshowEnd && !/^\d{2}:\d{2}(:\d{2})?$/.test(e.preshowEnd)) return bad(res, 'Preshow end must be a time like 08:44:30.');
+    if (!hm.test(e.start) || (e.streamStart && !hm.test(e.streamStart)) || (e.streamEnd && !hm.test(e.streamEnd))) return 'Every Encounter needs a start time, and times must be complete.';
+    if (e.preshowEnd && !/^\d{2}:\d{2}(:\d{2})?$/.test(e.preshowEnd)) return 'Preshow end must be a time like 08:44:30.';
+    if (e.preshowSeconds != null && !(e.preshowSeconds >= 10 && e.preshowSeconds <= 3600)) return 'Preshow length must be between 0:10 and 60:00.';
+    if (e.run != null && !(e.run >= 5 && e.run <= 720)) return 'Run time must be between 0:05 and 12:00 (hours:minutes).';
   }
+  return '';
+}
+app.put('/api/schedule', auth.requireAdmin, (req, res) => {
+  const s = req.body || {};
+  const err = scheduleError(s);
+  if (err) return bad(res, err);
   if (s.preshowSeconds != null) s.preshowSeconds = Math.max(30, Math.min(1800, Number(s.preshowSeconds) || 270));
   db.data.schedule = { ...db.data.schedule, ...s };
   db.save();
@@ -1536,6 +1571,9 @@ function sendTo(ws, snap) {
   ws.send(
     JSON.stringify({
       type: 'snapshot',
+      // Broadcast Top: a fixed note about anything that still needs a person.
+      // Never during Preshow or Live.
+      attention: ws.profile === 'broadcast' && (mid || mode === 'pre') ? snap.attention : [],
       sentAt: Date.now(), // the screen echoes this back once drawn (see ws 'message')
       festive: festive.festiveFor(config.data.festive, festiveTest, snap, mode, snap.midweek || ws.profile === 'midweek', festiveNight()),
       profile: { id: ws.profile, name: src.name, location: p.location || '', mode, style: src.style || {}, layout: src.layouts[mode] || src.layouts.live },

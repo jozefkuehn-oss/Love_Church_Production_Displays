@@ -319,4 +319,33 @@ async function todaysEvent(cfg, todayKey, tz, ids) {
   return null;
 }
 
-module.exports = { fetchPlan, fetchHosts, fetchTeamRosters, fetchWeek, todaysEvent, plainName, detailsText };
+// The regular events and special events coming up (Schedule page): name, date
+// and service times, straight from Planning Center.
+async function fetchUpcoming(cfg, tz, ids, days = 60) {
+  const until = Date.now() + days * 86400e3;
+  const out = [];
+  for (const id of ids || []) {
+    const got = await get(cfg, `/service_types/${id}/plans?filter=future&order=sort_date&per_page=6&include=service_type`);
+    const st = (got.included || []).find((x) => x.type === 'ServiceType');
+    const stName = String((st && st.attributes.name) || '').replace(/^ES\s*\|\s*/i, '').trim();
+    for (const p of got.data || []) {
+      const sd = Date.parse(p.attributes.sort_date || '');
+      if (!sd || sd > until) continue;
+      const pt = await getAll(cfg, `/service_types/${id}/plans/${p.id}/plan_times?per_page=50`);
+      const times = pt.data
+        .filter((t) => t.attributes.time_type === 'service' && t.attributes.starts_at)
+        .sort((a, b) => Date.parse(a.attributes.starts_at) - Date.parse(b.attributes.starts_at))
+        .map((t) => {
+          const start = hhmm(t.attributes.starts_at, tz);
+          const end = Date.parse(t.attributes.ends_at || '') > Date.parse(t.attributes.starts_at) ? hhmm(t.attributes.ends_at, tz) : '';
+          return { label: label(start), start, end };
+        });
+      if (!times.length) continue;
+      const title = String(p.attributes.title || '').trim();
+      out.push({ typeId: String(id), name: title || stName || 'Event', date: parts(sd, tz).dateKey, times });
+    }
+  }
+  return out.sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+module.exports = { fetchUpcoming, fetchPlan, fetchHosts, fetchTeamRosters, fetchWeek, todaysEvent, plainName, detailsText };

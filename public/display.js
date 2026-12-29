@@ -115,16 +115,19 @@
   // Compact bar screens (1920x720) use a shorter canvas.
   let canvasH = 1080;
   let fitKey = '';
+  let barOn = false; // the "needs you" note is up (Broadcast Top)
   function fit() {
     const de = document.documentElement;
     const W = window.innerWidth || de.clientWidth;
-    const H = window.innerHeight || de.clientHeight;
+    const full = window.innerHeight || de.clientHeight;
+    const H = barOn ? Math.round(full * 0.91) : full;
     if (!W || !H) return;
     const k = W + 'x' + H + 'x' + canvasH;
     if (k === fitKey) return;
     fitKey = k;
     const s = Math.min(W / 1920, H / canvasH);
     screen.style.transform = `scale(${s})`;
+    document.getElementById('stage-wrap').style.top = full - H + 'px';
   }
   window.addEventListener('resize', fit);
   window.addEventListener('load', fit);
@@ -142,7 +145,33 @@
     return { gap, cw, ch };
   }
 
+  // What still needs a person (server/schedule.js). Stays up until it's fixed;
+  // with more than one, each shows for 10 seconds.
+  let attSig = '';
+  function drawAttention(list, now) {
+    const el = document.getElementById('attention');
+    list = list || [];
+    const on = list.length > 0;
+    const i = on ? Math.floor(now / 10000) % list.length : 0;
+    const sig = on ? JSON.stringify([list[i], i, list.length]) : '';
+    if (sig === attSig) return;
+    attSig = sig;
+    if (on) {
+      const x = list[i];
+      const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const top = (x.when ? x.when + ': ' : '') + x.text;
+      const size = Math.max(2, Math.min(3.4, 290 / top.length)); // long notes shrink to stay on one line
+      el.innerHTML = `<span class="n">NEEDS YOU${list.length > 1 ? ` ${i + 1} OF ${list.length}` : ''}</span><span class="m"><span class="a" style="font-size:${size}vh">${esc(top)}</span><span class="b">Fix it in the control app: ${esc(x.where)}</span></span>`;
+    }
+    el.hidden = !on;
+    if (on !== barOn) {
+      barOn = on;
+      fit();
+    }
+  }
+
   function render(msg) {
+    drawAttention(msg.attention, (msg.snap && msg.snap.now) || Date.now());
     const { profile, snap } = msg;
     // A layout can override the dashboard's style (e.g. Dock Live is a collage, Pre isn't).
     const style = Object.assign({}, profile.style || {}, (profile.layout && profile.layout.style) || {});

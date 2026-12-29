@@ -395,6 +395,7 @@
       const evp = d.eventPreshow || {};
       const mss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       if (!typing) $('#ps').innerHTML = `<div class="row sp"><strong>Preshow timer</strong><span class="status"><span class="dot ${p && p.state === 'over' ? 'bad' : p && p.state === 'running' ? 'ok' : ''}"></span>${esc(st)}${p && p.manual ? ' · started by hand' : ''}</span></div>
+        ${d.isLive ? `<div class="row sp" style="margin-bottom:8px"><span class="dim">Running long? Keeps the screens in Live.${d.ranLong ? ` <b style="color:var(--yellow)">+${d.ranLong} minutes</b>` : ''}</span><span class="row"><button class="small" data-long="5">+5 minutes</button>${d.ranLong ? '<button class="small ghost" data-long="0">Back to normal</button>' : ''}</span></div>` : ''}
         ${ev ? `<div class="row sp" style="margin-bottom:8px"><span class="dim">${d.eventCountdown && d.startMs ? `${esc(ev)} starts ${new Date(d.startMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}` : `${esc(ev)} start: Planning Center time`}</span><span class="row"><label class="row" style="gap:6px"><input type="checkbox" id="evstream" ${d.eventStreamed ? 'checked' : ''}> Streamed tonight</label>${ev ? `<label class="row" style="gap:6px">stream from <input type="time" id="evsfrom" value="${esc((d.eventStreamTimes || {}).from || '')}"></label><label class="row" style="gap:6px">to <input type="time" id="evsto" value="${esc((d.eventStreamTimes || {}).to || '')}"></label><span class="dim">${d.eventStreamed && d.eventStreamStartMs ? `${tod(d.eventStreamStartMs)}–${d.eventStreamEndMs ? tod(d.eventStreamEndMs) : '?'}` : ''}</span>` : ''}<button class="small" data-es="countdown">Start 10:00 countdown</button>${d.eventCountdown ? '<button class="small ghost" data-es="reset">Back to PCO time</button>' : ''}</span></div>` : ''}
         ${ev ? `<div class="row" style="margin-bottom:8px"><label class="row" style="gap:6px">Preshow at <input type="time" step="1" id="evpsat" value="${esc(evp.at || '')}"></label><label class="row" style="gap:6px">length <input id="evpslen" style="width:70px" placeholder="3:00" value="${evp.seconds ? mss(evp.seconds) : ''}"></label><span class="dim">${evp.at ? `starts by itself at ${esc(evp.at.length === 5 ? evp.at + ':00' : evp.at)}, ${mss(len)} long` : 'blank = Preshow ends in the Schedule, or by hand'}</span></div>` : ''}
         <div class="row"><button class="primary" data-ps="start">${ev ? `Fire preshow now (${lenTxt}, ${esc(ev)} starts 0:30 after; starts by itself at 3:30 on the countdown)` : `Start preshow now (${lenTxt})`}</button><button class="ghost" data-ps="end" ${p && p.state !== 'waiting' ? '' : 'disabled'}>End early</button>${p && p.manual ? '<button class="ghost small" data-ps="reset">Back to scheduled time</button>' : ''}</div>`;
@@ -406,6 +407,7 @@
       };
       ['#evpsat', '#evpslen'].forEach((s) => $(s) && ($(s).onchange = () => sendPs().then(() => { toast('Preshow saved'); load(); }).catch(fail)));
       ['#evsfrom', '#evsto'].forEach((s) => $(s) && ($(s).onchange = () => sendStream(true).then(() => { toast('Streamed tonight · times saved'); load(); }).catch(fail)));
+      $$('[data-long]').forEach((b) => (b.onclick = () => api('/api/run-long', { body: { minutes: Number(b.dataset.long) } }).then((r) => { toast(r.minutes ? `Running long: +${r.minutes} minutes` : 'Back to the normal end'); load(); }).catch(fail)));
       $$('[data-es]').forEach((b) => (b.onclick = () => {
         if (b.dataset.es === 'countdown' && d.eventCountdown && !confirm('Restart the countdown at 10:00?')) return;
         api('/api/event-start/' + b.dataset.es, { body: { minutes: 10 } }).then(() => { toast(b.dataset.es === 'countdown' ? 'Countdown started' : 'Back to the Planning Center time'); load(); }).catch(fail);
@@ -1613,79 +1615,213 @@
   }
 
   // ---------------- Schedule ----------------
+  // Schedule: Planning Center fills in what it knows. This page is only for what
+  // it doesn't: Resi's times, preshows and one-off changes. The server works out
+  // how each day will run (server/schedule.js), also for changes not saved yet.
   async function viewSchedule() {
-    const s = await api('/api/schedule');
-    // Phones and Safari hide the seconds of a time box, so they get their own list.
-    const SECS = (v) => Array.from({ length: 60 }, (_, n) => String(n).padStart(2, '0')).map((x) => `<option value="${x}" ${x === (v || '00') ? 'selected' : ''}>:${x}</option>`).join('');
-    const encRows = (list, key) =>
-      list
-        .map(
-          (e, i) => `<tr><td class="enc-name" data-l="Encounter"><input data-k="${key}" data-i="${i}" data-f="label" value="${esc(e.label)}"></td><td data-l="Starts"><input type="time" data-k="${key}" data-i="${i}" data-f="start" value="${esc(e.start)}"></td>
-        <td data-l="Stream starts"><input type="time" data-k="${key}" data-i="${i}" data-f="streamStart" value="${esc(e.streamStart || '')}"></td><td data-l="Stream ends"><input type="time" data-k="${key}" data-i="${i}" data-f="streamEnd" value="${esc(e.streamEnd || '')}"></td>
-        <td data-l="Preshow ends"><div class="hms"><input type="time" data-k="${key}" data-i="${i}" data-pe="t" aria-label="Preshow ends, hour and minute" value="${esc((e.preshowEnd || '').slice(0, 5))}"><select data-k="${key}" data-i="${i}" data-pe="s" aria-label="Preshow ends, seconds" title="Seconds">${SECS((e.preshowEnd || '').slice(6, 8))}</select></div></td>
-        <td class="enc-del"><button class="small danger" data-del="${key}" data-i="${i}" title="Remove this Encounter">✕</button></td></tr>`
-        )
-        .join('');
-    const table = (list, key) => `<div class="enc-wrap"><table class="enc"><tr><th>Encounter</th><th>Starts</th><th>Stream starts</th><th>Stream ends</th><th>Preshow ends</th><th></th></tr>${encRows(list, key)}</table></div>
-      <button class="small" data-add="${key}">Add Encounter</button>`;
-    function draw() {
-      app.innerHTML = `<h1>Schedule</h1>
-        <p class="muted">The normal Sunday. When the Planning Center plan has service times, those start times are used and the stream windows here are matched to them. The stream countdowns use these times. Leave both stream times blank for an Encounter that isn’t streamed.</p>
-        <div class="card"><h2 style="margin:0">Every Sunday</h2>${table(s.encounters, 'default')}
-          <div class="grid2"><label>Positions (huddle countdown)<input type="time" id="s_pos" value="${esc(s.positions || '')}"></label>
-          <label>Preshow dashboards start (minutes before each Encounter)<input type="number" min="0" max="60" id="s_lead" value="${esc(s.preshowLeadMinutes ?? 5)}"></label>
-          <label>Back to Pre-Encounter (minutes after stream ends)<input type="number" min="0" max="60" id="s_tail" value="${esc(s.liveTailMinutes ?? 5)}"></label>
-          <label>Band to stage (minutes before start)<input type="number" id="s_bs" value="${esc(s.bandToStageMinutes)}"></label>
-          <label>Preshow length (m:ss)<input id="s_pl" value="${Math.floor((s.preshowSeconds ?? 270) / 60)}:${String((s.preshowSeconds ?? 270) % 60).padStart(2, '0')}"></label></div>
-          <p class="dim" style="margin:0">The preshow timer is built in (no ProPresenter needed). It counts down to each Encounter’s <em>Preshow ends</em> time (leave blank for no preshow), or producers start it by hand from the Live tab. Before it starts, the screens flash “15 / 10 / 5 / 3 / 2 / 1 minutes, 30 / 15 seconds to preshow”, then count down the last 10 seconds. If it runs over, they count negative and flash red until the Encounter starts.</p></div>
-        <h2>Special Events</h2><p class="dim">Different times for one date, any day of the week (Christmas Eve, a worship night, baptism Sunday). Replaces the normal schedule that day. On event nights, <i>Preshow ends</i> runs that Encounter’s preshow by itself; leave it blank for no preshow.</p>
-        ${Object.entries(s.overrides || {})
-          .map(([d, o]) => `<div class="card" style="margin-bottom:12px"><div class="row sp"><strong>${esc(d)}</strong><button class="small danger" data-rmo="${esc(d)}">Remove</button></div>${table(o.encounters, 'o:' + d)}</div>`)
-          .join('')}
-        <div class="row"><input type="date" id="s_od" style="max-width:220px"><button id="s_oa">Add special event</button></div>
-        <div style="margin-top:18px"><button class="primary" id="s_save">Save schedule</button></div>`;
-      const listFor = (key) => (key === 'default' ? s.encounters : s.overrides[key.slice(2)].encounters);
-      // Moving a start time moves its Preshow ends too, when that was the usual 0:30 before the start.
-      const usualEnd = (hm) => { const m = (Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)) + 1439) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:30`; };
-      $$('[data-f]').forEach((i) => {
-        let was = i.value;
-        i.oninput = () => {
-          const e = listFor(i.dataset.k)[i.dataset.i];
-          e[i.dataset.f] = i.value;
-          if (i.dataset.f !== 'start' || !i.value) return;
-          if (was && e.preshowEnd === usualEnd(was)) {
-            e.preshowEnd = usualEnd(i.value);
-            const box = i.closest('tr').querySelector('.hms');
-            box.querySelector('[data-pe="t"]').value = e.preshowEnd.slice(0, 5);
-            box.querySelector('[data-pe="s"]').value = e.preshowEnd.slice(6, 8);
-          }
-          was = i.value;
-        };
-      });
-      // Preshow ends = its time box + its seconds list ("" when the time is blank).
-      $$('[data-pe]').forEach((i) => (i.oninput = i.onchange = () => {
-        const box = i.closest('.hms');
-        const t = box.querySelector('[data-pe="t"]').value;
-        listFor(i.dataset.k)[i.dataset.i].preshowEnd = t ? `${t.slice(0, 5)}:${box.querySelector('[data-pe="s"]').value}` : '';
+    let s, o;
+    try {
+      s = await api('/api/schedule');
+      o = await api('/api/schedule/overview');
+    } catch (e) {
+      return fail(e);
+    }
+    s.overrides = s.overrides || {};
+    s.eventPresets = s.eventPresets || {};
+    const ui = { tab: 'sun', open: null, ev: null, pick: Object.keys(o.presets)[0], date: '', dirty: false };
+    const P2 = (n) => String(n).padStart(2, '0');
+    const sec = (h) => { const [a, b, c] = String(h).split(':').map(Number); return a * 3600 + (b || 0) * 60 + (c || 0); };
+    const hms = (x) => { x = ((x % 86400) + 86400) % 86400; return `${P2(Math.floor(x / 3600))}:${P2(Math.floor(x / 60) % 60)}:${P2(x % 60)}`; };
+    const tod = (h) => { const [a, b, c] = hms(typeof h === 'number' ? h : sec(h)).split(':').map(Number); return `${a % 12 || 12}:${P2(b)}:${P2(c)} ${a < 12 ? 'AM' : 'PM'}`; };
+    const day = (d) => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const mss = (x) => `${Math.floor(x / 60)}:${P2(x % 60)}`;
+    const readMss = (v) => { const m = /^(\d{1,3})(?::([0-5]?\d))?$/.exec(String(v).trim()); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : null; };
+    const usual = (start) => hms(sec(start) - 30);
+    const std = () => s.preshowSeconds ?? 270;
+    const lenOf = (e) => e.preshowSeconds || std();
+    const copy = (x) => JSON.parse(JSON.stringify(x));
+    // A row as the page edits it (the server's extras stay out of what's saved).
+    const clean = (r) => ({ label: r.label, start: r.start, streamStart: r.streamStart || '', streamEnd: r.streamEnd || '', ...(r.guessed ? { est: true } : {}), preshowEnd: r.preshowEnd || '', ...(r.streamed || r.streamStart || r.streamEnd ? { streamed: true } : {}), ...(r.preshowSeconds ? { preshowSeconds: r.preshowSeconds } : {}), ...(r.run ? { run: r.run } : {}) });
+    const dayOf = (date) => o.days.find((x) => x.date === date);
+    const saved = (date) => s.overrides[date] && s.overrides[date].encounters && s.overrides[date].encounters.length;
+    // Rows for a key: 's' = standard Sunday, 'e:<date>' = one event, made its own on the first change.
+    const listFor = (key, make) => {
+      if (key === 's') return s.encounters;
+      const date = key.slice(2);
+      const x = dayOf(date) || { rows: [] };
+      if (saved(date)) return s.overrides[date].encounters;
+      const rows = x.rows.map(clean);
+      if (make) s.overrides[date] = { name: x.name || '', typeId: x.typeId || '', encounters: rows };
+      return rows;
+    };
+    let turn = 0;
+    async function changed() {
+      ui.dirty = true;
+      draw();
+      const mine = ++turn;
+      try {
+        const got = await api('/api/schedule/overview', { method: 'POST', body: s });
+        if (mine !== turn) return;
+        o = got;
+        const a = document.activeElement;
+        if (!(a && app.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName))) draw();
+        else { const n = $('#s_next'); if (n) { n.innerHTML = nextUp(); wireNext(); } }
+      } catch (e) {
+        fail(e);
+      }
+    }
+    const nextUp = () => {
+      const x = o.days.find((q) => q.rows.length);
+      const att = o.attention;
+      const cell = (k, v) => `<span class="t"><span class="k">${k}</span>${v}</span>`;
+      return `${x ? `<div class="row sp"><strong>Next up: ${esc(x.when)} · ${esc(x.name)}</strong>${att.filter((q) => !q.hidden).length ? '' : '<span class="sc-ok">Nothing needed</span>'}</div>
+        <p class="dim" style="margin:4px 0 10px">What the screens will do. ${x.times && !x.override ? 'Start times come from Planning Center.' : x.override ? 'You changed this date.' : 'Not in Planning Center yet.'}</p>
+        ${x.rows.map((r) => `<div class="nx"><b>${esc(r.label)}</b>${cell('Stream', r.streamStart ? `${tod(r.streamStart)}<br>to ${tod(r.streamEnd)}${r.guessed ? '<br><span class="sc-warn">estimate</span>' : ''}` : '<span class="sc-off">Not streamed</span>')}${cell('Preshow', r.preshowEnd ? `${tod(sec(r.preshowEnd) - lenOf(r))}<br>to ${tod(r.preshowEnd)}` : '<span class="sc-off">None</span>')}${cell('Live', tod(r.start))}</div>`).join('')}` : '<p class="dim" style="margin:0">Waiting for Planning Center.</p>'}
+        ${att.map((q) => `<div class="sc-note ${q.hidden ? 'hid' : ''}"><span>${q.when ? `<b>${esc(q.when)}</b><br>` : ''}${esc(q.text)}</span><button class="small ghost" data-hide="${esc(q.key)}" data-on="${q.hidden ? '' : 1}">${q.hidden ? 'Show again' : 'Ignore'}</button></div>`).join('')}`;
+    };
+    function wireNext() {
+      $$('[data-hide]').forEach((b) => (b.onclick = async () => {
+        try {
+          await api('/api/attention', { method: 'PUT', body: { key: b.dataset.hide, hide: !!b.dataset.on } });
+          o = await api('/api/schedule/overview', { method: 'POST', body: s });
+          draw();
+        } catch (e) { fail(e); }
       }));
-      $$('[data-del]').forEach((b) => (b.onclick = () => (listFor(b.dataset.del).splice(b.dataset.i, 1), draw())));
-      $$('[data-add]').forEach((b) => (b.onclick = () => (listFor(b.dataset.add).push({ label: '', start: '09:00', streamStart: '08:55', streamEnd: '10:15' }), draw())));
-      $$('[data-rmo]').forEach((b) => (b.onclick = () => (delete s.overrides[b.dataset.rmo], draw())));
-      $('#s_oa').onclick = () => {
-        const d = $('#s_od').value;
-        if (!d) return toast('Pick a date first.', true);
-        s.overrides = s.overrides || {};
-        s.overrides[d] = { encounters: structuredClone(s.encounters) };
-        draw();
+    }
+    function enc(e, key, i, shown) {
+      const k = key + '|' + i;
+      const isOpen = ui.open === k;
+      const r = shown || e;
+      const on = !!(e.streamed || e.streamStart || e.streamEnd);
+      const auto = e.preshowEnd && hms(sec(e.preshowEnd)) === usual(e.start);
+      const stream = !on ? '<span class="v sc-off">Not streamed</span>' : r.streamStart && r.streamEnd ? `<span class="v">${tod(r.streamStart)}<br>to ${tod(r.streamEnd)}${r.guessed ? '<br><span class="sc-warn">estimate</span>' : ''}</span>` : '<span class="v sc-warn">Needs times</span>';
+      const pre = e.preshowEnd ? `<span class="v">${tod(sec(e.preshowEnd) - lenOf(e))}<br>to ${tod(e.preshowEnd)}</span>` : '<span class="v sc-off">No preshow</span>';
+      const f = (n) => `data-k="${esc(k)}" data-f="${n}"`;
+      const runMin = e.run || (r.end ? (sec(r.end) - sec(r.start) + 86400) % 86400 / 60 : 0);
+      return `<div class="sc-enc"><button class="sum" data-open="${esc(k)}"><span class="nm">${esc(e.label)}</span><span><span class="k">Stream</span>${stream}</span><span><span class="k">Preshow</span>${pre}</span><span class="ed">${isOpen ? 'Close' : 'Edit'}</span></button>${isOpen ? `<div class="edit">
+        <div class="line"><b>Encounter</b><label>Name<input ${f('label')} value="${esc(e.label)}"></label><label>Starts<input type="time" ${f('start')} value="${esc(e.start)}"></label>${key === 's' ? '' : `<label>Run time (h:mm)<input ${f('run')} value="${runMin ? mss(runMin) : ''}" placeholder="1:15"></label>${runMin ? `<span>Ends ${tod(sec(e.start) + runMin * 60)}<br><span class="dim">${e.run ? 'set here' : 'from Planning Center'}</span></span>` : ''}`}</div>
+        <div class="line"><b>Streamed</b><input type="checkbox" class="sw" aria-label="Streamed" ${f('on')} ${on ? 'checked' : ''}>${on ? `<label>Resi starts<input type="time" ${f('streamStart')} value="${esc(r.streamStart || '')}"></label><label>Resi ends<input type="time" ${f('streamEnd')} value="${esc(r.streamEnd || '')}"></label>${r.guessed ? `<button class="small" data-right="${esc(k)}">These are right</button>` : ''}` : '<span class="dim">Stream timers stay off.</span>'}</div>
+        <div class="line"><b>Preshow</b><input type="checkbox" class="sw" aria-label="Preshow" ${f('pre')} ${e.preshowEnd ? 'checked' : ''}>${e.preshowEnd ? `<label class="len">Length (m:ss)<input ${f('len')} value="${mss(lenOf(e))}"></label><label>Ends<span class="hms"><input type="time" ${f('peT')} value="${esc(e.preshowEnd.slice(0, 5))}"><select ${f('peS')} aria-label="Preshow ends, seconds">${Array.from({ length: 60 }, (_, n) => `<option value="${P2(n)}" ${P2(n) === (e.preshowEnd.slice(6, 8) || '00') ? 'selected' : ''}>:${P2(n)}</option>`).join('')}</select></span></label><span>${tod(sec(e.preshowEnd) - lenOf(e))} to ${tod(e.preshowEnd)}<br><span class="dim">${auto ? '0:30 before the start' : 'end time set by hand'}</span></span>` : '<span class="dim">Goes straight from Pre-Encounter to Live.</span>'}</div>
+        <div class="line"><button class="small danger" data-del="${esc(k)}">Remove Encounter</button></div></div>` : ''}</div>`;
+    }
+    const sunday = () => {
+      const x = o.days.find((q) => !q.isEvent && q.times);
+      const moved = x && x.times.some((t) => !s.encounters.some((e) => e.start === t.start));
+      return `${moved ? `<div class="sc-note"><span><b>Planning Center has new Sunday times: ${esc(x.times.map((t) => t.label).join(', '))}</b><br>The screens already follow them. Make them your standard Sunday, then check the Resi times.</span><button class="small primary" id="s_use">Use these</button></div>` : ''}
+        ${s.encounters.map((e, i) => enc(e, 's', i, e.est ? { ...e, guessed: true } : e)).join('')}<button class="small" data-add="s">Add Encounter</button>`;
+    };
+    const events = () => {
+      const days = o.days.filter((x) => x.isEvent || x.override);
+      const p = o.presets[ui.pick];
+      const past = Object.keys(s.overrides).filter((d) => d < o.today).sort().reverse();
+      return `<div class="card" style="gap:8px"><h3 style="margin:0">Set up an event</h3><p class="dim" style="margin:0">Events in Planning Center are already listed below. Use this for one that isn’t.</p>
+          <div class="line" style="align-items:flex-end"><label style="flex:2;max-width:300px">Event<select id="s_pk">${Object.entries(o.presets).sort((a, b) => /^Other/.test(a[1].name) - /^Other/.test(b[1].name)).map(([id, q]) => `<option value="${id}" ${id === ui.pick ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><label style="min-width:170px">Date<input type="date" id="s_od" value="${esc(ui.date)}"></label><button class="primary" id="s_oa">Set up</button></div>
+          <p class="dim" style="margin:0">Usual: starts ${tod(p.start)}, runs ${mss(p.run)}, ${p.streamed ? 'streamed' : 'not streamed'}, ${p.preshow ? `${mss(p.preshowSeconds || std())} preshow` : 'no preshow'}</p></div>
+        <h2>Coming up</h2>${days.map((x) => {
+          const key = 'e:' + x.date;
+          const isOpen = ui.ev === x.date;
+          const rows = listFor(key);
+          return `<div class="card sc-ev"><div class="row sp"><div><strong style="font-size:18px">${esc(x.name)}</strong><br><span class="dim">${day(x.date)} · ${x.rows.map((r) => tod(r.start)).join(', ')} · ${saved(x.date) ? '<span class="sc-warn">changed for this date</span>' : 'usual setup'}</span></div><button class="small" data-ev="${x.date}">${isOpen ? 'Close' : 'Edit'}</button></div>
+            ${isOpen ? `<div>${rows.map((e, i) => enc(e, key, i, x.rows[i])).join('')}<div class="line"><button class="small" data-add="${key}">Add Encounter</button>${saved(x.date) ? `<button class="small ghost" data-back="${x.date}">${x.times ? 'Back to usual setup' : 'Remove this event'}</button>${x.typeId && o.presets[x.typeId] && !/^Other/.test(o.presets[x.typeId].name) ? `<button class="small ghost" data-keep="${x.date}">Always do this for ${esc(o.presets[x.typeId].name)}</button>` : ''}` : ''}</div></div>` : ''}</div>`;
+        }).join('') || '<p class="dim">Nothing in the next 60 days.</p>'}
+        ${past.length ? `<details><summary>Past dates (${past.length})</summary>${past.map((d) => `<div class="row sp" style="padding:10px 0;border-top:1px solid var(--line)"><span>${day(d)} · ${s.overrides[d].name ? esc(s.overrides[d].name) + ' · ' : ''}${s.overrides[d].encounters.map((e) => esc(e.label)).join(', ')}</span><button class="small danger" data-back="${d}">Remove</button></div>`).join('')}</details>` : ''}`;
+    };
+    const more = () => `<div class="card"><h3 style="margin:0">Preshow</h3><div class="grid2"><label>Usual length (m:ss)<input data-g="preshowSeconds" value="${mss(std())}"></label><label>Sunday screens go to Preshow (minutes before the start)<input type="number" min="0" max="60" data-g="preshowLeadMinutes" value="${esc(s.preshowLeadMinutes ?? 5)}"></label></div></div>
+      <div class="card" style="margin-top:12px"><h3 style="margin:0">Team</h3><div class="grid2"><label>Positions (huddle countdown)<input type="time" data-g="positions" value="${esc(s.positions || '')}"></label><label>Band to stage (minutes before the start)<input type="number" min="0" data-g="bandToStageMinutes" value="${esc(s.bandToStageMinutes ?? 4)}"></label></div></div>
+      <div class="card" style="margin-top:12px"><h3 style="margin:0">After the Encounter</h3><div class="grid2"><label>Back to Pre-Encounter (minutes after it ends)<input type="number" min="0" max="60" data-g="liveTailMinutes" value="${esc(s.liveTailMinutes ?? 5)}"></label></div></div>`;
+    function draw() {
+      app.innerHTML = `<div class="row sp"><h1>Schedule</h1><button class="primary" id="s_save" ${ui.dirty ? '' : 'disabled'}>${ui.dirty ? 'Save schedule' : 'Saved'}</button></div>
+        <div class="card sc-next" id="s_next">${nextUp()}</div>
+        <div class="sc-seg">${[['sun', 'Standard Sunday'], ['ev', 'Special Events'], ['more', 'More settings']].map(([k, t]) => `<button class="${ui.tab === k ? 'on' : ''}" data-tab2="${k}">${t}</button>`).join('')}</div>
+        ${ui.tab === 'sun' ? sunday() : ui.tab === 'ev' ? events() : more()}`;
+      wireNext();
+      $$('[data-tab2]').forEach((b) => (b.onclick = () => { ui.tab = b.dataset.tab2; ui.open = null; draw(); }));
+      $$('[data-open]').forEach((b) => (b.onclick = () => { ui.open = ui.open === b.dataset.open ? null : b.dataset.open; draw(); }));
+      $$('[data-ev]').forEach((b) => (b.onclick = () => { ui.ev = ui.ev === b.dataset.ev ? null : b.dataset.ev; ui.open = ui.ev ? `e:${ui.ev}|0` : null; draw(); }));
+      const at = (k) => { const n = k.lastIndexOf('|'); return [listFor(k.slice(0, n), true), Number(k.slice(n + 1))]; };
+      $$('[data-f]').forEach((el) => (el.onchange = () => {
+        const [l, i] = at(el.dataset.k);
+        const e = l[i];
+        const v = el.type === 'checkbox' ? el.checked : el.value;
+        const f = el.dataset.f;
+        if (f === 'label') e.label = v.trim() || e.label;
+        else if (f === 'start') {
+          if (!v) return draw();
+          const wasUsual = e.preshowEnd && hms(sec(e.preshowEnd)) === usual(e.start);
+          const wasName = /^\d{1,2}:\d{2}$/.test(e.label) && sec(e.label) % 43200 === sec(e.start) % 43200;
+          if (e.est) for (const g of ['streamStart', 'streamEnd']) if (e[g]) e[g] = hms(sec(e[g]) + sec(v) - sec(e.start)).slice(0, 5);
+          e.start = v;
+          if (wasUsual) e.preshowEnd = usual(v);
+          if (wasName) e.label = `${Number(v.slice(0, 2)) % 12 || 12}:${v.slice(3, 5)}`;
+        } else if (f === 'run') {
+          const m = readMss(v);
+          if (m) e.run = m; else delete e.run;
+        } else if (f === 'on') {
+          if (v) e.streamed = true;
+          else { delete e.streamed; delete e.est; e.streamStart = e.streamEnd = ''; }
+        } else if (f === 'streamStart' || f === 'streamEnd') {
+          // The other time keeps showing its estimate until it's typed or confirmed.
+          for (const g of ['streamStart', 'streamEnd']) { const box = el.closest('.line').querySelector(`[data-f="${g}"]`); e[g] = box ? box.value : e[g]; }
+          e.streamed = true;
+          if (e.streamStart && e.streamEnd) delete e.est;
+        }
+        else if (f === 'pre') { if (v) e.preshowEnd = usual(e.start); else { e.preshowEnd = ''; delete e.preshowSeconds; } }
+        else if (f === 'len') {
+          const n = readMss(v);
+          if (n >= 10 && n <= 3600) { if (n === std()) delete e.preshowSeconds; else e.preshowSeconds = n; } else toast('Type a length like 4:30.', true);
+        } else if (f === 'peT') { if (v) e.preshowEnd = `${v.slice(0, 5)}:${e.preshowEnd.slice(6, 8) || '00'}`; }
+        else if (f === 'peS') e.preshowEnd = `${e.preshowEnd.slice(0, 5)}:${v}`;
+        changed();
+      }));
+      $$('[data-right]').forEach((b) => (b.onclick = () => { const [l, i] = at(b.dataset.right); const line = b.closest('.line'); l[i].streamStart = line.querySelector('[data-f="streamStart"]').value; l[i].streamEnd = line.querySelector('[data-f="streamEnd"]').value; delete l[i].est; changed(); }));
+      $$('[data-g]').forEach((el) => (el.onchange = () => {
+        const g = el.dataset.g;
+        if (g === 'preshowSeconds') { const n = readMss(el.value); if (n) s[g] = Math.max(30, Math.min(1800, n)); }
+        else if (g === 'positions') s[g] = el.value;
+        else s[g] = Math.max(0, Math.min(60, Number(el.value) || 0));
+        changed();
+      }));
+      $$('[data-del]').forEach((b) => (b.onclick = () => { const [l, i] = at(b.dataset.del); if (l.length < 2) return toast('Keep at least one Encounter.', true); l.splice(i, 1); ui.open = null; changed(); }));
+      $$('[data-add]').forEach((b) => (b.onclick = () => { const l = listFor(b.dataset.add, true); l.push({ label: '12:00', start: '12:00', streamStart: '', streamEnd: '', preshowEnd: '' }); ui.open = `${b.dataset.add}|${l.length - 1}`; changed(); }));
+      $$('[data-back]').forEach((b) => (b.onclick = () => { delete s.overrides[b.dataset.back]; ui.open = null; changed(); }));
+      $$('[data-keep]').forEach((b) => (b.onclick = () => {
+        const x = dayOf(b.dataset.keep);
+        const e = listFor('e:' + x.date)[0];
+        const r = x.rows[0] || {};
+        const was = o.presets[x.typeId];
+        s.eventPresets[x.typeId] = { start: e.start, run: e.run || (r.end ? (sec(r.end) - sec(r.start) + 86400) % 86400 / 60 : was.run), preshow: !!e.preshowEnd, streamed: !!(e.streamed || e.streamStart), ...(e.preshowSeconds ? { preshowSeconds: e.preshowSeconds } : {}) };
+        toast('Saved as usual once you press Save schedule');
+        changed();
+      }));
+      if ($('#s_use')) $('#s_use').onclick = () => {
+        s.encounters = o.days.find((q) => !q.isEvent && q.times).rows.map(clean);
+        ui.open = 's|0';
+        changed();
       };
+      if ($('#s_pk')) {
+        $('#s_pk').onchange = (e) => { ui.pick = e.target.value; draw(); };
+        $('#s_od').onchange = (e) => (ui.date = e.target.value);
+        $('#s_oa').onclick = () => {
+          if (!ui.date) return toast('Pick a date first.', true);
+          if (ui.date < o.today) return toast('That date has passed.', true);
+          const x = dayOf(ui.date);
+          if (!(x && x.rows.length)) {
+            const p = o.presets[ui.pick];
+            s.overrides[ui.date] = { name: /^Other/.test(p.name) ? 'Special event' : p.name, typeId: ui.pick, encounters: [{ label: `${Number(p.start.slice(0, 2)) % 12 || 12}:${p.start.slice(3, 5)}`, start: p.start, run: p.run, streamStart: '', streamEnd: '', preshowEnd: p.preshow ? usual(p.start) : '', ...(p.streamed ? { streamed: true } : {}), ...(p.preshow && p.preshowSeconds ? { preshowSeconds: p.preshowSeconds } : {}) }] };
+          } else toast('That date is already set up. Opening it.');
+          ui.ev = ui.date;
+          ui.open = `e:${ui.date}|0`;
+          x && x.rows.length ? draw() : changed();
+        };
+      }
       $('#s_save').onclick = async () => {
-        s.positions = $('#s_pos').value;
-        s.preshowLeadMinutes = Math.max(0, Math.min(60, Number($('#s_lead').value) || 0));
-        s.liveTailMinutes = Math.max(0, Math.min(60, Number($('#s_tail').value) || 0));
-        s.bandToStageMinutes = Number($('#s_bs').value) || 4;
-        const pl = /^(\d{1,2}):(\d{2})$/.exec($('#s_pl').value.trim());
-        if (pl) s.preshowSeconds = Number(pl[1]) * 60 + Number(pl[2]);
-        await api('/api/schedule', { method: 'PUT', body: s }).then(() => toast('Schedule saved')).catch(fail);
+        try {
+          await api('/api/schedule', { method: 'PUT', body: s });
+          ui.dirty = false;
+          o = await api('/api/schedule/overview');
+          toast('Schedule saved');
+          draw();
+        } catch (e) { fail(e); }
       };
     }
     draw();

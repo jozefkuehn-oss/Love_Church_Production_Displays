@@ -4,7 +4,8 @@
 const path = require('path');
 const fs = require('fs');
 const { parts, zoned } = require('./time');
-const { fetchPlan, fetchHosts, fetchTeamRosters, fetchWeek, todaysEvent } = require('./sources/pco');
+const { fetchPlan, fetchHosts, fetchTeamRosters, fetchWeek, fetchUpcoming, todaysEvent } = require('./sources/pco');
+const { dayRows, attention, presetsOf } = require('./schedule');
 const { DEFAULT_EVENT_TYPES } = require('./defaults');
 const { cache: photoCache } = require('./sources/photocache');
 const ghPhotos = require('./sources/ghphotos');
@@ -186,6 +187,7 @@ function makeEngine({ config, db, clock, log }) {
   let teamRosters = { teams: {}, positions: {}, photos: {} }; // everyone assigned in PCO, by team and position
   let pcoPhotos = {}; // name -> local copy of their Planning Center photo
   let weekEvents = []; // this week's plans / events for the midweek screen
+  let upcoming = []; // events in Planning Center, next 60 days (Schedule page)
   let ghSlackPhotos = {}; // name -> Slack photo refreshed weekly via GitHub (newer than the starter)
   async function refreshHosts() {
     const p = cfg().pco;
@@ -212,6 +214,11 @@ function makeEngine({ config, db, clock, log }) {
       weekEvents = await fetchWeek(p);
     } catch (e) {
       log('This week’s events failed: ' + e.message);
+    }
+    try {
+      upcoming = await fetchUpcoming(p, cfg().timezone, p.eventServiceTypes || DEFAULT_EVENT_TYPES);
+    } catch (e) {
+      log('Upcoming events failed: ' + e.message);
     }
   }
 
@@ -282,31 +289,61 @@ function makeEngine({ config, db, clock, log }) {
 
   // ---- schedule ----
   function encountersFor(dateKey) {
-    const s = d().schedule;
-    if (s.overrides && s.overrides[dateKey] && s.overrides[dateKey].encounters) return s.overrides[dateKey].encounters;
-    const base = s.encounters || [];
-    if (plan && plan.event && plan.date === dateKey && plan.times && plan.times.length) {
-      // Event nights aren't streamed: no stream times; Live runs to PCO's end time.
-      return plan.times.map((t) => ({ label: t.label, start: t.start, end: t.end || '' }));
+    const today = plan && plan.date === dateKey ? plan : null;
+    return dayRows({ schedule: d().schedule, date: dateKey, times: today && today.times, typeId: today && today.serviceTypeId, isEvent: !!(today && today.event) });
+  }
+
+  // The days ahead as the screens will run them: the next Sunday, every event
+  // in Planning Center, and dates only the Schedule knows. `sch` = a draft from
+  // the Schedule page (not saved yet), else the saved schedule.
+  function daysAhead(sch, now) {
+    const s = sch || d().schedule;
+    const tz = cfg().timezone;
+    const at = now || clock.now();
+    const today = parts(at, tz).dateKey;
+    const tomorrow = parts(at + 86400e3, tz).dateKey;
+    const by = new Map();
+    for (const u of upcoming) by.set(u.date, { date: u.date, name: u.name, typeId: u.typeId, times: u.times, isEvent: true });
+    if (plan && plan.date) by.set(plan.date, { ...(by.get(plan.date) || {}), date: plan.date, name: plan.event ? plan.event.name : 'Sunday Encounters', typeId: plan.serviceTypeId, times: plan.times, isEvent: !!plan.event, plan });
+    for (const [date, o] of Object.entries(s.overrides || {})) {
+      if (!by.has(date)) by.set(date, { date, name: o.name || 'Special event', typeId: o.typeId || '', times: null, isEvent: true });
+      by.get(date).override = !!(o.encounters && o.encounters.length);
     }
-    if (plan && plan.times && plan.times.length && plan.date === dateKey) {
-      // Use the plan's service times; take stream windows from the schedule by
-      // matching start time (or default to 5 min before / plan length after).
-      return plan.times.map((t, i) => {
-        const m = base.find((e) => e.start === t.start || e.label === t.label);
-        if (m) return { ...m, label: t.label, start: t.start };
-        // A start time the Schedule doesn't know (Planning Center's times moved):
-        // it still gets its preshow, ending 0:30 before the start, unless the
-        // Encounter in that spot in the Schedule has none.
-        const spot = base[i];
-        const preshowEnd = !spot || spot.preshowEnd ? `${minus(t.start, 1)}:30` : '';
-        return { label: t.label, start: t.start, streamStart: minus(t.start, 5), streamEnd: plus(t.start, 75), preshowEnd };
+    return [...by.values()]
+      .filter((x) => x.date >= today)
+      .sort((x, y) => (x.date < y.date ? -1 : 1))
+      .map((x) => {
+        const rows = dayRows({ schedule: s, date: x.date, times: x.times, typeId: x.typeId, isEvent: x.isEvent });
+        const labels = rows.map((r) => r.label);
+        const noon = zoned(x.date, '12:00', tz);
+        return {
+          ...x, rows, soon: x.date === today || x.date === tomorrow,
+          when: x.date === today ? 'Today' : new Date(noon).toLocaleDateString('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }),
+          notes: (l) => String(messageNotes([], l, labels).text || ''),
+        };
       });
-    }
-    return base;
+  }
+  // What still needs a person, for the next 7 days. Worked out every 5 seconds.
+  let attCache = { at: 0, list: [] };
+  function needsAttention(sch, now) {
+    if (cfg().sampleMode) return [];
+    if (!sch && Math.abs(now - attCache.at) < 5000) return attCache.list;
+    const last = parts(now + 7 * 86400e3, cfg().timezone).dateKey;
+    const got = attention({ days: daysAhead(sch, now).filter((x) => x.date <= last), songs: d().songs, songKey, hidden: d().attentionHidden, pcoError: planError });
+    if (!sch) attCache = { at: now, list: got };
+    return got;
+  }
+  function scheduleOverview(sch) {
+    const now = clock.now();
+    return {
+      today: parts(now, cfg().timezone).dateKey,
+      presets: presetsOf(sch || d().schedule),
+      days: daysAhead(sch, now).map(({ plan: _p, notes: _n, soon: _s, ...x }) => x),
+      attention: needsAttention(sch || d().schedule, now),
+      connected: !!plan && planSource === 'planningcenter' && !planError,
+    };
   }
   const fmtHM = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-  const minus = (hm, n) => fmtHM(hmToMin(hm) - n);
   const plus = (hm, n) => fmtHM(hmToMin(hm) + n);
 
   // Message notes: what was typed on the Live page for this Sunday wins;
@@ -693,7 +730,7 @@ function makeEngine({ config, db, clock, log }) {
         // preshow by itself, at the Schedule's preshow length (4:30) unless a
         // length was typed for tonight on the Live tab.
         const schEnd = hmsMs(e.preshowEnd);
-        e.psLen = schEnd != null && !(evPs && evPs.seconds) ? (sched0.preshowSeconds ?? 270) * 1000 : evLen;
+        e.psLen = schEnd != null && !(evPs && evPs.seconds) ? (e.preshowSeconds || (sched0.preshowSeconds ?? 270)) * 1000 : evLen;
         if (ps.startedAt) {
           e.psFired = ps.startedAt;
           e.startMs = ps.startedAt + e.psLen + evGap;
@@ -720,9 +757,12 @@ function makeEngine({ config, db, clock, log }) {
       });
     }
     encs.forEach((e) => {
-      e.preshowFrom = isEvent ? e.psFired || (e.countdown ? e.startMs - e.psLen - evGap : e.psAt != null ? Math.min(e.psAt, e.startMs) : e.startMs) : e.startMs - psLead;
+      e.preshowFrom = isEvent ? e.psFired || (e.countdown ? e.startMs - e.psLen - evGap : e.psAt != null ? Math.min(e.psAt, e.startMs) : e.startMs) : Math.min(e.startMs - psLead, e.preshowSeconds && hmsMs(e.preshowEnd) != null ? hmsMs(e.preshowEnd) - e.preshowSeconds * 1000 : Infinity);
       e.liveFrom = e.startMs;
-      e.liveUntil = (e.streamEndMs ?? (e.end ? zoned(dateKey, e.end, tz) : e.startMs + 75 * 60e3)) + tail;
+      // Running long: "+5 minutes" on the Live tab keeps the screens in Live.
+      e.longMs = ((d().runLong || {})[`${dateKey}|${e.label}`] || 0) * 60e3;
+      e.endMs = (e.end ? zoned(dateKey, e.end, tz) : e.startMs + 75 * 60e3) + e.longMs;
+      e.liveUntil = (e.streamEndMs != null ? e.streamEndMs + e.longMs : e.endMs) + tail;
     });
     const activeEnc = encs.find((e) => now >= e.preshowFrom && now <= e.liveUntil) || null;
     const liveEnc = activeEnc && now >= activeEnc.liveFrom ? activeEnc : null;
@@ -948,7 +988,7 @@ function makeEngine({ config, db, clock, log }) {
       for (const e of encs) {
         const ctl = ctlAll[`${dateKey}|${e.label}`] || {};
         if (ctl.endedAt) continue;
-        const len = isEvent ? e.psLen : (sch.preshowSeconds ?? 270) * 1000;
+        const len = isEvent ? e.psLen : (e.preshowSeconds || (sch.preshowSeconds ?? 270)) * 1000;
         let startMs, endMs;
         if (isEvent && !ctl.startedAt) {
           // Not fired yet: shown while a countdown is running, or when a
@@ -981,7 +1021,7 @@ function makeEngine({ config, db, clock, log }) {
     const targets = {
       encounterStart: enc ? enc.startMs : null,
       // Event nights: "stream ends" counts to the event's end time instead.
-      streamEnd: enc ? enc.streamEndMs ?? (plan && plan.event && enc.end ? zoned(dateKey, enc.end, tz) : null) : null,
+      streamEnd: enc ? enc.streamEndMs ?? (plan && plan.event && enc.end ? enc.endMs : null) : null,
       streamStart: enc ? enc.streamStartMs : null,
       bandToStage: enc ? enc.startMs - (sched.bandToStageMinutes || 4) * 60e3 : null,
       positions: sched.positions ? zoned(dateKey, sched.positions, tz) : null,
@@ -1027,6 +1067,8 @@ function makeEngine({ config, db, clock, log }) {
       recording: rec ? { label: rec.label } : null,
       isLive: !!liveEnc,
       isPreshow: !!preshowEnc,
+      attention: needsAttention(null, stampNow).filter((x) => !x.hidden),
+      ranLong: liveEnc ? Math.round(liveEnc.longMs / 60e3) : 0,
       nextEncounter: nextEnc ? { label: nextEnc.label, startMs: nextEnc.startMs, streamStartMs: nextEnc.streamStartMs, recorded: !!nextEnc.recorded } : null,
       preshow,
       preshowLenSec: Math.round((isEvent ? (enc && enc.psLen) || evLen : (d().schedule.preshowSeconds ?? 270) * 1000) / 1000),
@@ -1135,6 +1177,20 @@ function makeEngine({ config, db, clock, log }) {
     db.save();
   }
 
+  // Live tab "+5 minutes" (or back to 0) for the Encounter that is live now.
+  function runLong(minutes) {
+    const dateKey = parts(clock.now(), cfg().timezone).dateKey;
+    const snap = snapshot();
+    if (!snap.isLive || !snap.encounter) return null;
+    const key = `${dateKey}|${snap.encounter.label}`;
+    const was = (d().runLong || {})[key] || 0;
+    const all = Object.fromEntries(Object.entries(d().runLong || {}).filter(([k]) => k.startsWith(dateKey + '|')));
+    all[key] = minutes ? Math.min(120, was + minutes) : 0;
+    d().runLong = all;
+    db.save();
+    return { label: snap.encounter.label, minutes: all[key] };
+  }
+
   function setEventStreamed(on, from, to) {
     const dateKey = parts(clock.now(), cfg().timezone).dateKey;
     const hm = (v) => (/^\d{2}:\d{2}$/.test(String(v || '')) ? String(v) : '');
@@ -1152,7 +1208,7 @@ function makeEngine({ config, db, clock, log }) {
     };
   }
 
-  return { rosterToday, subKey, recordCrew, RECORD_CREW, preshowAction, startAction, setEventStreamed, setEventPreshow, propThumbnail, startLoops, refreshPlan, refreshPhotos, restartProPresenter, restartWireless, wirelessChannels: () => shure.channels(), wirelessRows: () => lastWirelessRows, getHosts: () => hosts, getTeamRosters: () => teamRosters, refreshHosts, snapshot, health, songKey, getPlan: () => plan, getSlackPhotos: () => slackPhotos, getPcoPhotos: () => pcoPhotos, getGhPhotos: () => ghSlackPhotos,
+  return { scheduleOverview, runLong, rosterToday, subKey, recordCrew, RECORD_CREW, preshowAction, startAction, setEventStreamed, setEventPreshow, propThumbnail, startLoops, refreshPlan, refreshPhotos, restartProPresenter, restartWireless, wirelessChannels: () => shure.channels(), wirelessRows: () => lastWirelessRows, getHosts: () => hosts, getTeamRosters: () => teamRosters, refreshHosts, snapshot, health, songKey, getPlan: () => plan, getSlackPhotos: () => slackPhotos, getPcoPhotos: () => pcoPhotos, getGhPhotos: () => ghSlackPhotos,
     // Earliest PCO time today (call time, rehearsal or service) from this
     // week's Encounter-like plans (worship / production / service management /
     // broadcast people scheduled): TVs turn on 30 min before it on non-Sundays.

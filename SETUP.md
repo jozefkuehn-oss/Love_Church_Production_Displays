@@ -138,7 +138,7 @@ Admin page → **Roles & PINs**:
 
 ## 9. Set the schedule
 
-Admin page → **Schedule**: confirm each Encounter's **stream start and end** times. These drive the stream-end countdowns. Use **Special Events** for one-off dates (any day of the week).
+Admin page → **Schedule**. **Next up** shows what the screens will do. On **Standard Sunday**, confirm each Encounter's Resi start and end; these drive the stream-end countdowns. Events in Planning Center list themselves under **Special Events**, and you only open one to change it. If something needs you, a yellow **NEEDS YOU** message shows on Broadcast Control before an Encounter and midweek.
 
 ---
 

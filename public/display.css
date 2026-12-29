@@ -31,6 +31,14 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor
 }
 #screen.collage { gap: 4px; padding: 0; background: #000; }
 #screen.black { background: #000; }
+/* Broadcast Top: a fixed note about anything that still needs a person. The
+   dashboard shrinks to make room, so it never covers anything. */
+#attention { position: fixed; top: 0; left: 0; right: 0; height: 9vh; background: var(--yellow); color: #151515; font-family: var(--font); display: flex; align-items: center; padding: 0 2vw; z-index: 15; overflow: hidden; }
+#attention[hidden] { display: none; }
+#attention .n { flex: none; background: #151515; color: var(--yellow); font-weight: 800; font-size: 2.3vh; letter-spacing: .06em; padding: 1vh 1.2vw; border-radius: 1vh; margin-right: 1.6vw; }
+#attention .m { flex: 1; min-width: 0; }
+#attention .a { display: block; font-weight: 800; line-height: 1.15; }
+#attention .b { display: block; font-weight: 600; font-size: 2vh; line-height: 1.2; margin-top: .4vh; }
 #offline {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
   background: var(--red); color: #fff; font: 700 20px var(--font); padding: 10px 20px; border-radius: 10px;
