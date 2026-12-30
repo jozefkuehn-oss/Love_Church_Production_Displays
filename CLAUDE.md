@@ -188,6 +188,8 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
     (`until`), starting **6 weeks out** (`EVENT_WEEKS`, Jozef). A changed date needs new art. Built through Feb 28 plus Heart & Soul Mar 26.
     Next needed, by the date their 6 weeks start: REV Baptism Night Mar 10 (Jan 27), Baby Dedication Mar 14 (Jan 31), Palm Sunday Mar 21 (Feb 7),
     Easter Team Rally Mar 25 (Feb 11), Easter Mar 28 (Feb 14). Dates: Planning Center, then Creative's dated SZN folders in Drive.
+  - **Real places** (Jozef, Dec 29): City lights and Fader skyline show the real downtown Omaha (Fader skyline to one height scale); keep the Mutual of Omaha
+    tower off to the side, never the focus. Doors open shows the real LCES front (from photos) with the official sign logo (`logos.loveChurch`). Number charts write minor as `6m`.
   - **REV** uses REV's own art (`public/festive-img`: sneaker and Earth from their Good News Shoes set; crown and hand logos in festive-art.js). VALOR uses its own mark and lettering.
   - **Look**: Creative's SZN 27.1 guide (palette at the top of festive-year.js). Drive: the "SZN 1" folder. Mission Mentality runs all year.
     Use Creative's official logo files, never redraw them. In the L the up arrow is taller than the side arrow.

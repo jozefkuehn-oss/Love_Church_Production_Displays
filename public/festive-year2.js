@@ -22,39 +22,104 @@
   function say(x, y, s, a, b, size, right) { var z = size || 60, w = wide('sans', s, z, -20) + 50; return show(at(x, y, an('fyPop', 0.35, a, '<g transform="scale(' + (right ? -1 : 1) + ' 1)">' + shape('M0-' + z + 'H' + w + 'V' + z * 0.55 + 'H44L-10 ' + (z * 0.55 + 42) + 'L10 ' + z * 0.55 + 'H0Z', WHITE, edge(6)) + '</g>' + type('sans', s, z, right ? 25 - w : 25, z * 0.16, INK, -20))), a, b); }
 
   // ================= Love Church =================
-  // The 5S Life as passport stamps; two page turns.
+  // The 5S Life as passport stamps: a closed cover, the photo page, then two page turns.
   function passport() {
-    var W = 520, H = 400, P = 'rgba(180,164,130,.35)';
-    var guilloche = each(6, function (i) { return line('M20 ' + (60 + i * 58) + 'q60-34 120 0t120 0t120 0t120 0', P, 3); });
-    var page = function (side) { return shape(side < 0 ? 'M0 0H-' + (W - 22) + 'Q-' + W + ' 0-' + W + ' 22V' + (H - 22) + 'Q-' + W + ' ' + H + '-' + (W - 22) + ' ' + H + 'H0Z' : 'M0 0H' + (W - 22) + 'Q' + W + ' 0 ' + W + ' 22V' + (H - 22) + 'Q' + W + ' ' + H + ' ' + (W - 22) + ' ' + H + 'H0Z', '#faf5e9') + at(side < 0 ? -W : 0, 0, guilloche); };
-    var stamp = function (s, c, x, y, r, t, round) {
-      var z = 66, w = wide('awe', s, z, -10) + 60, art = round ? '<circle r="132" fill="none" stroke="' + c + '" stroke-width="9"/><circle r="114" fill="none" stroke="' + c + '" stroke-width="4"/>' + mid('awe', s, fit('awe', s, 78, 200, -10), 0, 24, c, -10) + at(-26, -92, arrow(50, c)) + mid('sans', 'OMAHA', 26, 0, 76, c) : '<rect x="' + -w / 2 + '" y="-62" width="' + w + '" height="124" rx="14" fill="none" stroke="' + c + '" stroke-width="9"/><rect x="' + (-w / 2 + 14) + '" y="-48" width="' + (w - 28) + '" height="96" rx="8" fill="none" stroke="' + c + '" stroke-width="3"/>' + mid('awe', s, z, 0, 22, c, -10);
-      return at(x, y, '<g transform="rotate(' + r + ')">' + an('fyStampIn', 0.4, t, art, 'ease-in') + '</g>');
+    var W = 384, H = 540, NAVY = '#14284b', GILT = '#dcb765', R = 24;
+    var leaf = function (d, c, more) { return shape(d < 0 ? 'M0 0H-' + (W - R) + 'Q-' + W + ' 0-' + W + ' ' + R + 'V' + (H - R) + 'Q-' + W + ' ' + H + '-' + (W - R) + ' ' + H + 'H0Z' : 'M0 0H' + (W - R) + 'Q' + W + ' 0 ' + W + ' ' + R + 'V' + (H - R) + 'Q' + W + ' ' + H + ' ' + (W - R) + ' ' + H + 'H0Z', c, more); };
+    // Security printing: fine crossing waves around a faint seal.
+    var waves = function (c, y0, amp) { var d = ''; for (var y = y0; y < H - 50; y += 17) d += 'M18 ' + y + 'q29 ' + -amp + ' 58 0t58 0t58 0t58 0t58 0t58 0'; return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="1.6"/>'; };
+    var paper = waves('#e7b9b4', 62, 20) + waves('#a9c3dc', 66, -20) + at(W / 2, H / 2, '<g opacity=".08">' + logo('omaha', 300, NAVY) + '</g>');
+    var visa = function (d, n) { return leaf(d, '#f7f0e4') + at(d < 0 ? -W : 0, 0, paper + mid('sans', 'VISAS', 25, W / 2, 40, NAVY, 60) + type('sans', String(n), 24, d < 0 ? 24 : W - 24 - wide('sans', String(n), 24), H - 20, NAVY)) + shape(d < 0 ? 'M0 0H-34V' + H + 'H0Z' : 'M0 0H34V' + H + 'H0Z', 'rgba(60,40,20,.09)'); };
+    // Photo page: portrait, details and the two machine-readable lines.
+    var field = function (l, v, x, y) { return txt(x, y, 15, '#5b6a86', l, 'start') + txt(x, y + 26, 22, INK, v, 'start', 150); };
+    var chev = function (t) { while (t.length < 30) t += '<'; return t; };
+    var idPage = leaf(-1, '#eaf0f3') + at(-W, 0, paper + mid('sans', 'PASSPORT', 30, W / 2, 46, NAVY, 40) + rect(24, 72, 152, 196, '#c9d9e6', 6) + clip('fyPpF', '<g transform="translate(100 366) scale(1.42)">' + person({}, 1, { shirt: RED }) + '</g>', 24, 72, 152, 196) +
+      field('TYPE', 'P', 194, 92) + field('NAME', 'LOVE CHURCH', 194, 150) + field('PLACE OF ISSUE', 'OMAHA', 194, 208) + field('DESTINATION', 'SENT', 24, 300) + field('YEAR', '2027', 194, 300) + at(300, 350, '<g opacity=".8">' + logo('omaha', 112, RED) + '</g>') +
+      rect(0, 412, W, 92, WHITE) + [chev('P<OMALOVE<<CHURCH'), chev('LC27<5S<LIFE<<SENT')].map(function (t, i) { return '<text x="16" y="' + (450 + i * 36) + '" font-family="Courier New, Courier, monospace" font-weight="700" font-size="21" fill="' + INK + '" textLength="' + (W - 32) + '" lengthAdjust="spacing">' + T.esc(t) + '</text>'; }).join('')) + shape('M0 0H-34V' + H + 'H0Z', 'rgba(60,40,20,.09)');
+    var cover = leaf(1, NAVY) + shape('M0 0H20V' + H + 'H0Z', '#0e1d38') + at(W / 2 + 8, 0, mid('sans', 'LOVE CHURCH', 42, 0, 86, GILT, 60) + at(0, 254, logo('badge', 236, GILT)) + mid('sans', 'PASSPORT', 50, 0, 440, GILT, 90) + '<rect x="-27" y="468" width="54" height="34" rx="5" fill="none" stroke="' + GILT + '" stroke-width="4"/>' + line('M-27 485H-11M11 485H27', GILT, 4) + '<circle cy="485" r="10" fill="none" stroke="' + GILT + '" stroke-width="4"/>');
+    // Ink stamps, each its own shape, like different borders.
+    var ring = function (d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round"/>'; };
+    var box = function (w, h, r) { return 'M' + (r - w) + ' ' + -h + 'H' + (w - r) + 'L' + w + ' ' + (r - h) + 'V' + (h - r) + 'L' + (w - r) + ' ' + h + 'H' + (r - w) + 'L' + -w + ' ' + (h - r) + 'V' + (r - h) + 'Z'; };
+    var oval = function (x, y) { return 'M' + -x + ' 0A' + x + ' ' + y + ' 0 1 1 ' + x + ' 0A' + x + ' ' + y + ' 0 1 1 ' + -x + ' 0Z'; };
+    var hexa = function (x, y) { return 'M' + -x + ' 0L' + -x * 0.62 + ' ' + -y + 'H' + x * 0.62 + 'L' + x + ' 0L' + x * 0.62 + ' ' + y + 'H' + -x * 0.62 + 'Z'; };
+    var stamp = function (s, c, x, y, r, t, kind) {
+      var o = { box: [box(160, 82, 0), box(148, 70, 0), 270], oval: [oval(168, 104), oval(153, 90), 262], hex: [hexa(174, 100), hexa(156, 86), 246], tab: [box(160, 86, 26), box(147, 73, 21), 266], round: [oval(150, 150), oval(133, 133), 214] }[kind], big = kind === 'round';
+      return at(x, y, '<g opacity=".88"><g transform="rotate(' + r + ')">' + an('fyStampIn', 0.4, t, ring(o[0], c, 8) + ring(o[1], c, 3) + mid('awe', s, fit('awe', s, big ? 104 : 72, o[2], -10), 0, big ? 28 : 26, c, -10) + mid('sans', big ? 'OMAHA' : 'ARRIVED', 20, 0, big ? -78 : -46, c, 60) + (big ? at(-24, 46, arrow(48, c)) : '') + mid('sans', big ? '2027' : 'OMAHA 2027', 21, 0, big ? 118 : 58, c, 40), 'ease-in') + '</g></g>');
     };
-    // A page that turns: its front (right side) then its back (left side).
-    var away = function (t, front) { return show(mv('to{transform:scaleX(0)}', 0.35, t, page(1) + front, 'ease-in'), 0, t + 0.35); }, over = function (t, back) { return show(mv('from{transform:scaleX(0)}', 0.35, t + 0.35, page(-1) + back, 'ease-out'), t + 0.35); };
-    var book = rect(-W - 18, -14, W * 2 + 36, H + 28, '#1f3a58', 26) + page(-1) + page(1) + stamp('Surrendered', BLUE, -260, 200, -8, 1.8) + stamp('Sent', RED, 268, 200, 8, 11, true) +
-      away(8.4, stamp('Spirit-Led', CORAL, 262, 196, -7, 6.3)) + away(4.6, stamp('Surrounded', GREEN, 260, 196, 6, 3.3)) + over(4.6, '') + over(8.4, stamp('Self-Fed', '#b8606a', -262, 200, 7, 9.3)) + line('M0 4V' + (H - 4), 'rgba(0,0,0,.16)', 6);
-    return stage(480, rect(0, 0, 1920, 480, BLUE) + at(80, 214, an('fyUp', 0.7, 0.8, type('awe', 'The 5S', 168, 0, 0, PAPER, -20))) + at(80, 372, an('fyUp', 0.7, 1.1, type('awe', 'Life', 168, 0, 0, PAPER, -20))) + at(1290, 40, an('fyPop', 0.6, 0.6, book)));
+    // A sheet turning over the spine: its right side folds away, then its left side lands.
+    var away = function (t, body) { return show(mv('to{transform:scaleX(0)}', 0.35, t, body, 'ease-in'), 0, t + 0.35); }, over = function (t, body) { return show(mv('from{transform:scaleX(0)}', 0.35, t + 0.35, body, 'ease-out'), t + 0.35); };
+    var back = function (d) { return at(0, 0, '<g transform="translate(0 -9)">' + leaf(d, NAVY).replace('<path ', '<path transform="scale(1.03 1.0335)" ') + '</g>'); };
+    var stitch = line('M0 14V' + (H - 14), '#b9a88a', 3, ' stroke-dasharray="14 12"');
+    var book = back(1) + over(2, back(-1)) + visa(1, 5) + stamp('Sent', RED, 194, 268, 9, 11.6, 'round') +
+      away(8.9, visa(1, 3) + stamp('Spirit-Led', '#b8502f', 192, 330, -9, 7.4, 'hex')) +
+      away(5.4, visa(1, 1) + stamp('Surrendered', BLUE, 190, 250, -10, 3.7, 'box')) +
+      over(2, idPage) + over(5.4, visa(-1, 2) + stamp('Surrounded', GREEN, -194, 200, 8, 6.4, 'oval')) + over(8.9, visa(-1, 4) + stamp('Self-Fed', '#7b4f8c', -194, 330, -7, 10, 'tab')) +
+      an('fyIn', 0.1, 2.7, stitch, 'linear') + away(2, '<g transform="translate(0 -9) scale(1.03 1.0335)">' + cover + '</g>');
+    // Closed, it sits in the middle; it slides over as it opens.
+    return stage(600, rect(0, 0, 1920, 600, CORAL) + at(90, 262, an('fyUp', 0.7, 0.8, type('awe', 'The 5S', 196, 0, 0, PAPER, -20))) + at(90, 446, an('fyUp', 0.7, 1.1, type('awe', 'Life', 196, 0, 0, PAPER, -20))) + at(1320, 30, mv('from{transform:translateX(' + -W / 2 + 'px)}to{transform:translateX(0)}', 0.7, 2, an('fyPop', 0.6, 0.6, book))));
   }
 
-  // The lit windows are the official L© logo, seen through a window grid.
+  // Downtown Omaha at night from the Council Bluffs side of the river, left to right: Mutual of Omaha
+  // (kept small and dim on purpose: Jozef doesn't want it as the focus), World-Herald building, WoodmenLife,
+  // Union Pacific Center, First National Bank Tower, AT&T building, the arena, Bob Kerrey bridge.
+  // Union Pacific's windows light up into the official L© logo.
   function cityLights() {
-    var cell = 26, lw = 640, lh = lw * 0.663, x0 = 960 - lw / 2, y0 = 78, groups = [];
-    for (var r = 0; r * cell < lh; r++) for (var c = 0; c * cell < lw; c++) { var g = (c * 7 + r * 13 + (c * r) % 5) % 34; groups[g] = (groups[g] || '') + 'M' + (x0 + c * cell + 3) + ' ' + (y0 + r * cell + 3) + 'h' + (cell - 7) + 'v' + (cell - 6) + 'h-' + (cell - 7) + 'z'; }
-    var lit = groups.map(function (d, i) { return an('fyIn', 0.25, 1.4 + i * 0.24, shape(d, GOLD)); }).join('');
-    var dim = ''; for (var i = 0; i < groups.length; i++) dim += groups[i];
-    var B = [[0, 150, 210], [140, 120, 300], [250, 160, 180], [400, 110, 360], [505, 110, 250], [1310, 120, 270], [1420, 140, 390], [1550, 130, 220], [1670, 110, 320], [1770, 170, 190]];
-    var town = B.map(function (b, n) { var d = '', e = ''; for (var y = 500 - b[2] + 22; y < 480; y += 34) for (var x = b[0] + 14; x < b[0] + b[1] - 16; x += 28) { if ((x * 7 + y * 3 + n) % 5 < 1) d += 'M' + x + ' ' + y + 'h14v18h-14z'; else if ((x + y * 5) % 7 < 1) e += 'M' + x + ' ' + y + 'h14v18h-14z'; } return rect(b[0], 500 - b[2], b[1], b[2], n % 2 ? '#1c2742' : '#232f4e') + shape(d, '#f3c969', ' opacity=".75"') + loop('fyBlink', 2.6, -n * 0.7, shape(e, '#f3c969', ' opacity=".6"')); }).join('');
-    var stars = each(26, function (i) { return dot((i * 397) % 1920, 14 + (i * 53) % 130, 2 + i % 2, WHITE); });
-    return stage(520, '<defs><linearGradient id="fyNight" x2="0" y2="1"><stop offset="0" stop-color="#0d1428" stop-opacity="0"/><stop offset=".25" stop-color="#0d1428"/><stop offset="1" stop-color="#24365f"/></linearGradient><clipPath id="fyLc"><path transform="translate(' + x0 + ' ' + y0 + ') scale(' + lw / 1000 + ')" d="' + window.LCDArt.logos.lc[2] + '"/></clipPath></defs>' + rect(0, 0, 1920, 520, 'url(#fyNight)') + stars + town + rect(x0 - 46, y0 - 34, lw + 92, 500, '#111a30') + rect(x0 - 62, y0 - 44, lw + 124, 18, '#1c2742') + shape(dim, '#1b2747') + '<g clip-path="url(#fyLc)">' + rect(x0, y0, lw, lh, '#5b4a22') + lit + '</g>' + rect(0, 500, 1920, 20, '#0a0f1c'));
+    var G = 520, WARM = '#ffd98a', COOL = '#cfe4ff';
+    // Lit windows: a grid in a box, `on` of every 10 lit, in two groups (one of them twinkles).
+    var win = function (x, y, w, h, cw, ch, gw, gh, on, c, late, seed) {
+      var A = '', B = '', n = seed * 31;
+      for (var yy = y; yy + ch <= y + h; yy += ch + gh) for (var xx = x; xx + cw <= x + w; xx += cw + gw) { n = (n * 73 + 41) % 1009; if (n % 10 < on) { var d = 'M' + xx.toFixed(1) + ' ' + yy.toFixed(1) + 'h' + cw + 'v' + ch + 'h-' + cw + 'z'; if (n % 3) A += d; else B += d; } }
+      return an('fyIn', 0.9, late, shape(A, c)) + an('fyIn', 0.9, late + 0.8, '<g style="animation:fyBlink 5s ease-in-out -' + seed % 5 + 's infinite">' + shape(B, c) + '</g>');
+    };
+    var ups = function (list, y0, y1, c, w, late) { return an('fyIn', 1.2, late, line(list.map(function (x) { return 'M' + x + ' ' + y0 + 'V' + y1; }).join(''), c, w, ' style="stroke-linecap:butt"')); };
+    var back = [[0, 90, 96], [84, 70, 130], [236, 90, 110], [560, 84, 128], [1348, 60, 120], [1440, 74, 96]].map(function (q, i) { return rect(q[0], G - q[2], q[1], q[2], '#18223d') + win(q[0] + 8, G - q[2] + 10, q[1] - 14, q[2] - 14, 7, 8, 8, 9, 3, WARM, 0.8 + i * 0.15, i + 3); }).join('');
+    var mutual = shape('M150 ' + G + 'V300Q152 236 162 212H224Q234 236 236 300V' + G + 'Z', '#1b2846') + line('M178 214V' + G + 'M208 214V' + G, '#24345a', 3) + win(158, 240, 72, 270, 6, 5, 8, 11, 1, '#8fa9d0', 1.6, 7);
+    var herald = shape('M284 ' + G + 'V372L330 344H508L552 372V' + G + 'Z', '#3a3530') + [382, 404, 426, 448, 470, 492].map(function (y) { return rect(296, y, 244, 9, '#1d1a18'); }).join('') + win(300, 383, 238, 118, 15, 7, 5, 15, 5, WARM, 1.2, 11);
+    var woodmen = rect(612, 180, 112, G - 180, '#4b4a4d') + ups([624, 635, 646, 657, 668, 679, 690, 701, 712], 226, G, '#e9e2d0', 4.5, 1.4) + rect(612, 180, 112, 40, '#26262b') + rect(626, 168, 84, 12, '#26262b') + win(619, 236, 100, 280, 5, 6, 6, 11, 3, WARM, 1.9, 5) + at(668, 208, an('fyIn', 0.5, 2.1, mid('sans', 'WOODMEN', 20, 0, 0, WHITE, 20)));
+    var first = shape('M1204 ' + G + 'V208H1216V150H1228V96H1240V72H1302V96H1314V150H1326V208H1338V' + G + 'Z', '#3b3a42') + shape('M1204 208H1216V' + G + 'H1204ZM1326 208H1338V' + G + 'H1326Z', '#2c2b33') + ups([1222, 1234, 1246, 1258, 1271, 1284, 1296, 1308, 1320], 214, G, '#e8c98a', 3.5, 1.8) + ups([1234, 1246, 1258, 1271, 1284, 1296, 1308], 154, 214, '#f6dda0', 4, 2.1) + ups([1246, 1258, 1271, 1284, 1296], 80, 154, '#fff0c4', 6, 2.4) + an('fyIn', 0.8, 2.6, rect(1240, 70, 62, 7, '#fff6dc') + rect(1228, 150, 12, 5, '#fff0c4') + rect(1302, 150, 12, 5, '#fff0c4')) + win(1218, 222, 106, 290, 6, 7, 6, 9, 4, WARM, 2.2, 13);
+    var att = rect(1378, 300, 92, G - 300, '#33302f') + rect(1392, 284, 64, 16, '#33302f') + line('M1410 284V246M1424 284V214M1438 284V250M1402 262H1446M1404 246H1444', '#6a6a72', 4) + an('fyIn', 0.3, 2.4, '<g style="animation:fyBlink 1.6s steps(1) infinite">' + dot(1424, 212, 5, '#ff4a3a') + '</g>') + win(1386, 312, 80, 200, 9, 9, 8, 11, 4, WARM, 1.7, 17);
+    var arena = shape('M1330 ' + G + 'V452Q1480 396 1660 418L1668 ' + G + 'Z', '#2b3650') + line('M1330 452Q1480 396 1660 418', '#5f7fb5', 5) + an('fyIn', 1, 2.6, rect(1362, 474, 286, 34, '#3f6ea8') + each(12, function (i) { return rect(1366 + i * 24, 474, 17, 34, COOL); }));
+    // Union Pacific Center: a wide glass front; its lit windows make the logo.
+    var ux = 762, uy = 262, uw = 404, uh = G - uy, cell = 15, lw = 346, lh = lw * 0.663, x0 = ux + (uw - lw) / 2, y0 = uy + 16, groups = [], dim = '';
+    for (var r = 0; r * cell < lh; r++) for (var c = 0; c * cell < lw; c++) { var g = (c * 7 + r * 13 + (c * r) % 5) % 30, d = 'M' + (x0 + c * cell + 1.2).toFixed(1) + ' ' + (y0 + r * cell + 1.2).toFixed(1) + 'h12.6v12.6h-12.6z'; groups[g] = (groups[g] || '') + d; dim += d; }
+    var lit = groups.map(function (d2, i) { return an('fyIn', 0.25, 3.6 + i * 0.21, shape(d2, '#ffe9a8')); }).join('');
+    var logoLit = '<g clip-path="url(#fyLc)">' + rect(x0, y0, lw, lh, '#3f4a4c') + lit + '</g>';
+    var up = rect(ux + 60, uy - 20, uw - 120, 22, '#1f4a55') + rect(ux, uy, uw, uh, '#1c5663') + rect(ux, uy, uw, 5, '#4f97a5') + shape(dim, '#17444f') + logoLit;
+    // The bridge: two lit masts with fans of cables over an S-shaped deck.
+    var mast = function (x, y, h, late) { var cab = ''; for (var i = 1; i < 10; i++) cab += 'M' + x + ' ' + (y - h + 4) + 'L' + (x - i * 13) + ' ' + (y + 2) + 'M' + x + ' ' + (y - h + 4) + 'L' + (x + i * 13) + ' ' + (y + 2); return an('fyIn', 1.4, late, line(cab, '#dbe9ff', 1.6, ' opacity=".8"')) + line('M' + x + ' ' + (y + 40) + 'V' + (y - h), '#8a93a8', 9) + an('fyIn', 0.8, late, line('M' + x + ' ' + (y + 30) + 'V' + (y - h), WHITE, 6)); };
+    var bridge = line('M1580 500C1650 516 1660 498 1722 496S1830 506 1940 486', '#5b647c', 11) + an('fyIn', 1, 3.2, line('M1580 496C1650 512 1660 494 1722 492S1830 502 1940 482', '#7fb8ff', 4)) + mast(1706, 497, 176, 2.8) + mast(1846, 496, 186, 3.1);
+    var town = back + mutual + herald + woodmen + att + first + up + arena;
+    // Water: soft streaks under each lit building, and the logo upside down in it.
+    var streaks = [[668, '#e9e2d0', 60, 2], [1271, '#ffe2a0', 92, 2.6], [420, WARM, 40, 1.8], [1424, WARM, 34, 2.4], [1505, COOL, 44, 2.8], [1706, WHITE, 74, 3], [1846, WHITE, 78, 3.2], [193, '#8fa9d0', 26, 2]].map(function (q, n) { return an('fyIn', 1.4, q[3], '<g opacity=".5" style="animation:fyNudge ' + (1.6 + n % 3 * 0.4) + 's ease-in-out infinite alternate">' + each(7, function (i) { return line('M' + (q[0] - 26 + i % 2 * 9 + i * 1.5) + ' ' + (G + 14 + i * 12) + 'h' + (52 - i * 3 - i % 2 * 12), q[1], 3.5, ' opacity="' + (0.9 - i * 0.11).toFixed(2) + '"'); }) + '</g>'); }).join('');
+    var mirror = clip('fyRv', an('fyIn', 2.5, 9.6, '<g opacity=".3"><g transform="translate(0 ' + (G + (y0 + lh) * 0.42 + 6).toFixed(1) + ') scale(1 -.42)">' + '<path transform="translate(' + x0 + ' ' + y0 + ') scale(' + lw / 1000 + ')" d="' + window.LCDArt.logos.lc[2] + '" fill="#ffe9a8" fill-rule="evenodd"/></g></g>'), 0, G + 6, 1920, 100);
+    var stars = each(34, function (i) { return dot((i * 397) % 1920, 16 + (i * 53) % 150, 1.6 + i % 2, WHITE); });
+    return stage(620, '<defs><linearGradient id="fyNight" x2="0" y2="1"><stop offset="0" stop-color="#0b1226"/><stop offset=".6" stop-color="#1c2a55"/><stop offset="1" stop-color="#55416f"/></linearGradient><linearGradient id="fyRiver" x2="0" y2="1"><stop offset="0" stop-color="#1a2443"/><stop offset="1" stop-color="#0a1020"/></linearGradient><radialGradient id="fyUpGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".42"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><clipPath id="fyLc"><path transform="translate(' + x0 + ' ' + y0 + ') scale(' + lw / 1000 + ')" clip-rule="evenodd" d="' + window.LCDArt.logos.lc[2] + '"/></clipPath></defs>' + rect(0, 0, 1920, G, 'url(#fyNight)') + stars + town + an('fyIn', 2, 9.6, '<ellipse cx="' + (ux + uw / 2) + '" cy="' + (uy + uh / 2) + '" rx="340" ry="210" fill="url(#fyUpGlow)"/>', 'linear') +
+      rect(0, G, 1920, 100, 'url(#fyRiver)') + streaks + mirror + each(46, function (i) { return '<ellipse cx="' + (i * 43 - 10) + '" cy="' + (G - 2) + '" rx="' + (24 + i % 3 * 7) + '" ry="' + (9 + i % 4 * 4) + '" fill="#0d1a1c"/>'; }) + rect(0, G, 1920, 8, '#0a1214') + bridge);
   }
 
+  // Love Church Elkhorn South, from photos of the front: charcoal and silver metal panels with the pink
+  // sign over the doors, the dark brick wing with tall windows on the left, the black canopy on the right.
   function doorsOpen() {
-    var out = each(18, function (i) { var a = (i * 47 % 170 - 85) * Math.PI / 180, x = Math.sin(a) * 1250, y = 120 + Math.cos(a) * 200; return at(960, 330, mv('0%{opacity:0;transform:translate(0,0) scale(.15)}12%{opacity:1}100%{opacity:1;transform:translate(' + x.toFixed(0) + 'px,' + (y * (i % 2 ? 1 : -1.7)).toFixed(0) + 'px) scale(1.5)}', 2.6, 2.6 + i * 0.5, '<g transform="rotate(' + (a * 57.3 - 45 + (i % 2 ? 90 * (x > 0 ? 1 : -1) : 0)).toFixed(0) + ')">' + at(-45, -45, arrow(90, [CORAL, CREAM, PINK, GOLD][i % 4])) + '</g>', 'ease-in')); });
-    var leaf = function (s) { return '<g style="--x:.16;animation:fyOpenX 1.3s ease-in-out 1.7s both">' + rect(s < 0 ? 0 : -150, 0, 150, 330, '#7a4a28') + rect(s < 0 ? 20 : -130, 26, 110, 120, '#8f5a33', 4) + rect(s < 0 ? 20 : -130, 172, 110, 130, '#8f5a33', 4) + dot(s < 0 ? 134 : -134, 170, 9, GOLD) + '</g>'; };
-    return stage(500, rect(0, 0, 1920, 500, GREEN) + clip('fyDo', shape('M960 60L-200 520H2120Z', '#fff3cf', ' opacity=".13"'), 0, 0, 1920, 500) + shape('M720 500V170L960 30L1200 170V500Z', CREAM) + shape('M700 186L960 24L1220 186', 'none', ' stroke="' + INK + '" stroke-width="16" stroke-linejoin="round"') + at(925, 82, line('M35 0V74M8 24H62', INK, 11)) + rect(794, 154, 332, 346, INK, 6) + rect(810, 170, 300, 330, '#fff3cf') + at(810, 170, leaf(-1)) + at(1110, 170, leaf(1)) + clip('fyDo2', out, 0, 0, 1920, 500) +
-      at(60, 150, an('fySnap', 0.4, 3.4, type('awe', 'Out Of', 132, 0, 0, CREAM, -20))) + at(60, 290, an('fySnap', 0.4, 3.7, type('awe', 'The Seats', 132, 0, 0, CREAM, -20))) + at(1270, 150, an('fySnap', 0.4, 6, type('awe', 'And Into', 132, 0, 0, CREAM, -20))) + at(1270, 290, an('fySnap', 0.4, 6.3, type('awe', 'The Streets', 132, 0, 0, CREAM, -20))));
+    var G = 596, SIGN = '#ee2a7b', CHAR = '#3f454d', SILV = '#aeb5bd', BRICK = '#2b2d32', GLASS = '#22303c', WARM = '#ffe6ad';
+    var panel = function (x, w, c) { return rect(x, 226, w, G - 226, c) + each(Math.floor(w / 9), function (i) { return line('M' + (x + 5 + i * 9) + ' 228V' + G, 'rgba(0,0,0,.17)', 2); }); };
+    // Sanctuary volume and the concrete corner with the pink L, behind.
+    var behind = rect(250, 196, 1240, 200, '#8b9197') + each(12, function (i) { return line('M' + (330 + i * 100) + ' 196V396', '#7a8086', 3); }) + rect(250, 190, 1240, 9, BRICK) + rect(-10, 236, 330, G - 236, '#9a9fa4') + line('M110 236V' + G + 'M215 236V' + G, '#868b91', 3) + rect(-10, 230, 330, 9, BRICK) +
+      '<g transform="translate(72 284) scale(.27)">' + shape(Y.L_UP, SIGN) + shape(Y.L_OVER, SIGN) + '</g>';
+    var bricks = ''; for (var r = 0; r < 13; r++) bricks += 'M300 ' + (358 + r * 18) + 'H640';
+    var wing = rect(300, 340, 340, G - 340, BRICK) + line(bricks, '#383b41', 2) + rect(294, 332, 352, 11, '#17181b') + each(4, function (i) { return at(322 + i * 80, 392, rect(0, 0, 54, 176, '#0f1114') + rect(4, 4, 46, 168, GLASS) + rect(4, 4, 46, 168, WARM).replace('/>', ' opacity=".34"/>') + line('M27 4V172M4 60H50M4 116H50', '#0f1114', 4) + rect(-6, -10, 66, 8, '#17181b')); });
+    var front = panel(640, 90, CHAR) + panel(730, 34, SILV) + panel(764, 392, CHAR) + panel(1156, 34, SILV) + panel(1190, 90, CHAR) + panel(1280, 34, SILV) + panel(1314, 90, CHAR) + rect(634, 216, 776, 12, '#17181b');
+    var sign = at(960, 306, logo('loveChurch', 300, SIGN));
+    // Glass doors, with the lobby's ring lights behind them.
+    var lobby = rect(800, 404, 320, G - 404, WARM) + rect(800, 404, 320, 46, '#4a4038') + [[852, 440, 30], [934, 428, 22], [1010, 444, 34], [1080, 430, 20]].map(function (q) { return '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[2] * 0.3 + '" fill="none" stroke="#fff" stroke-width="6"/>'; }).join('') + shape('M800 ' + G + 'L870 560H1050L1120 ' + G + 'Z', '#f3d48c');
+    var leaf = function (x, flip) { var q = rect(0, 0, 76, 146, '#0f1114') + rect(7, 7, 62, 126, 'rgba(150,190,215,.62)') + line('M16 60L52 18M26 90L62 44', 'rgba(255,255,255,.5)', 4) + line('M66 58V96', STEEL, 6); return at(x, 450, '<g transform="scale(' + flip + ' 1)"><g style="--x:.14;animation:fyOpenX 1.2s ease-in-out 1.8s both">' + q + '</g></g>'); };
+    var doors = lobby + clip('fyDo2', '', 0, 0, 1920, G) + leaf(806, 1) + leaf(960, -1) + leaf(960, 1) + leaf(1114, -1) + line('M800 404H1120V' + G + 'M800 404V' + G + 'M800 450H1120M960 404V' + G, '#0f1114', 9) + rect(786, 388, 348, 14, '#17181b');
+    var canopy = rect(1240, 372, 700, 30, '#121316') + rect(1240, 366, 700, 8, '#2c2e33') + line('M1250 402V414H1930', '#2c2e33', 5) + [1290, 1470, 1650, 1830].map(function (x) { return rect(x, 402, 17, G - 402, '#17181b') + rect(x - 9, G - 34, 35, 34, '#8b9197'); }).join('') + each(6, function (i) { return '<ellipse cx="' + (1300 + i * 110) + '" cy="406" rx="13" ry="4" fill="' + WARM + '"/>'; });
+    var tree = function (x, s2) { return at(x, G, '<g transform="scale(' + s2 + ')">' + line('M0 0V-66', '#5b4633', 6) + '<ellipse cy="-96" rx="30" ry="44" fill="#5f9c6c"/><ellipse cx="-8" cy="-106" rx="16" ry="26" fill="#79b485"/></g>'); };
+    var ground = rect(0, G - 3, 1920, 50, '#d7d3c8') + rect(0, G - 3, 700, 14, '#5f9c6c') + rect(1230, G - 3, 700, 14, '#5f9c6c') + shape('M806 ' + G + 'H1114L1230 640H690Z', '#f6dfa4');
+    var out = each(20, function (i) { var a = (i * 47 % 170 - 85) * Math.PI / 180, x = Math.sin(a) * 1250, y = i % 2 ? 60 + Math.cos(a) * 90 : -(40 + Math.cos(a) * 190); return at(960, 520, mv('0%{opacity:0;transform:translate(0,0) scale(.15)}12%,84%{opacity:1}100%{opacity:0;transform:translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px) scale(1.5)}', 2.6, 2.8 + i * 0.46, '<g transform="rotate(' + (Math.atan2(y, x) * 57.3 + 45).toFixed(0) + ')">' + at(-45, -45, arrow(90, [SIGN, CREAM, CORAL, GOLD][i % 4])) + '</g>', 'ease-in')); });
+    var T = ['Out Of The Seats', 'And Into The Streets'], z = 124;
+    return stage(640, '<defs><linearGradient id="fySky" x2="0" y2="1"><stop offset="0" stop-color="#2d5f93"/><stop offset="1" stop-color="#8fbbe0"/></linearGradient></defs>' + rect(0, 0, 1920, 640, 'url(#fySky)') + behind + wing + front + sign + doors + canopy + tree(700, 0.9) + tree(1200, 0.8) + tree(1560, 1) + ground + clip('fyDo3', out, 0, 0, 1920, 640) +
+      at(60, 134, an('fySnap', 0.4, 3.4, type('awe', T[0], z, 0, 0, PAPER, -20))) + at(1860 - wide('awe', T[1], z, -20), 134, an('fySnap', 0.4, 6, type('awe', T[1], z, 0, 0, PAPER, -20))));
   }
 
   function oneLights() {
@@ -85,8 +150,18 @@
   // ================= Creative departments =================
   function shotList() {
     var S = [['Wide', 0.62, 0, 0], ['Medium', 1.5, 0, 60], ['Tight', 3.4, 0, 300], ['Hands', 2.6, 0, 420], ['Slow Push', 1, 0, 20]], step = 2.3, t0 = 1.6;
-    var stagePic = function (i) { var s = S[i]; return '<g transform="translate(330 330) scale(' + s[1] + ') translate(0 ' + s[3] / s[1] + ')">' + rect(-900, 0, 1800, 300, '#6b4a86') + each(5, function (q) { return shape('M' + (-400 + q * 200) + '-460L' + (-470 + q * 200) + ' 0H' + (-330 + q * 200) + 'Z', '#cfa6ff', ' opacity=".22"'); }) + (i === 0 || i === 4 ? at(-190, 0, person({}, 3, { up: true })) + at(190, 0, person({}, 4, { up: true })) : '') + person({}, 1, { up: true, shirt: RED }) + '</g>'; };
-    var vf = rect(-14, -14, 688, 408, BLACK, 18) + rect(0, 0, 660, 380, '#2b1d3d') + clip('fySh', S.map(function (s, i) { var b = stagePic(i); return show(i === 4 ? '<g style="transform-origin:330px 250px">' + mv('from{transform:translate(0,0) scale(1)}to{transform:translate(-330px,-190px) scale(2)}', 3.4, t0 + i * step, b, 'linear') + '</g>' : b, i ? t0 + i * step : 0, i < 4 ? t0 + (i + 1) * step : null); }).join(''), 0, 0, 660, 380) + line('M24 70V24H70M590 24H636V70M24 310V356H70M590 356H636V310', WHITE, 5) + '<g style="animation:fyBlink 1s steps(1) infinite">' + dot(48, 338, 10, RED) + '</g>' + type('sans', 'REC', 30, 66, 349, WHITE);
+    // Medium, tight and hands are drawn for their own framing, not just zoomed in.
+    var beams = each(5, function (q) { return shape('M' + (90 + q * 120) + '-20L' + (40 + q * 120) + ' 380H' + (150 + q * 120) + 'Z', '#cfa6ff', ' opacity=".16"'); });
+    var sing = sleeve('M-26-98L-40-66', RED) + glove(-41, -60) + sleeve('M26-98L48-80L30-88', RED), micUp = '<g transform="translate(12 -116) rotate(-32)">' + rect(-4.5, 4, 9, 32, BLACK, 3) + dot(0, 0, 9, GREY) + line('M-7-3H7M-7 3H7M0-8V8', '#6f6f78', 1.2) + '</g>' + glove(29, -90);
+    var keys = rect(0, 170, 660, 210, '#26262c') + rect(0, 158, 660, 16, '#3a3a44') + each(11, function (q) { return rect(3 + q * 60, 190, 55, 200, '#f7f4ec', 5); }) + each(10, function (q) { return q % 7 === 2 || q % 7 === 6 ? '' : rect(44 + q * 60, 186, 34, 108, BLACK, 4); });
+    var hand = function (x, flip, d) { return at(x, 60, '<g transform="scale(' + flip + ' 1)"><g class="fx-play" style="animation-duration:' + d + 's">' + line('M-170-90L-52 40', RED, 96) + '<g fill="#fff" stroke="' + INK + '" stroke-width="7" stroke-linejoin="round">' + each(4, function (f) { return '<rect x="' + (-46 + f * 33) + '" y="' + (62 + [10, 0, 2, 14][f]) + '" width="30" height="' + [92, 108, 104, 84][f] + '" rx="15"/>'; }) + '<rect x="-60" y="4" width="152" height="96" rx="44"/><rect x="78" y="52" width="70" height="32" rx="16" transform="rotate(34 78 52)"/></g>' + line('M-22 28V66M12 24V64M46 28V66', '#cfcfd6', 5) + '</g></g>'); };
+    var stagePic = function (i) {
+      if (i === 1) return beams + at(330, 520, '<g transform="scale(2.4)">' + hop(person({}, 1, { shirt: RED, arms: sing }) + micUp, 1.1) + '</g>');
+      if (i === 2) return beams + at(318, 716, '<g transform="scale(3.85)">' + hop(person({}, 1, { shirt: RED, arms: sleeve('M-26-98L-40-66', RED) + sleeve('M26-98L48-80L30-88', RED) }) + micUp, 1.6) + '</g>');
+      if (i === 3) return beams + keys + hand(190, 1, 0.5) + hand(476, -1, 0.42);
+      return '<g transform="translate(330 330) scale(' + S[i][1] + ') translate(0 ' + S[i][3] / S[i][1] + ')">' + rect(-900, 0, 1800, 300, '#6b4a86') + each(5, function (q) { return shape('M' + (-400 + q * 200) + '-460L' + (-470 + q * 200) + ' 0H' + (-330 + q * 200) + 'Z', '#cfa6ff', ' opacity=".22"'); }) + at(-190, 0, person({}, 3, { up: true })) + at(190, 0, person({}, 4, { up: true })) + person({}, 1, { shirt: RED, arms: sing }) + micUp + '</g>';
+    };
+    var vf = rect(-14, -14, 688, 408, BLACK, 18) + rect(0, 0, 660, 380, '#2b1d3d') + clip('fySh', S.map(function (s, i) { var b = stagePic(i); return show(i === 4 ? '<g style="transform-origin:330px 250px">' + mv('from{transform:translate(0,0) scale(1)}to{transform:translate(-330px,-190px) scale(2)}', 3.4, t0 + i * step, b, 'linear') + '</g>' : b, i ? t0 + i * step : 0, i < 4 ? t0 + (i + 1) * step : null); }).join(''), 0, 0, 660, 380) + line('M24 70V24H70M590 24H636V70M24 310V356H70M590 356H636V310', WHITE, 5) + rect(30, 316, 108, 44, 'rgba(14,14,16,.72)', 8) + '<g style="animation:fyBlink 1s steps(1) infinite">' + dot(50, 338, 10, RED) + '</g>' + type('sans', 'REC', 30, 68, 349, WHITE);
     var list = rect(0, 0, 720, 440, '#fbfaf5', 8) + rect(250, -22, 220, 48, STEEL, 10) + S.map(function (s, i) { var y = 104 + i * 74; return '<rect x="44" y="' + (y - 42) + '" width="46" height="46" rx="8" fill="none" stroke="' + INK + '" stroke-width="5"/>' + type('sans', s[0], 60, 124, y, INK, -20) + '<path d="M50 ' + (y - 22) + 'l16 18l38-52" fill="none" stroke="' + GREEN + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" style="animation:fyDraw .35s ease-out ' + (t0 + (i + 1) * step - 0.5) + 's both"/>'; }).join('');
     return stage(480, rect(0, 0, 1920, 480, BLUE) + at(150, 40, list) + at(1060, 52, vf));
   }
@@ -99,11 +174,41 @@
     return stage(440, rect(0, 0, 1920, 440, INK) + clip('fyRf', '<g opacity=".2">' + bok + '</g>' + an('fyFadeOut', 1.3, 4.2, '<g style="color:#f3f2f1">' + soft(t, 54) + '</g>', 'linear') + an('fyIn', 1, 4.8, '<g style="color:#f3f2f1">' + t + '</g>', 'linear') + an('fyFadeOut', 1.2, 4.2, who, 'linear') + an('fyIn', 1.2, 4.2, '<g opacity=".34"><g transform="translate(-10 -6)">' + who + '</g></g><g opacity=".34"><g transform="translate(12 4)">' + who + '</g></g><g opacity=".34"><g transform="translate(0 12)">' + who + '</g></g>', 'linear') + cam, 0, 0, 1920, 440) + at(1180, 384, an('fyIn', 0.8, 7, Y.badge(PAPER, 0.42))));
   }
 
-  // Faders rise into a skyline: caps become roofs, meters become windows.
+  // Every fader is a real downtown building, all to the same scale (0.58 units per foot; heights from
+  // Wikipedia's list of tallest buildings in Omaha), in roughly the order seen from Heartland of America Park.
   function faderSky() {
-    var H = [90, 150, 120, 210, 170, 250, 190, 370, 230, 300, 180, 260, 140, 200, 110, 160], w = 104;
-    var strips = H.map(function (h, i) { var x = 80 + i * 111, late = 1.4 + i * 0.32, c = i % 2 ? '#2b3a5e' : '#33456d'; var wins = ''; for (var y = 26; y < h - 10; y += 34) for (var q = 0; q < 3; q++) if ((i * 5 + y + q * 3) % 4) wins += 'M' + (16 + q * 28) + ' ' + (460 - h + y) + 'h16v18h-16z'; return at(x, 0, rect(w / 2 - 5, 60, 10, 390, '#0d0d10', 4) + each(9, function (n) { return line('M12 ' + (84 + n * 42) + 'h16M' + (w - 28) + ' ' + (84 + n * 42) + 'h16', '#4a4a55', 3); }) + '<clipPath id="fyFs' + i + '"><rect y="0" width="' + w + '" height="462"/></clipPath><g clip-path="url(#fyFs' + i + ')">' + mv('from{transform:translateY(' + (h - 10) + 'px)}to{transform:translateY(0)}', 1.3, late, rect(0, 460 - h, w, h + 6, c) + an('fyIn', 0.8, 8.2 + i % 5 * 0.4, shape(wins, GOLD)) + (i === 7 ? line('M52 ' + (460 - h) + 'v-46', STEEL, 6) : '')) + '</g>' + mv('from{transform:translateY(' + (h - 10) + 'px)}to{transform:translateY(0)}', 1.3, late, rect(4, 432 - h, w - 8, 34, i % 3 ? CREAM : CORAL, 8) + line('M12 ' + (449 - h) + 'H' + (w - 12), INK, 4))); }).join('');
-    return stage(500, rect(0, 0, 1920, 500, '#1b1b20') + rect(0, 0, 1920, 6, CORAL) + an('fyIn', 2, 7.4, rect(0, 6, 1920, 456, '#162040'), 'linear') + strips + rect(0, 460, 1920, 40, '#0d0d10') + at(300, 116, an('fyIn', 1, 9.4, logo('omaha', 210, CREAM))));
+    var G = 470, S = 0.58, WARM = '#ffd98a';
+    var win = function (x, y, w, h, cw, ch, gw, gh, on, c, seed) { var d = '', n = seed * 31; for (var yy = y; yy + ch <= y + h; yy += ch + gh) for (var xx = x; xx + cw <= x + w; xx += cw + gw) { n = (n * 73 + 41) % 1009; if (n % 10 < on) d += 'M' + xx.toFixed(1) + ' ' + yy.toFixed(1) + 'h' + cw + 'v' + ch + 'h-' + cw + 'z'; } return shape(d, c); };
+    var ribs = function (x, w, n, y, y1, c, sw) { return line(each(n, function (i) { return 'M' + (x + w * i / (n - 1)).toFixed(1) + ' ' + y + 'V' + y1; }), c, sw, ' style="stroke-linecap:butt"'); };
+    // [name, feet, width, building (top at 0, ground at h), lights, roof extras (after the caps go)]
+    var B = [
+      ['Mutual of Omaha', 677, 88, function (w, h) { return shape('M0 ' + h + 'V' + h * 0.3 + 'Q2 ' + h * 0.08 + ' 12 0H76Q86 ' + h * 0.08 + ' 88 ' + h * 0.3 + 'V' + h + 'Z', '#22315a') + line('M30 2V' + h + 'M58 2V' + h, '#2f4274', 3); }, function (w, h) { return win(10, 26, 70, h - 34, 6, 5, 8, 12, 2, '#8fa9d0', 7); }],
+      ['The Duo', 213, 116, function (w, h) { return rect(0, 0, 50, h, '#6f665c') + rect(66, 8, 50, h - 8, '#645b52'); }, function (w, h) { return win(6, 10, 42, h - 16, 8, 6, 7, 7, 5, WARM, 3) + win(72, 18, 42, h - 24, 8, 6, 7, 7, 5, WARM, 9); }],
+      ['Landmark Center', 255, 112, function (w, h) { return shape('M0 ' + h + 'V20L14 4L28 20L42 4L56 20L70 4L84 20L98 4L112 20V' + h + 'Z', '#2f5f8c') + line('M28 20V' + h + 'M56 20V' + h + 'M84 20V' + h, '#264d73', 3); }, function (w, h) { return win(5, 28, 104, h - 34, 9, 6, 5, 6, 5, '#cfe4ff', 5); }],
+      ['World-Herald', 250, 168, function (w, h) { return shape('M0 ' + h + 'V26L28 0H140L168 26V' + h + 'Z', '#5a5046') + each(8, function (i) { return rect(8, 40 + i * 13, 152, 6, '#2b2621'); }); }, function (w, h) { return win(10, 40, 150, h - 46, 13, 5, 4, 8, 5, WARM, 11); }],
+      ['WoodmenLife', 478, 84, function (w, h) { return rect(0, 10, w, h - 10, '#55534f') + rect(0, 10, w, 30, '#26262b') + rect(10, 0, w - 20, 10, '#26262b'); }, function (w, h) { return ribs(6, w - 12, 9, 42, h, '#ece4d1', 3.6) + mid('sans', 'WOODMEN', 15, w / 2, 31, WHITE, 20); }],
+      ['Union Pacific', 317, 214, function (w, h) { return rect(40, 0, w - 80, 16, '#1f4a55') + rect(0, 14, w, h - 14, '#1c5663') + rect(0, 14, w, 4, '#4f97a5') + line('M54 18V' + h + 'M107 18V' + h + 'M160 18V' + h, '#17444f', 4); }, function (w, h) { return win(6, 24, w - 10, h - 30, 11, 6, 4, 5, 6, '#ffe9a8', 13); }],
+      ['FNB Center', 295, 92, function (w, h) { return rect(0, 0, w, h, '#4a4d55') + rect(0, 0, w, 10, '#2c2e34'); }, function (w, h) { return win(6, 16, w - 10, h - 22, 7, 6, 5, 5, 5, WARM, 19); }],
+      ['FNB Tower', 634, 108, function (w, h) { return shape('M0 ' + h + 'V' + h * 0.3 + 'H10V' + h * 0.17 + 'H20V' + h * 0.055 + 'H31V0H77V' + h * 0.055 + 'H88V' + h * 0.17 + 'H98V' + h * 0.3 + 'H108V' + h + 'Z', '#403f48'); }, function (w, h) { return ribs(8, 92, 9, h * 0.31, h, '#e8c98a', 3) + ribs(17, 74, 8, h * 0.18, h * 0.3, '#f6dda0', 3.4) + ribs(33, 42, 6, h * 0.02, h * 0.17, '#fff0c4', 4.6) + rect(31, 0, 46, 5, '#fff6dc') + win(6, h * 0.33, 98, h * 0.64, 5, 6, 5.5, 9, 3, WARM, 23); }],
+      ['Orpheum', 220, 66, function (w, h) { return rect(0, 6, w, h - 6, '#7a4a38') + rect(-4, 0, w + 8, 8, '#a8795e'); }, function (w, h) { return win(6, 16, w - 10, h - 22, 7, 8, 6, 7, 5, WARM, 29); }],
+      ['AT&T', 334, 84, function (w, h) { return rect(0, 34, w, h - 34, '#4d443c') + rect(12, 16, w - 24, 20, '#4d443c') + rect(22, 0, w - 44, 18, '#3c352f'); }, function (w, h) { return win(7, 44, w - 12, h - 50, 8, 8, 7, 8, 5, WARM, 17); }, function (w) { return line('M30 0V-34M42 0V-62M54 0V-30M24-18H60M28-30H56', '#8a8a92', 3.4) + '<g style="animation:fyBlink 1.6s steps(1) infinite">' + dot(42, -64, 4.5, '#ff4a3a') + '</g>'; }],
+      ['Arena', 120, 236, function (w, h) { return shape('M0 ' + h + 'V38Q110-14 226 6L236 ' + h + 'Z', '#33456d') + line('M0 38Q110-14 226 6', '#5f7fb5', 5); }, function (w, h) { return each(9, function (i) { return rect(14 + i * 23, h - 28, 17, 26, '#cfe4ff'); }); }]
+    ];
+    var gap = 25, tot = B.reduce(function (n, q) { return n + q[2]; }, 0) + gap * (B.length - 1) + 230, x = (1920 - tot) / 2, off = 8.2;
+    var strips = '', order = [7, 2, 9, 4, 0, 6, 10, 3, 8, 1, 5];
+    B.forEach(function (q, i) {
+      var w = q[2], h = q[1] * S, late = 1.2 + order.indexOf(i) * 0.42, rise = function (body) { return mv('from{transform:translateY(' + (h - 6).toFixed(0) + 'px)}78%{transform:translateY(-9px)}to{transform:translateY(0)}', 1.1, late, body, 'ease-out'); };
+      strips += at(x, 0, an('fyFadeOut', 1, off, rect(w / 2 - 5, 50, 10, G - 54, '#08080a', 4) + each(10, function (n) { return line('M' + (w / 2 - 34) + ' ' + (62 + n * 42) + 'h20M' + (w / 2 + 14) + ' ' + (62 + n * 42) + 'h20', '#4a4a55', 3); }), 'linear') + '<clipPath id="fyFk' + i + '"><rect x="-8" y="-20" width="' + (w + 16) + '" height="' + (G + 20) + '"/></clipPath><g clip-path="url(#fyFk' + i + ')">' + rise(at(0, G - h, q[3](w, h) + an('fyIn', 0.9, off + 0.5 + i % 4 * 0.35, q[4](w, h)) + (q[5] ? an('fyIn', 0.6, off + 0.4, q[5](w)) : ''))) + '</g>' +
+        an('fyFadeOut', 0.7, off, rise(at(0, G - h, rect(w / 2 - 46, -10, 92, 34, i % 3 ? CREAM : CORAL, 8) + line('M' + (w / 2 - 38) + ' 7H' + (w / 2 + 38), INK, 4))), 'linear') +
+        an('fyFadeOut', 1, off, txt(w / 2, G + 29, 19, '#b9b9c2', q[0], 'middle', w + gap - 6), 'linear'));
+      x += w + gap;
+    });
+    // The Bob Kerrey bridge closes the scene, over the river.
+    var mast = function (mx, h, late) { var cab = ''; for (var i = 1; i < 9; i++) cab += 'M' + mx + ' ' + (G - h + 4) + 'L' + (mx - i * 11) + ' ' + (G - 26) + 'M' + mx + ' ' + (G - h + 4) + 'L' + (mx + i * 11) + ' ' + (G - 26); return an('fyIn', 1, late, line(cab, '#dbe9ff', 1.6, ' opacity=".8"') + line('M' + mx + ' ' + (G + 20) + 'V' + (G - h), WHITE, 6)); };
+    var bridge = an('fyIn', 1, off + 1, line('M' + (x - 14) + ' ' + (G - 22) + 'Q' + (x + 110) + ' ' + (G - 34) + ' 1930 ' + (G - 22), '#7fb8ff', 5)) + mast(x + 62, 122, off + 1.2) + mast(x + 170, 122, off + 1.5);
+    var night = an('fyIn', 1.6, off, '<g>' + rect(0, 6, 1920, G - 6, 'url(#fyFn)') + each(30, function (i) { return dot((i * 397) % 1920, 18 + (i * 53) % 130, 1.6 + i % 2, WHITE); }) + '</g>', 'linear');
+    var river = an('fyIn', 1.4, off + 0.3, rect(0, G, 1920, 60, '#101a33') + B.map(function (q, i) { return each(4, function (n) { return line('M' + (180 + i * 150 + n % 2 * 10) + ' ' + (G + 12 + n * 11) + 'h' + (58 - n * 9), i % 3 ? WARM : '#cfe4ff', 3, ' opacity="' + (0.6 - n * 0.12).toFixed(2) + '"'); }); }).join(''), 'linear');
+    return stage(530, '<defs><linearGradient id="fyFn" x2="0" y2="1"><stop offset="0" stop-color="#0b1226"/><stop offset=".6" stop-color="#1c2a55"/><stop offset="1" stop-color="#55416f"/></linearGradient></defs>' + rect(0, 0, 1920, 530, '#1b1b20') + rect(0, 0, 1920, 6, CORAL) + night + strips + river + bridge);
   }
 
   function beamsL() {
@@ -112,8 +217,8 @@
     var B = [[180, '-30deg', '38deg', '16deg', CORAL], [560, '34deg', '-26deg', '0deg', '#fff3cf'], [1360, '-34deg', '26deg', '-8deg', PINK], [1740, '30deg', '-38deg', '-20deg', '#6fa5e0']];
     var sweep = B.map(function (b) { return at(b[0], 480, mv('0%{transform:rotate(' + b[1] + ')}22%{transform:rotate(' + b[2] + ')}44%{transform:rotate(' + b[1] + ')}62%,100%{transform:rotate(' + b[3] + ')}', 8, 0.6, beam(b[4]))); }).join('');
     var kk = 0.92, put = function (d) { return '<g transform="scale(' + kk + ')">' + shape(d, '#fff3cf') + '</g>'; };
-    var x = 700, y = 14;
-    return stage(520, rect(0, 0, 1920, 520, '#0d0d12') + clip('fyBl', an('fyFadeOut', 1, 9.4, sweep, 'linear') + '<g style="animation:fyBump .5s ease-out 7.7s both">' + clip('fyBu', at(x, y, an('fyShootUp', 0.6, 6, put(Y.L_UP))), x, 0, 400, y + 359 * kk) + clip('fyBo', at(x, y, an('fyShootOver', 0.6, 7.2, put(Y.L_OVER))), x + 124 * kk, 0, 500, 520) + '</g>' + at(1310, 270, an('fyPop', 0.6, 8.6, logo('c', 330, '#fff3cf'))), 0, 0, 1920, 520) + rect(0, 506, 1920, 14, '#26262c') + B.map(function (b) { return at(b[0], 480, lamp); }).join(''));
+    var x = 541, y = 14; // the L and the © together are centred on the screen
+    return stage(520, rect(0, 0, 1920, 520, '#0d0d12') + clip('fyBl', an('fyFadeOut', 1, 9.4, sweep, 'linear') + '<g style="animation:fyBump .5s ease-out 7.7s both">' + clip('fyBu', at(x, y, an('fyShootUp', 0.6, 6, put(Y.L_UP))), x, 0, 400, y + 359 * kk) + clip('fyBo', at(x, y, an('fyShootOver', 0.6, 7.2, put(Y.L_OVER))), x + 124 * kk, 0, 500, 520) + '</g>' + at(1151, 270, an('fyPop', 0.6, 8.6, logo('c', 330, '#fff3cf'))), 0, 0, 1920, 520) + rect(0, 506, 1920, 14, '#26262c') + B.map(function (b) { return at(b[0], 480, lamp); }).join(''));
   }
 
   function slideShuffle() {
@@ -126,7 +231,7 @@
   }
 
   function chordChart() {
-    var R = [['Verse', ['1', '4', '6-', '5']], ['Chorus', ['4', '1', '5', '6-']], ['Bridge', ['6-', '4', '1', '5']]], out = '', t = 2, path = '';
+    var R = [['Verse', ['1', '4', '6m', '5']], ['Chorus', ['4', '1', '5', '6m']], ['Bridge', ['6m', '4', '1', '5']]], out = '', t = 2, path = '';
     R.forEach(function (r, i) {
       var y = 150 + i * 118;
       out += at(330, y, an('fyIn', 0.3, t, type('awe', r[0], 78, 0, 0, BLUE, -20))); path += P(t, 420, y); t += 0.5;
