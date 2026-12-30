@@ -252,12 +252,15 @@
   }
 
   function phoneReel(snap) {
-    var list = T.mix(snap, 9), H = 560, n = list.length, css = '', secs = 21, bg = [CORAL, BLUE, GREEN, PINK, RED];
+    var W = 300, H = 650, list = T.mix(snap, 9), n = list.length, css = '', secs = 21, bg = [CORAL, BLUE, GREEN, PINK, RED]; // a phone's 19.5 : 9
     list.forEach(function (p, i) { css += (i / n * 100).toFixed(1) + '%,' + ((i + 0.8) / n * 100).toFixed(1) + '%{transform:translateY(' + -i * H + 'px)}'; });
     css += '100%{transform:translateY(' + -(n - 1) * H + 'px)}';
-    var reel = list.map(function (p, i) { return at(0, i * H, rect(0, 0, 400, H, bg[i % 5]) + at(200, 236, '<g transform="scale(3.3)">' + face(p, i) + '</g>') + at(200, 452, names(p, 0, 40, WHITE, 360)) + txt(200, 544, 22, WHITE, Y.job(p) || 'Team', 'middle', 360)); }).join('');
-    var hearts = each(26, function (i) { return at(1230 + (i * 61) % 320, 540, mv('0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(' + (i % 2 ? 40 : -40) + 'px,-470px) scale(1.2)}', 2.8, 1.6 + i * 0.74, heartArt(70 + i % 3 * 24, [RED, PINK, CORAL][i % 3]), 'ease-out')); });
-    return stage(600, rect(0, 0, 1920, 600, INK) + rect(0, 0, 1920, 6, PINK) + at(110, 260, an('fySnap', 0.4, 0.9, type('awe', 'Today’s', 170, 0, 0, CREAM, -20))) + at(110, 430, an('fySnap', 0.4, 1.3, type('awe', 'Team', 170, 0, 0, '#f6b7a1', -20))) + at(760, 20, an('fyPop', 0.5, 0.5, rect(-16, -10, 432, 590, '#3a3a44', 50) + rect(-4, 0, 408, 568, BLACK, 40) + '<clipPath id="fyPh"><rect y="4" width="400" height="560" rx="36"/></clipPath><g clip-path="url(#fyPh)"><g>' + mv(css, secs, 1.4, reel) + '</g></g>' + rect(140, 14, 120, 24, BLACK, 12))) + hearts);
+    var icons = at(W - 32, 372, heartArt(42, WHITE) + at(0, 62, '<rect x="-18" y="-16" width="36" height="28" rx="9" fill="#fff"/>' + shape('M-8 10L-12 22L4 11Z', WHITE)) + at(-15, 106, arrow(30, WHITE)));
+    var reel = list.map(function (p, i) { return at(0, i * H, rect(0, 0, W, H, bg[i % 5]) + at(W / 2, 236, '<g transform="scale(2.75)"><ellipse rx="34" ry="40" fill="' + PAPER + '"/>' + face(p, i) + '</g>') + rect(0, H - 196, W, 196, 'rgba(14,14,16,.34)') + at(24, H - 142, txt(0, 0, 36, WHITE, two(p)[0], 'start', 210) + txt(0, 39, 36, WHITE, two(p)[1], 'start', 210) + txt(0, 74, 21, WHITE, Y.job(p) || 'Team', 'start', 246)) + icons); }).join('');
+    var phone = rect(-15, 128, 6, 44, '#2a2a30', 3) + rect(-15, 190, 6, 74, '#2a2a30', 3) + rect(W + 9, 170, 6, 96, '#2a2a30', 3) + rect(-12, -12, W + 24, H + 24, '#55555f', 56) + rect(-8, -8, W + 16, H + 16, BLACK, 52) +
+      '<clipPath id="fyPh"><rect width="' + W + '" height="' + H + '" rx="44"/></clipPath><g clip-path="url(#fyPh)"><g>' + mv(css, secs, 1.4, reel) + '</g></g>' + rect(W / 2 - 44, 14, 88, 25, BLACK, 13) + rect(W / 2 - 50, H - 16, 100, 5, WHITE, 3);
+    var hearts = each(26, function (i) { return at(1210 + (i * 61) % 320, 640, mv('0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(' + (i % 2 ? 40 : -40) + 'px,-540px) scale(1.2)}', 2.8, 1.6 + i * 0.74, heartArt(70 + i % 3 * 24, [RED, PINK, CORAL][i % 3]), 'ease-out')); });
+    return stage(690, rect(0, 0, 1920, 690, INK) + rect(0, 0, 1920, 6, PINK) + at(110, 310, an('fySnap', 0.4, 0.9, type('awe', 'Today’s', 180, 0, 0, CREAM, -20))) + at(110, 490, an('fySnap', 0.4, 1.3, type('awe', 'Team', 180, 0, 0, '#f6b7a1', -20))) + at(810, 22, an('fyPop', 0.5, 0.5, phone)) + hearts);
   }
 
   function runOfShow() {
