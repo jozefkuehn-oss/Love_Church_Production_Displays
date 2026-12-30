@@ -15,7 +15,7 @@ const nameOf = (start) => { const [h, m] = start.split(':').map(Number); return 
 const EVENT_PRESETS = {
   380989: { name: 'REV Rally', start: '19:05', run: 82, preshow: false, streamed: false },
   1367267: { name: 'All-In Leadership Night', start: '18:30', run: 120, preshow: false, streamed: false },
-  1207771: { name: 'AGAPE', start: '18:30', run: 74, preshow: false, streamed: false },
+  1207771: { name: 'Radiant', start: '18:30', run: 74, preshow: false, streamed: false },
   1718542: { name: 'VALOR', start: '18:30', run: 120, preshow: false, streamed: false },
   1492353: { name: 'Other special event', start: '18:30', run: 90, preshow: false, streamed: false },
 };

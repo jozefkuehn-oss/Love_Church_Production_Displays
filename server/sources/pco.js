@@ -13,6 +13,9 @@ const WINDOW_MS = 20000;
 const MAX_PER_WINDOW = 70;
 const sent = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// The women's ministry is called Radiant now (Jozef, Dec 29, 2026). Planning Center may still
+// say Agape, so its name is changed on the way in. Only event names: never message notes or songs.
+const eventName = (n) => String(n || '').replace(/\bagape\b/gi, 'Radiant');
 async function pace() {
   for (;;) {
     const now = Date.now();
@@ -242,7 +245,7 @@ async function fetchWeek(cfg) {
   const out = [];
   const types = await getAll(cfg, '/service_types?per_page=100');
   for (const st of types.data) {
-    const name = String(st.attributes.name || '').trim();
+    const name = eventName(st.attributes.name).trim();
     // Skip the other campus and the kids' check-in types.
     if (!name || st.attributes.archived_at || /^lcno\b|babies|littles|bigs|love kidz|^lcm$/i.test(name)) continue;
     let plans;
@@ -279,7 +282,7 @@ async function fetchWeek(cfg) {
       const a = ev.attributes;
       const startMs = Date.parse(a.starts_at || '');
       if (!startMs || startMs > until) continue;
-      out.push({ name: a.name || 'Event', kind: a.all_day_event ? 'allday' : 'event', startMs, endMs: Date.parse(a.ends_at || '') || null, where: a.location || '' });
+      out.push({ name: eventName(a.name) || 'Event', kind: a.all_day_event ? 'allday' : 'event', startMs, endMs: Date.parse(a.ends_at || '') || null, where: a.location || '' });
     }
   } catch (e) {
     // No Calendar permission: Services plans only.
@@ -296,7 +299,7 @@ async function fetchWeek(cfg) {
     });
 }
 
-// Is one of the event service types (REV, All-In, VALOR, AGAPE…) on today?
+// Is one of the event service types (REV, All-In, VALOR, Radiant…) on today?
 // Returns { id, name } of the first with a plan dated today, else null.
 async function todaysEvent(cfg, todayKey, tz, ids) {
   for (const id of ids || []) {
@@ -310,7 +313,7 @@ async function todaysEvent(cfg, todayKey, tz, ids) {
     if (!p || !p.attributes.sort_date) continue;
     if (parts(Date.parse(p.attributes.sort_date), tz).dateKey !== todayKey) continue;
     const st = (list.included || []).find((x) => x.type === 'ServiceType');
-    const stName = String((st && st.attributes.name) || '').trim();
+    const stName = eventName(st && st.attributes.name).trim();
     // A catch-all type (Special Events) names the night by the plan's title.
     const title = String(p.attributes.title || '').trim();
     const name = /special event/i.test(stName) && title ? title : stName || p.attributes.series_title || 'Event';
@@ -327,7 +330,7 @@ async function fetchUpcoming(cfg, tz, ids, days = 60) {
   for (const id of ids || []) {
     const got = await get(cfg, `/service_types/${id}/plans?filter=future&order=sort_date&per_page=6&include=service_type`);
     const st = (got.included || []).find((x) => x.type === 'ServiceType');
-    const stName = String((st && st.attributes.name) || '').replace(/^ES\s*\|\s*/i, '').trim();
+    const stName = eventName(st && st.attributes.name).replace(/^ES\s*\|\s*/i, '').trim();
     for (const p of got.data || []) {
       const sd = Date.parse(p.attributes.sort_date || '');
       if (!sd || sd > until) continue;

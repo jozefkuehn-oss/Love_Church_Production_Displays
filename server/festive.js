@@ -34,28 +34,71 @@ const YEAR = [
   ['Runaway camera cart', 'quirky'], ['Tangled cable', 'quirky'], ['Coffee cup', 'quirky'], ['Sheep in the shot', 'quirky'],
 ];
 // Special events. Each scene has its date drawn on it, so a new date needs new art.
-// They play from `from` through `until` (the event's day) and never after it.
+// They play from EVENT_WEEKS before the event (its `starts` if it runs several days, else
+// `until`) through `until` (the event's day) and never after it.
 // All the ones that are on play back to back, every eventMinutes, ending as preshow starts. secs = how long its scene
 // runs (same as in public/festive-year.js).
 // day: the date it has its own Encounter or event night; then it leads the rotation.
 const EVENTS = [
-  { name: 'Prayer & Fasting, Jan 5–7', from: '2027-01-01', until: '2027-01-07', scenes: ['Prayer & Fasting'], secs: 15 },
-  { name: 'Sending Sunday, Jan 10', from: '2027-01-01', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'], secs: 14 },
-  { name: 'Radiant, Jan 14', from: '2027-01-01', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'], secs: 14 },
-  { name: 'Baptism Sunday, Jan 17', from: '2027-01-01', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'], secs: 14 },
-  { name: 'Leader Appreciation, Jan 21', from: '2027-01-01', until: '2027-01-21', day: '2027-01-21', scenes: ['Leader Appreciation'], secs: 26, faces: true },
-  { name: 'REV Rally, Jan 6', from: '2027-01-01', until: '2027-01-06', day: '2027-01-06', scenes: ['REV sneakers', 'REV RALLY letters', 'REV confetti'], secs: 15 },
+  { name: 'Prayer & Fasting, Jan 6–13', starts: '2027-01-06', until: '2027-01-13', scenes: ['Prayer & Fasting'], secs: 15 },
+  { name: 'Sending Sunday, Jan 10', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'], secs: 14 },
+  { name: 'Radiant, Jan 14', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'], secs: 14 },
+  { name: 'Baptism Sunday, Jan 17', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'], secs: 14 },
+  { name: 'Leader Appreciation, Jan 21', until: '2027-01-21', day: '2027-01-21', scenes: ['Leader Appreciation'], secs: 26, faces: true },
+  { name: 'REV Rally, Jan 6', until: '2027-01-06', day: '2027-01-06', scenes: ['REV sneakers', 'REV RALLY letters', 'REV confetti'], secs: 15 },
 ];
-const yearOf = (kind) => YEAR.map((y, i) => (y[1] === kind ? YEAR_FIRST + i : -1)).filter((i) => i >= 0);
-NAMES.push(...YEAR.map((y) => y[0]));
-for (const e of EVENTS) {
-  e.ids = e.scenes.map((n, i) => NAMES.length + i);
-  NAMES.push(...e.scenes);
+// The second set, in the order of public/festive-year2.js.
+const YEAR2 = [
+  ['Passport', 'brand'], ['City lights', 'brand'], ['Doors open', 'brand'], ['One lights many', 'brand'], ['City, Crowd, Church, Core', 'brand'], ['Empty chair', 'brand'],
+  ['Shot list', 'creative'], ['Rack focus', 'creative'], ['Fader skyline', 'creative'], ['Beams make the L', 'creative'], ['Slide shuffle', 'creative'], ['Chord chart', 'creative'], ['Photo develops', 'team'], ['Phone reel', 'team'], ['Run of show', 'creative'], ['Paint rollers', 'creative'],
+  ['Starting lineup', 'team'], ['Trading cards', 'team'], ['Mission control', 'team'], ['Arrivals board', 'team'], ['Team huddle', 'team'], ['Puzzle', 'team'],
+  ['Sheep calls the show', 'quirky'], ['Runaway gaff roll', 'quirky'], ['Tiny forklift', 'quirky'], ['Droopy mic stand', 'quirky'], ['Haze machine', 'quirky'],
+];
+// Each month adds a theme on top of the rest: in that month every fifth turn is one of its own.
+// A month without scenes yet simply plays the year-round ones. December is the Christmas season.
+const MONTHS = {
+  '01': { theme: 'Sent', scenes: [] }, // the Mission Mentality scenes
+  '02': { theme: 'Love People', scenes: ['Love notes', 'Candy hearts', 'Paper hearts', 'Team valentines', 'Heart balloon', 'Heartbeat'] },
+  '03': { theme: 'He Is Risen', scenes: [] }, '04': { theme: 'New Life', scenes: [] }, '05': { theme: 'Surrounded', scenes: [] }, '06': { theme: 'Strength', scenes: [] },
+  '07': { theme: 'On the Road', scenes: [] }, '08': { theme: 'Get in the Game', scenes: [] }, '09': { theme: 'Self-Fed', scenes: [] }, '10': { theme: 'Harvest', scenes: [] }, '11': { theme: 'Grateful', scenes: [] },
+};
+// More events (dates: Planning Center and Creative's SZN 27.1 folders). `event`: more scenes for one above.
+const EVENTS2 = [
+  { event: 'Radiant, Jan 14', scenes: ['Radiant flowers'] },
+  { event: 'Baptism Sunday, Jan 17', scenes: ['Baptism ripples'] },
+  { name: 'REV Rally, Feb 10', until: '2027-02-10', day: '2027-02-10', scenes: ['REV graffiti wall', 'REV scoreboard', 'REV skateboard drop'], secs: 15 },
+  { name: 'Relationship Sunday, Feb 14', until: '2027-02-14', day: '2027-02-14', scenes: ['Relationship Sunday'], secs: 14 },
+  { name: 'VALOR Night, Feb 18', until: '2027-02-18', day: '2027-02-18', scenes: ['VALOR shield wall', 'VALOR forged'], secs: 15 },
+  { name: 'Communion Sunday, Feb 21', until: '2027-02-21', day: '2027-02-21', scenes: ['Communion Sunday'], secs: 14 },
+  { name: 'All-In Leadership Night, Feb 25', until: '2027-02-25', day: '2027-02-25', scenes: ['All-In Leadership Night'], secs: 14 },
+  { name: 'Annual Report Sunday, Feb 28', until: '2027-02-28', day: '2027-02-28', scenes: ['Annual Report Sunday'], secs: 14 },
+  { name: 'Heart & Soul, Mar 26', until: '2027-03-26', day: '2027-03-26', scenes: ['Heart & Soul vinyl'], secs: 15 },
+];
+const EVENT_WEEKS = 6; // Jozef, Dec 29, 2026
+for (const e of EVENTS) setFrom(e);
+function setFrom(e) {
+  e.from = new Date(Date.parse((e.starts || e.until) + 'T12:00:00Z') - EVENT_WEEKS * 7 * 86400e3).toISOString().slice(0, 10);
 }
+const KIND = {}; // scene number -> kind
+const idOf = (list) => list.map((n) => NAMES.push(n) - 1);
+idOf(YEAR.map((y) => y[0])).forEach((id, i) => (KIND[id] = YEAR[i][1]));
+for (const e of EVENTS) e.ids = idOf(e.scenes);
+const YEAR2_FIRST = NAMES.length;
+idOf(YEAR2.map((y) => y[0])).forEach((id, i) => (KIND[id] = YEAR2[i][1]));
+for (const k of Object.keys(MONTHS).sort()) MONTHS[k].ids = idOf(MONTHS[k].scenes);
+for (const e of EVENTS2) {
+  const ids = idOf(e.scenes);
+  if (!e.event) { EVENTS.push({ ...e, ids }); setFrom(EVENTS[EVENTS.length - 1]); }
+  else EVENTS.find((x) => x.name === e.event).ids.push(...ids);
+}
+const yearOf = (kind) => Object.keys(KIND).filter((id) => KIND[id] === kind).map(Number);
+const monthOf = (dateKey) => (MONTHS[String(dateKey).slice(5, 7)] || { ids: [] }).ids;
 const SCENES = NAMES.length;
 // An event's scenes are off before it opens and for good once its day is over.
 const eventOn = (e, dateKey) => dateKey >= e.from && dateKey <= e.until;
 const isOver = (scene, dateKey) => EVENTS.some((e) => e.ids.includes(scene) && dateKey > e.until);
+// A month's own scenes only exist in that month: not in the rotation and not under Play one now.
+const wrongMonth = (scene, dateKey) => Object.keys(MONTHS).some((k) => MONTHS[k].ids.includes(scene) && k !== String(dateKey).slice(5, 7));
 
 const FIRST_TEAM = CALM + SILLY.length;
 const TEAM_ALL = TEAM.map((n, i) => FIRST_TEAM + i);
@@ -167,13 +210,15 @@ function remember(night, key, value) {
 }
 
 // The year-round set between events: a turn each for the team, the brand, a creative
-// department and a quirky one.
-function pickYear(night, turn, live, faces) {
+// department, a quirky one and, if this month has its own scenes, the month's theme.
+function pickYear(night, turn, live, faces, month) {
   const key = (live ? 'l' : 'y') + turn;
   if (key in night.picks) return night.picks[key];
-  const slot = ['team', 'brand', 'creative', 'fun'][(night.step = (night.step || 0) + 1) % 4];
+  const slots = ['team', 'brand', 'creative', 'fun', ...(month.length ? ['month'] : [])];
+  const slot = slots[(night.step = (night.step || 0) + 1) % slots.length];
   let scene;
   if (slot === 'team' && faces) scene = draw(night, 'yTeam', yearOf('team'));
+  else if (slot === 'month') scene = draw(night, 'yMonth', month);
   else if (slot === 'creative') scene = draw(night, 'yCreative', yearOf('creative'));
   else if (slot === 'fun' && !live) scene = draw(night, 'yQuirky', yearOf('quirky'));
   else scene = draw(night, 'yBrand', yearOf('brand'));
@@ -246,7 +291,7 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   if (nearPreshow(snap, mode)) return null;
   if (!christmas) {
     const before = n.step;
-    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, faces);
+    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, faces, monthOf(dateKey));
     if (n.step !== before && night.save) night.save();
     return { turn, scene: s, into: snap.now - t0 };
   }
@@ -272,14 +317,16 @@ function clean(v) {
 }
 
 // Buttons for Settings, in groups. Events that are over are left out.
-function groups(dateKey) {
+// all: also the other months' scenes (previews only).
+function groups(dateKey, all) {
   const list = (from, n) => range(n).map((i) => ({ id: from + i, name: NAMES[from + i] }));
-  const year = (title, a, b) => ({ title, items: list(YEAR_FIRST + a, b - a) });
+  const year = (title, a, b, c, d) => ({ title, items: [...list(YEAR_FIRST + a, b - a), ...(d ? list(YEAR2_FIRST + c, d - c) : [])] });
   return [
     ...EVENTS.filter((e) => dateKey <= e.until).sort((x, y) => (x.until < y.until ? -1 : 1)).map((e) => ({ title: e.name, items: e.ids.map((id) => ({ id, name: NAMES[id] })) })),
-    year('Mission Mentality', 0, 8), year('Love Church', 8, 21), year('Creative departments', 21, 33), year('Quirky', 33, YEAR.length),
+    year('Mission Mentality', 0, 8), year('Love Church', 8, 21, 0, 6), year('Creative departments', 21, 33, 6, 16), year('Team faces', 0, 0, 16, 22), year('Quirky', 33, YEAR.length, 22, YEAR2.length),
+    ...Object.keys(MONTHS).filter((k) => MONTHS[k].ids.length && (all || k === dateKey.slice(5, 7))).sort().map((k) => ({ title: `${new Date(2027, k - 1, 1).toLocaleString('en-US', { month: 'long' })}: ${MONTHS[k].theme}`, items: MONTHS[k].ids.map((id) => ({ id, name: NAMES[id] })) })),
     { title: 'Christmas', items: list(0, YEAR_FIRST) },
   ];
 }
 
-module.exports = { YEAR, YEAR_FIRST, EVENTS, isOver, groups, DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean };
+module.exports = { wrongMonth, MONTHS, YEAR2, YEAR, YEAR_FIRST, EVENTS, isOver, groups, DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean };

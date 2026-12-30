@@ -439,7 +439,7 @@ const PUBLIC = path.join(__dirname, '..', 'public');
 // TV pages and their scripts go out rewritten for older TV browsers (legacy.js).
 const festive = require('./festive');
 const legacy = require('./legacy');
-app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js', 'keepawake.js', 'festive.js', 'festive-more.js', 'festive-extra.js', 'festive-silly.js', 'festive-team.js', 'festive-art.js', 'festive-year.js']));
+app.use('/static', legacy.scripts(PUBLIC, ['display.js', 'widgets.js', 'keepawake.js', 'festive.js', 'festive-more.js', 'festive-extra.js', 'festive-silly.js', 'festive-team.js', 'festive-art.js', 'festive-year.js', 'festive-year2.js']));
 // Revalidated on every load (cheap on the LAN), so browsers pick up an update right away.
 app.use('/static', express.static(PUBLIC, { maxAge: 0 }));
 app.use('/photos', express.static(PHOTO_DIR, { maxAge: '1d' }));
@@ -1023,6 +1023,7 @@ app.post('/api/festive/test', auth.requireAdmin, (req, res) => {
   const scene = Number((req.body || {}).scene);
   if (!(scene >= 0 && scene < festive.SCENES)) return bad(res, 'Pick an animation.');
   if (festive.isOver(Math.floor(scene), todayKey())) return bad(res, 'That event is over, so its animation is off.');
+  if (festive.wrongMonth(Math.floor(scene), todayKey())) return bad(res, 'That one belongs to another month. It unlocks when that month starts.');
   festiveTest = { at: Date.now(), scene: Math.floor(scene) };
   ok(res);
 });

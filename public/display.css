@@ -616,6 +616,11 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor
 @keyframes fxshoot { from { transform: translateY(14px); } to { transform: translateY(-20px); } }
 /* festive-year.js */
 .fy-stage { position: absolute; left: 0; bottom: 0; width: 100vw; }
+@keyframes fyFloat { from { transform: translate(-26vw, -1vw); } 50% { transform: translate(38vw, -9vw); } to { transform: translate(102vw, -14vw); } }
+@keyframes fyStrut { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-20px) rotate(5deg); } }
+@keyframes fyStampIn { 0% { opacity: 0; transform: scale(2.6); } 60% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fyFlipIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes fyOpenX { from { transform: scaleX(1); } to { transform: scaleX(var(--x)); } }
 .fy-drowsy { animation: fyDroop 1.3s ease-in-out infinite alternate; }
 .fy-drowsy .fx-leg { animation-duration: 1.1s; }
 @keyframes fyDroop { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }

@@ -415,7 +415,7 @@
     var flame = '<g class="fx-flame">' + shape('M0 0C-20-6-17-34 0-62C17-34 20-6 0 0Z', '#f3a24a') + shape('M0-3C-9-7-8-22 0-36C8-22 9-7 0-3Z', '#fff1c9') + '</g>';
     return stage(400, '<defs><radialGradient id="fyWarm"><stop offset="0" stop-color="#e97654" stop-opacity=".55"/><stop offset="1" stop-color="#e97654" stop-opacity="0"/></radialGradient></defs>' + rect(0, 0, 1920, 400, '#0b0a09') + '<clipPath id="fyPF"><rect width="1920" height="400"/></clipPath><g clip-path="url(#fyPF)">' + each(3, function (i) { return at(1400 + i * 160, 210 - i % 2 * 40, an('fyIn', 2, 2.4 + i * 1.6, '<g class="fx-glow"><circle r="250" fill="url(#fyWarm)"/></g>')); }) + '</g>' +
       each(3, function (i) { return at(1400 + i * 160, 400, rect(-32, -170 + i % 2 * -40, 64, 180 + i % 2 * 40, '#e9e0cf', 6) + line('M0 ' + (-170 - i % 2 * 40) + 'v-14', '#3a2a1c', 5) + at(0, -182 - i % 2 * 40, an('fyIn', 1.2, 2.4 + i * 1.6, flame, 'ease-in'))); }) +
-      at(110, 178, an('fyIn', 1.5, 1, type('awe', '3 Days of Prayer', 150, 0, 0, PAPER, -20))) + at(110, 306, an('fyIn', 1.5, 1.8, type('awe', '& Fasting', 150, 0, 0, PAPER, -20))) + at(790, 306, an('fyIn', 1.5, 3, type('rom', 'January 5-7', 56, 0, 0, PAPER, -30))));
+      at(110, 178, an('fyIn', 1.5, 1, type('awe', '7 Days of Prayer', 150, 0, 0, PAPER, -20))) + at(110, 306, an('fyIn', 1.5, 1.8, type('awe', '& Fasting', 150, 0, 0, PAPER, -20))) + at(790, 306, an('fyIn', 1.5, 3, type('rom', 'January 6-13', 56, 0, 0, PAPER, -30))));
   }
 
   function sending() {
@@ -443,19 +443,19 @@
 
   // ================= REV Rally =================
   // REV scenes sit on a bar with the event's date.
-  function revDate(art) {
-    var a = 'REV Rally', b = 'Wednesday, January 6', w = wide('rev', a, 66) + wide('rev', b, 66) + 60, x = (1920 - w) / 2;
+  function revDate(art, day) {
+    var a = 'REV Rally', b = day || 'Wednesday, January 6', w = wide('rev', a, 66) + wide('rev', b, 66) + 60, x = (1920 - w) / 2;
     return '<div style="position:absolute;left:0;right:0;top:0;bottom:4.9vw">' + art + '</div>' + stage(98, rect(0, 0, 1920, 98, INK) + rect(0, 0, 1920, 7, RED) + type('rev', a, 66, x, 74, SUN) + type('rev', b, 66, x + wide('rev', a, 66) + 60, 74, '#fbf2df'));
   }
-  function sneaker(c, trim) {
-    var ring = function (x) { return '<circle cx="' + x + '" cy="-118" r="18" fill="#fff" stroke="' + INK + '" stroke-width="6"/>' + dot(x + 6, -116, 8, INK); };
-    return shape('M-84-170H16L30-92Q50-72 100-64Q134-56 134-24H-92Q-98-100-84-170Z', c, edge(9)) + shape('M100-64Q134-56 134-24H66Q68-52 100-64Z', WHITE, edge(9)) + shape('M-98-26H140Q146 4 122 4H-84Q-104 4-98-26Z', WHITE, edge(9)) + line('M-86-11H126', trim, 6) + rect(-88, -180, 108, 20, trim, 8) + line('M30-84L52-100M50-72L72-88M72-64L92-80', WHITE, 9) +
-      ring(-54) + ring(-10) + shape('M-58-88H-4Q-8-54-32-54Q-54-54-58-88Z', INK) + shape('M-46-66Q-32-76-18-66Q-24-58-32-58Q-42-58-46-66Z', '#ff8b9a');
-  }
+  // REV's own characters, cut from their Good News Shoes artwork (public/festive-img).
+  function img(name, w, h, x, y) { var u = (window.LCDArt.img || {})[name] || '/static/festive-img/' + name + '.png'; return '<image xlink:href="' + u + '" href="' + u + '" x="' + (x || 0) + '" y="' + (y || 0) + '" width="' + w + '" height="' + h + '"/>'; }
+  function shoeGuy(h) { return img('shoe', h * 450 / 430, h, -h * 225 / 430, -h); }
+  function earthGuy(h) { return img('earth', h * 438 / 430, h, -h * 219 / 430, -h); }
+  function strut(body, late) { return '<g style="animation:fyStrut .46s ease-in-out ' + (late || 0) + 's infinite alternate">' + body + '</g>'; }
   function sneakers() {
-    return across(82, 17.4, 1420, [[RED, SUN], [BLUE, RED], [SUN, BLUE], [GREEN, SUN], [PINK, BLUE]].map(function (c, i) {
-      return at(170 + i * 268, 288, '<g style="animation:fyStep .38s ease-in-out ' + (-i * 0.19).toFixed(2) + 's infinite alternate">' + sneaker(c[0], c[1]) + '</g>') + each(2, function (n) { return at(76 + i * 268, 282, '<g style="animation:fyDust .76s ease-out ' + (i * 0.19 + n * 0.38).toFixed(2) + 's infinite">' + dot(0, 0, 16, '#f4ead6') + '</g>'); });
-    }).join('') + each(4, function (i) { return line('M' + (-90 - i % 2 * 50) + ' ' + (110 + i * 40) + 'h90', '#f4ead6', 9); }), 14.2);
+    return across(92, 25, 1600, [earthGuy, shoeGuy, earthGuy, shoeGuy].map(function (g, i) {
+      return at(210 + i * 400, 424, strut(i % 2 ? '<g transform="scale(-1 1)">' + g(380) + '</g>' : g(380), -i * 0.23)) + each(2, function (n) { return at(80 + i * 400, 414, '<g style="animation:fyDust .76s ease-out ' + (i * 0.19 + n * 0.38).toFixed(2) + 's infinite">' + dot(0, 0, 18, '#f4ead6') + '</g>'); });
+    }).join(''), 14.2);
   }
   function revLetters() {
     var s = 'REV RALLY', tr = 40, size = Math.min(370, 1660000 / wide('rev', s, 1000, tr)), x = (1920 - wide('rev', s, size, tr)) / 2, n = 0, out = '';
@@ -487,13 +487,19 @@
     return out + stage(300, hand + cannon(95, 1) + cannon(1825, -1));
   }
 
-  // Same order as YEAR and EVENTS in server/festive.js, which decide when each one plays. [scene, seconds, uses the team]
-  [[launch, 15], [paperPlane, 15], [globe, 15], [lcMark, 14], [missionMentality, 13], [howSent, 14], [ride, 22, 1], [passes, 26, 1], [moreToLife, 13], [godsBest, 14], [www, 14], [fiveS, 16], [thanks, 24, 1], [getTo, 13], [belong, 15], [heart, 22, 1], [essentials, 16], [gameplan, 16], [loveLove, 13], [prayer, 14], [reach, 15],
+  // [scene, seconds, uses the team]
+  function add(list) {
+    list.forEach(function (d) {
+      var fn = function (snap, turn) { LEN = d[1]; if (d[2]) T.startAt(turn); return d[0](snap || {}); };
+      fn.ms = d[1] * 1000;
+      F.scenes.push(fn);
+    });
+  }
+  // For festive-year2.js.
+  F.year = { an: an, loop: loop, show: show, pop: pop, word: word, adv: adv, wide: wide, type: type, stage: stage, arrow: arrow, edge: edge, across: across, txt: txt, swing: swing, hop: hop, drawn: drawn, face: face, headset: headset, glove: glove, sleeve: sleeve, shoe: shoe, person: person, job: job, isCrew: isCrew, logo: logo, badge: badge, words: words, awe: awe, sans: sans, mover: mover, revDate: revDate, img: img, shoeGuy: shoeGuy, earthGuy: earthGuy, strut: strut, L_UP: L_UP, L_OVER: L_OVER, add: add };
+  // Same order as YEAR and EVENTS in server/festive.js, which decide when each one plays.
+  add([[launch, 15], [paperPlane, 15], [globe, 15], [lcMark, 14], [missionMentality, 13], [howSent, 14], [ride, 22, 1], [passes, 26, 1], [moreToLife, 13], [godsBest, 14], [www, 14], [fiveS, 16], [thanks, 24, 1], [getTo, 13], [belong, 15], [heart, 22, 1], [essentials, 16], [gameplan, 16], [loveLove, 13], [prayer, 14], [reach, 15],
     [crewScene('worship'), 24, 1], [crewScene('broadcast'), 24, 1], [crewScene('production'), 24, 1], [crewScene('content'), 24, 1], [tally, 16], [soundcheck, 15], [spotlight, 15], [typo, 15], [photoWall, 24, 1], [stopwatch, 15], [build, 16], [credits, 26, 1],
     [runaway, 14], [cable, 15], [coffee, 15], [sheepShot, 15], 
-    [prayerFasting, 15], [sending, 14], [radiant, 14], [baptism, 14], [leaders, 26, 1], [function () { return revDate(sneakers()); }, 15], [function () { return revDate(revLetters()); }, 15], [function () { return revDate(confetti()); }, 15]].forEach(function (d) {
-    var fn = function (snap, turn) { LEN = d[1]; if (d[2]) T.startAt(turn); return d[0](snap || {}); };
-    fn.ms = d[1] * 1000;
-    F.scenes.push(fn);
-  });
+    [prayerFasting, 15], [sending, 14], [radiant, 14], [baptism, 14], [leaders, 26, 1], [function () { return revDate(sneakers()); }, 15], [function () { return revDate(revLetters()); }, 15], [function () { return revDate(confetti()); }, 15]]);
 })();

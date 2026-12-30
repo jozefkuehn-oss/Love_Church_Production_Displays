@@ -16,7 +16,7 @@ so a new session (for example, on the church's Claude account) starts with the c
   every screen. TVs open `/display` and the control app is `/admin`.
 - **Weekly gatherings** are called **Encounters** (from Jan 3, 2027: Sunday 8:00 / 9:30 / 11:00; the
   **11:00 isn't streamed live**, Resi replays an earlier stream then; before that 8:30 / 10:00 / 11:45, with the 11:45 unstreamed and sometimes recorded). **Event nights** (REV Rally,
-  All-In Leadership Night, VALOR, AGAPE) run like a service but aren't streamed.
+  All-In Leadership Night, VALOR, Radiant) run like a service but aren't streamed.
 
 ## How Jozef works (please follow)
 
@@ -175,15 +175,20 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   `db.festiveNights`). Then two others, one face-mixing team scene, and so on. The first 4 (real roles) play once a night. Face positions: `server/seed/faces.json` (`photos.faceFor`). Keep faces off
   the joke scenes.
 - **Year-round animations** (Dec 29, 2026; Settings → **Screen animations**): outside the Christmas season the screens play
-  `YEAR` + `EVENTS` from `server/festive.js`; art in `public/festive-year.js`, **same order**. Rotation: team, brand,
-  creative, quirky. Quirky ones stay out of Live. Never in Preshow.
+  `YEAR` + `YEAR2` + `MONTHS` + `EVENTS`/`EVENTS2` from `server/festive.js`; art in `public/festive-year.js` (YEAR, then EVENTS) and
+  `public/festive-year2.js` (YEAR2, months, EVENTS2), **same order**. Rotation: team, brand, creative, quirky, then this month's theme. Quirky ones stay out of Live. Never in Preshow.
+  - **Monthly themes** (Jozef approved the calendar in `MONTHS`; October includes pumpkins): a month's scenes only exist **in that month**, not even
+    under Play one now before it. February (Love People) is built; March (He Is Risen) through November are still to be drawn.
   - **Hard rule (Jozef): no animation in Preshow, ever.** Pre-Encounter and Live only. Checked on the server and again on each screen.
   - **Event announcements**: all upcoming events play **back to back**, soonest first, timed so the last one ends as preshow starts
     (`snap.nextPreshowMs`), and every 10 minutes (`eventMinutes`) counted back from there, in Pre-Encounter and Live (`eventRun`).
     "N to preshow" warnings in the message bar don't stop a run (it sits above the bar); producer messages and mic changes do.
     Events get no extra turns on their day; an event with several scenes (REV) shows them all in the run that day.
   - **Special events** (Jozef): the date must be on the art, they may play up to and including the day, and **never after**
-    (`until`). A changed date needs new art. January 2027 is built; later events are not.
+    (`until`), starting **6 weeks out** (`EVENT_WEEKS`, Jozef). A changed date needs new art. Built through Feb 28 plus Heart & Soul Mar 26.
+    Next needed, by the date their 6 weeks start: REV Baptism Night Mar 10 (Jan 27), Baby Dedication Mar 14 (Jan 31), Palm Sunday Mar 21 (Feb 7),
+    Easter Team Rally Mar 25 (Feb 11), Easter Mar 28 (Feb 14). Dates: Planning Center, then Creative's dated SZN folders in Drive.
+  - **REV** uses REV's own art (`public/festive-img`: sneaker and Earth from their Good News Shoes set; crown and hand logos in festive-art.js). VALOR uses its own mark and lettering.
   - **Look**: Creative's SZN 27.1 guide (palette at the top of festive-year.js). Drive: the "SZN 1" folder. Mission Mentality runs all year.
     Use Creative's official logo files, never redraw them. In the L the up arrow is taller than the side arrow.
   - **Type**: Awesome Serif Bold Regular + Neue Haas, stored as finished phrases in `public/festive-art.js`. Jozef says logos and
@@ -220,7 +225,9 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
 - **Midweek** (Mon–Sat, no Encounter that day, no rehearsal): every TV shows the
   Midweek dashboard: This week (Services plans for this campus, next 7 days; PCO Calendar
   too if the PCO login is allowed to read it), clock/date, announcements (Live page), messages.
-- **Event nights**: if a plan for REV 380989, All-In 1367267, VALOR 1718542, AGAPE
+- **Radiant** is the women's ministry (formerly Agape; Jozef, Dec 29, 2026: only ever call it Radiant). Planning Center's service type may still
+  have the old name; `eventName()` in `pco.js` changes it on the way in.
+- **Event nights**: if a plan for REV 380989, All-In 1367267, VALOR 1718542, Radiant
   1207771 or Special Events 1492353 (Settings list; added Nov 18 for Heart & Soul Worship Night;
   Special Events take the plan's title as the event name) is dated today, screens run that plan, unstreamed, **no preshow**
   (Pre-VALOR → Live), Live until PCO's end time, and "Encounter" labels become the event name.

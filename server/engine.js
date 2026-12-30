@@ -162,7 +162,7 @@ function makeEngine({ config, db, clock, log }) {
     }
     try {
       const today = parts(clock.now(), cfg().timezone).dateKey;
-      // An event night (REV, All-In, VALOR, AGAPE…) runs its own plan today.
+      // An event night (REV, All-In, VALOR, Radiant…) runs its own plan today.
       const ev = await todaysEvent(p, today, cfg().timezone, p.eventServiceTypes || DEFAULT_EVENT_TYPES).catch(() => null);
       const next = await fetchPlan(p, today, cfg().timezone, ev ? ev.id : undefined);
       if (ev) next.event = { name: ev.name.replace(/\s*\|.*$/, '').trim() };
@@ -306,7 +306,7 @@ function makeEngine({ config, db, clock, log }) {
     for (const u of upcoming) by.set(u.date, { date: u.date, name: u.name, typeId: u.typeId, times: u.times, isEvent: true });
     if (plan && plan.date) by.set(plan.date, { ...(by.get(plan.date) || {}), date: plan.date, name: plan.event ? plan.event.name : 'Sunday Encounters', typeId: plan.serviceTypeId, times: plan.times, isEvent: !!plan.event, plan });
     for (const [date, o] of Object.entries(s.overrides || {})) {
-      if (!by.has(date)) by.set(date, { date, name: o.name || 'Special event', typeId: o.typeId || '', times: null, isEvent: true });
+      if (!by.has(date)) by.set(date, { date, name: String(o.name || 'Special event').replace(/\bagape\b/gi, 'Radiant'), typeId: o.typeId || '', times: null, isEvent: true });
       by.get(date).override = !!(o.encounters && o.encounters.length);
     }
     return [...by.values()]
