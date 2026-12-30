@@ -132,10 +132,19 @@
   function hammerArt() { return line('M0 0L0 230', WOOD, 24) + rect(-70, -46, 140, 60, '#8d9099', 10) + rect(-70, -46, 34, 60, STEEL, 10); }
   function workshop() {
     var tools = [line('M0 0V130', RED, 26) + line('M0 130V210', STEEL, 12), shape('M-30 0A34 34 0 1 1 30 0L16 26V180H-16V26Z', STEEL) + dot(0, -16, 15, '#c69a6a'), rect(-18, -30, 36, 70, WOOD, 8) + shape('M-22 40H22L16 210H-16Z', STEEL), line('M-34 0H34V200', '#8d9099', 16)];
-    var hits = [2.2, 3.3, 4.4], css = '0%{transform:translate(1160px,140px) rotate(50deg)}';
-    hits.forEach(function (t, i) { var p = t / 6 * 100, x = 1180 + i * 230; css += (p - 7).toFixed(1) + '%{transform:translate(' + (x + 200) + 'px,190px) rotate(70deg)}' + p.toFixed(1) + '%{transform:translate(' + (x + 226) + 'px,352px) rotate(90deg)}'; }); css += '100%{transform:translate(2200px,100px) rotate(70deg)}';
+    // The grip stays put while the head swings. At the hit the steel face is flat on the nail, and it rides the nail down. Right to left, so the handle only passes over nails already in.
+    var hits = [2.2, 3.3, 4.4], NX = function (i) { return 1640 - i * 230; }, D = 7, css = '';
+    var pose = function (t, x, y, r, ease) { var g = r * Math.PI / 180, gx = x + 16 + 230, gy = y - 70; css += (t / D * 100).toFixed(2) + '%{transform:translate(' + (gx + 230 * Math.sin(g)).toFixed(1) + 'px,' + (gy - 230 * Math.cos(g)).toFixed(1) + 'px) rotate(' + r + 'deg);animation-timing-function:' + ease + '}'; };
+    pose(0, 2300, 300, -30, 'ease-out');
+    hits.forEach(function (t, i) {
+      var x = NX(i);
+      pose(t - 0.55, x, 300, -30, 'linear'); pose(t - 0.3, x, 320, -24, 'ease-in');
+      pose(t - 0.15, x, 330, -57, 'linear'); pose(t, x, 358, -90, 'linear');
+      pose(t + 0.12, x, 394, -90, 'linear'); pose(t + 0.24, x, 394, -90, 'ease-out');
+    });
+    pose(5.1, NX(2), 300, -30, 'ease-in'); pose(D, 2300, 200, -30, 'linear');
     return stage(540, rect(0, 0, 1920, 540, '#c69a6a') + each(8, function (r) { return each(32, function (c) { return dot(30 + c * 60, 26 + r * 52, 4, '#a67c50'); }); }) + tools.map(function (g, i) { return at(1160 + i * 120, 90, an('fyPop', 0.4, 0.8 + i * 0.2, op(0.9, sc(0.8, g)))); }).join('') + rect(0, 440, 1920, 100, '#7a4a28') + rect(1060, 404, 760, 44, '#e0b266', 4) +
-      hits.map(function (t, i) { return at(1180 + i * 230, 404, mv('from{transform:translateY(-54px)}to{transform:translateY(0)}', 0.12, t, rect(-6, 0, 12, 40, '#6a6a72') + rect(-18, -10, 36, 10, STEEL, 3))) + burst(1180 + i * 230, 390, t, 8, 120, [GOLD, WHITE]); }).join('') + rect(1060, 408, 760, 40, '#e0b266', 4) + mv(css, 6, 0, hammerArt(), 'linear') + up(80, 230, 1.2, 'Built', 220, '#3d2415') + up(80, 410, 4.6, 'Strong', 220, '#b8371f'));
+      hits.map(function (t, i) { return at(NX(i), 404, mv('from{transform:translateY(-36px)}to{transform:translateY(0)}', 0.12, t, rect(-6, 0, 12, 42, '#6a6a72') + rect(-18, -10, 36, 10, STEEL, 3))) + burst(NX(i), 390, t, 8, 120, [GOLD, WHITE]); }).join('') + rect(1060, 408, 760, 40, '#e0b266', 4) + mv(css, D, 0, hammerArt(), 'linear') + up(80, 230, 1.2, 'Built', 220, '#3d2415') + up(80, 410, 4.6, 'Strong', 220, '#b8371f'));
   }
   function flameBig(s) { return sc(s, '<g class="fx-flame">' + shape('M0 0C-80-10-76-100-30-150C-30-110-6-110 0-200C40-150 84-90 60-30Q40 0 0 0Z', '#f08a3a') + shape('M0-4C-44-10-40-70-14-96C-8-70 6-80 8-124C36-86 40-20 0-4Z', '#ffd97a') + '</g>'); }
   function campfire() {
