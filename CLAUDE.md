@@ -197,7 +197,7 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
     fonts are cleared for this (Dec 29). Still never add the font files to the repo. New wording needs the fonts from Jozef again.
   - **Faces** include the Content team's video and photo positions (`people.content`, not the photo booth); no photo = initials.
   - Church appropriate only (no potty humor, nothing scary, no jokes about Jesus, Scripture, worship, prayer or baptism). Jozef cut: Serve One
-    Sit One, the outreach boats, Love Out Loud. "The Gameplan is Simple." is about Self-Fed and studying the Bible, not ESSENTIALS.
+    Sit One, the outreach boats, Love Out Loud, the team huddle. "The Gameplan is Simple." is about Self-Fed and studying the Bible, not ESSENTIALS.
 - **Permissions** are tiers per role, editable by admins in Admin → Permissions. FOH Audio =
   messages + all mics/IEMs + speaking mics; producers more; Recording the 11:45 =
   Broadcast Producer; Rehearsal = admins.

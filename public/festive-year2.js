@@ -310,42 +310,75 @@
     return stage(600, rect(0, 0, 1920, 600, '#1b1b20') + rect(0, 0, 1920, 6, CORAL) + mid('sans', 'MISSION CONTROL', 64, 720, 76, CREAM, 0) + desks + pad + show(at(1660, 330, an('fyPop', 0.5, 21.6, mid('awe', 'Sent!', 150, 0, 30, PAPER, -20))), 21.6));
   }
 
+  // A split-flap board. Rows change over one after another; every cell riffles through a few wrong
+  // letters before it settles, and each person's status flips to ARRIVED in its own time.
   function arrivals(snap) {
-    var list = T.mix(snap, 24), per = 8, pages = Math.ceil(list.length / per), hold = 22 / pages, out = '';
-    for (var g = 0; g < pages; g++) {
-      var t = 1.4 + g * hold;
-      out += show(list.slice(g * per, g * per + per).map(function (p, i) { var y = 128 + i * 57, f = function (x, w, body, q) { return at(x, y + 24, an('fyFlipIn', 0.28, t + i * 0.13 + q * 0.12, rect(0, -24, w, 49, '#26262c', 5) + body + line('M0 0H' + w, '#111', 2))); }; return f(70, 60, at(30, 0, '<g transform="scale(.6)">' + face(p, i) + '</g>'), 0) + f(140, 640, txt(18, 15, 36, GOLD, two(p).join(' ').toUpperCase(), 'start', 600), 1) + f(790, 730, txt(18, 15, 34, PAPER, (Y.job(p) || 'Team').toUpperCase(), 'start', 690), 2) + f(1530, 320, mid('sans', 'ARRIVED', 38, 160, 14, '#6fe08f', 10), 3); }).join(''), t, g < pages - 1 ? t + hold : null);
-    }
-    return stage(610, rect(0, 0, 1920, 610, '#111114') + rect(0, 0, 1920, 92, GOLD) + at(80, 14, '<g transform="rotate(0)">' + arrow(62, INK) + '</g>') + type('sans', 'ARRIVALS', 76, 172, 73, INK, 10) + type('sans', 'LOVE CHURCH', 50, 1850 - wide('sans', 'LOVE CHURCH', 50), 64, INK) + out);
-  }
-
-  // Seen from above: everyone in a ring, hands in the middle.
-  function huddle(snap) {
-    var list = T.mix(snap, 14), n = list.length, rx = 730, ry = 205, A = [], tot = 0, pts = [];
-    for (var q = 0; q <= 360; q++) { var g = q * 0.0174533 - 1.571; pts.push([g, tot]); tot += Math.sqrt(Math.pow(rx * Math.sin(g), 2) + Math.pow(ry * 1.5 * Math.cos(g), 2)); }
-    for (q = 0; q < n; q++) { var want = (q + 0.5) / n * tot, z = 0; while (z < 360 && pts[z][1] < want) z++; A.push(pts[z][0]); }
-    var hands = list.map(function (p, i) { var a = A[i], x = Math.cos(a), y = Math.sin(a); return line('M' + (x * rx * 0.92).toFixed(0) + ' ' + (y * ry * 0.86).toFixed(0) + 'L' + (x * 86).toFixed(0) + ' ' + (y * 46).toFixed(0), [BLUE, RED, GREEN, CORAL, '#3a3a44'][i % 5], 34) + '<circle cx="' + (x * 74).toFixed(0) + '" cy="' + (y * 40).toFixed(0) + '" r="25" fill="#fff" stroke="' + INK + '" stroke-width="4"/>'; }).join('');
-    var heads = list.map(function (p, i) { var a = A[i]; return at((Math.cos(a) * rx).toFixed(0), (Math.sin(a) * ry).toFixed(0), an('fyPop', 0.45, 0.8 + i * 0.12, '<g transform="scale(1.4)"><ellipse rx="34" ry="40" fill="' + PAPER + '"/>' + face(p, i) + '</g>' + (p.name ? rect(-66, 48, 132, 25, INK, 8) + txt(0, 67, 19, WHITE, p.name, 'middle', 122) : ''))); }).join('');
-    var pump = mv('0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}', 0.9, 4, hands, 'ease-in-out', 12);
-    var count = ['1', '2', '3'].map(function (d, i) { return show(at(0, 46, an('fyPop', 0.35, 13 + i * 0.9, dot(0, -46, 132, INK) + mid('awe', d, 230, 0, 34, CREAM))), 13 + i * 0.9, 13.9 + i * 0.9); }).join('');
-    return stage(610, rect(0, 0, 1920, 610, GREEN) + at(960, 296, show(pump, 2.8, 15.7) + heads + count + show(an('fyPop', 0.5, 15.7, mid('awe', 'Love Church!', 210, 0, 62, CREAM, -20)), 15.7)) + burst(960, 300, 15.7, 34, 900, [GOLD, CORAL, PINK, PAPER, BLUE]) + burst(960, 300, 17.6, 26, 800, [GOLD, CORAL, PINK, PAPER, BLUE]));
-  }
-
-  function puzzle(snap) {
-    var C = 7, R = 3, S = 158, list = T.mix(snap, C * R), x0 = 960 - C * S / 2, order = [], id = 0;
-    for (var q = 0; q < C * R; q++) order.push((q * 8) % (C * R + 0) === 0 && q ? q : (q * 8) % (C * R));
-    var seen = {}; order = order.map(function (v) { while (seen[v]) v = (v + 1) % (C * R); seen[v] = 1; return v; });
-    var piece = function (c, r) {
-      var tab = function (on, a, b, dx, dy) { return on ? 'l' + dx * 0.36 * S + ' ' + dy * 0.36 * S + 'c' + (a * 0.02 * S - 0) + ' ' + 0 + ' ' + (dx * 0.28 * S + b * 0) + ' 0 ' + dx * 0.28 * S + ' ' + dy * 0.28 * S + 'l' + dx * 0.36 * S + ' ' + dy * 0.36 * S : 'l' + dx * S + ' ' + dy * S; };
-      return 'M0 0' + tab(0, 0, 0, 1, 0) + tab(0, 0, 0, 0, 1) + tab(0, 0, 0, -1, 0) + 'Z' + (c < C - 1 ? 'M' + (S - 2) + ' ' + S / 2 + 'm0-22a24 24 0 1 1 0 44z' : '') + (r < R - 1 ? 'M' + (S / 2 - 22) + ' ' + (S - 2) + 'a24 24 0 1 0 44 0z' : '');
+    var list = T.mix(snap, 24), per = 8, pages = Math.ceil(list.length / per), hold = 22.4 / pages, AZ = 'ABCDEFGHIKLMNOPRSTUVWY', n = 7;
+    var scramble = function (len) { var o = ''; for (var i = 0; i < len; i++) { n = (n * 73 + 41) % 1009; o += AZ.charAt(n % AZ.length); } return o; };
+    var late = [3, 0, 5, 1, 6, 2, 7, 4]; // the order people "arrive" in
+    // frames: [[drawing, from second], ...]; each one drops in like a flap and stays until the next.
+    var cell = function (x, y, w, frames) {
+      return at(x, y, rect(0, -24, w, 49, '#26262c', 5) + frames.map(function (f, i) { return show(an('fyFlipIn', 0.1, f[1], f[0], 'linear'), f[1], i < frames.length - 1 ? frames[i + 1][1] : null); }).join('') + line('M0 0H' + w, '#0c0c0e', 2.5));
     };
-    // Bottom right first, so every tab lies over its neighbour.
-    var cells = []; for (var r = R - 1; r >= 0; r--) for (var c = C - 1; c >= 0; c--) cells.push([c, r]);
-    var out = cells.map(function (z) {
-      var i = z[1] * C + z[0], p = list[i], pos = order.indexOf(i), late = 0.9 + pos * 0.62, col = FIVE[(z[0] + z[1] * 2) % 5];
-      return at(x0 + z[0] * S, 28 + z[1] * S, mv('0%{opacity:0;transform:translate(' + ((pos * 211) % 900 - 450) + 'px,-260px) rotate(' + ((pos * 53) % 90 - 45) + 'deg)}15%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(0)}', 0.55, late, shape(piece(z[0], z[1]), col, ' stroke="' + INK + '" stroke-width="4"') + (p ? at(S / 2, S / 2 - 16, '<g transform="scale(1.4)">' + face(p, i) + '</g>') + txt(S / 2, S - 9, 19, WHITE, two(p).join(' '), 'middle', S - 12) : at(S / 2, S / 2, heartArt(90, 'rgba(255,255,255,.7)'))), 'ease-out'));
-    }).join('');
-    return stage(530, rect(0, 0, 1920, 530, CREAM) + out + an('fyIn', 0.9, 16.4, '<g opacity=".9">' + rect(x0, 28, C * S, R * S, INK) + '</g>' + at(960, 28 + R * S / 2, logo('lc', 610, PAPER)), 'linear') + burst(960, 260, 16.8, 26, 900, FIVE));
+    var riffle = function (out, t, s2, size, c, max) { size = Math.min(size, max / (s2.length * 0.7)); for (var k = 0; k < 2; k++) out.push([txt(18, size * 0.41, size, '#8a8a92', scramble(Math.max(4, s2.length - k)), 'start', max), t + k * 0.14]); out.push([txt(18, size * 0.41, size, c, s2, 'start'), t + 0.28]); };
+    var rows = '';
+    for (var r = 0; r < per; r++) {
+      var y = 152 + r * 57, face1 = [], name = [], pos = [], stat = [];
+      for (var g = 0; g < pages; g++) {
+        var p = list[g * per + r], i = g * per + r, t = 1.1 + g * hold + r * 0.2;
+        if (!p) { face1.push(['', t]); name.push(['', t]); pos.push(['', t + 0.1]); stat.push(['', t + 0.2]); continue; }
+        face1.push([at(30, 0, '<g transform="scale(.6)">' + face(p, i) + '</g>'), t]);
+        riffle(name, t, two(p).join(' ').trim().toUpperCase() || 'YOU', 36, GOLD, 570);
+        riffle(pos, t + 0.12, (Y.job(p) || 'Team').toUpperCase(), 34, PAPER, 660);
+        riffle(stat, t + 0.24, 'ON THE WAY', 32, '#ff9f5a', 300);
+        var done = 1.1 + g * hold + 2.5 + late[r] * Math.min(0.42, (hold - 4.4) / 8);
+        stat.push([txt(18, 13, 32, '#8a8a92', scramble(8), 'start', 300), done]); stat.push([txt(18, 13, 32, '#8a8a92', scramble(7), 'start', 300), done + 0.13]);
+        stat.push([rect(0, -24, 340, 49, '#1d5c38', 5) + txt(18, 13, 32, '#b9f5cb', 'ARRIVED', 'start', 300) + line('M286 0l11 12l22-25', '#b9f5cb', 6), done + 0.26]);
+      }
+      rows += cell(70, y, 60, face1) + cell(140, y, 610, name) + cell(760, y, 700, pos) + cell(1470, y, 340, stat);
+    }
+    return stage(620, rect(0, 0, 1920, 620, '#111114') + rect(0, 0, 1920, 92, GOLD) + at(80, 14, arrow(62, INK)) + type('sans', 'ARRIVALS', 76, 172, 73, INK, 10) + type('sans', 'LOVE CHURCH', 50, 1850 - wide('sans', 'LOVE CHURCH', 50), 64, INK) + rows);
+  }
+
+  // A real jigsaw: every knob fits the socket beside it. The loose pieces lie on the table on both
+  // sides, slide in one by one, and the finished picture turns into the L© with its seams still showing.
+  function puzzle(snap) {
+    var C = 7, R = 3, S = 166, N = C * R, list = T.mix(snap, N), x0 = 960 - C * S / 2, y0 = 34, seam = [], q, r, c;
+    // One edge, `out` = 1 knob, -1 socket, 0 straight. (dx, dy) along it, (nx, ny) pointing out of the piece.
+    var edgeOf = function (x, y, dx, dy, nx, ny, out) {
+      var P = function (u, v) { return (x + dx * u * S + nx * v * out * S).toFixed(1) + ' ' + (y + dy * u * S + ny * v * out * S).toFixed(1); };
+      if (!out) return 'L' + P(1, 0);
+      return [[0.2, 0.01, 0.43, -0.05, 0.405, 0.05], [0.395, 0.09, 0.335, 0.1, 0.335, 0.165], [0.335, 0.225, 0.4, 0.262, 0.5, 0.262], [0.6, 0.262, 0.665, 0.225, 0.665, 0.165], [0.665, 0.1, 0.605, 0.09, 0.595, 0.05], [0.57, -0.05, 0.8, 0.01, 1, 0]].map(function (k2) { return 'C' + P(k2[0], k2[1]) + ' ' + P(k2[2], k2[3]) + ' ' + P(k2[4], k2[5]); }).join('');
+    };
+    for (r = 0; r < R; r++) for (c = 0; c < C; c++) seam.push((r * 5 + c * 3 + (r * c) % 2) % 2 ? 1 : -1); // side seams knob either way
+    var path = function (col, row) {
+      return 'M0 0' + edgeOf(0, 0, 1, 0, 0, -1, row ? -1 : 0) + edgeOf(S, 0, 0, 1, 1, 0, col < C - 1 ? seam[row * C + col] : 0) + edgeOf(S, S, -1, 0, 0, 1, row < R - 1 ? 1 : 0) + edgeOf(0, S, 0, -1, -1, 0, col ? -seam[row * C + col - 1] : 0) + 'Z';
+    };
+    // The person's photo printed across the whole piece, face in the middle.
+    var print = function (p, i, col) {
+      if (!p) return rect(-60, -60, S + 120, S + 120, col) + at(S / 2, S / 2 + 8, heartArt(96, 'rgba(255,255,255,.75)'));
+      var tag = rect(0, S - 31, S, 31, 'rgba(14,14,16,.72)') + txt(S / 2, S - 9, 19, WHITE, p.name || 'You', 'middle', S - 16);
+      if (!p.photo) { var b2 = two(p); return rect(-60, -60, S + 120, S + 120, col) + txt(S / 2, S / 2 + 26, 54, WHITE, b2[0].charAt(0) + b2[1].charAt(0), 'middle') + tag; }
+      var f = p.face || [50, 38, 50], half = S / 2 + S * 0.27, cy = S * 0.57, u = T.esc(p.photo);
+      var w = Math.min(560, Math.max(half / (f[0] / 100), half / (1 - f[0] / 100), (cy + 4) / (f[1] / 75), (S * 1.27 - cy) / (4 / 3 - f[1] / 75), 6400 / f[2]));
+      return rect(-60, -60, S + 120, S + 120, col) + '<image xlink:href="' + u + '" href="' + u + '" x="' + (S / 2 - f[0] / 100 * w).toFixed(1) + '" y="' + (cy - f[1] / 75 * w).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (w * 4 / 3).toFixed(1) + '" preserveAspectRatio="xMidYMid slice"/>' + tag;
+    };
+    var order = [], seen = {}; for (q = 0; q < N; q++) { var v = (q * 8 + 3) % N; while (seen[v]) v = (v + 1) % N; seen[v] = 1; order.push(v); }
+    var defs = '', table = '', seams = '';
+    // Last to arrive is drawn last, so a moving piece passes over the ones already down.
+    order.forEach(function (i, pos) {
+      var col = i % C, row = Math.floor(i / C), px = x0 + col * S, py = y0 + row * S, d = path(col, row), left = pos % 2 === 0, k3 = Math.floor(pos / 2);
+      var sx = (left ? 34 : 1920 - 34 - S) + (left ? 1 : -1) * (k3 * 67 % 150) - px, sy = 26 + (k3 * 149) % 350 - py, rot = (pos * 67) % 130 - 65;
+      var t = pos < N - 1 ? 1.5 + pos * 0.56 : 1.5 + (N - 1) * 0.56 + 0.9; // the last one makes you wait
+      defs += '<clipPath id="fyJg' + i + '"><path d="' + d + '"/></clipPath>';
+      seams += at(px, py, '<path d="' + d + '" fill="none" stroke="#0b0b0d" stroke-width="2.4" opacity=".75"/>');
+      var spin = function (g) { return '<g transform="translate(' + S / 2 + ' ' + S / 2 + ')">' + g + '</g>'; };
+      table += at(px, py, mv('0%{transform:translate(' + sx + 'px,' + sy + 'px)}70%{transform:translate(0,-12px)}88%{transform:translate(0,3px)}100%{transform:translate(0,0)}', 0.75, t, spin(mv('0%{transform:rotate(' + rot + 'deg) scale(.94)}55%{transform:rotate(' + (rot / 6).toFixed(0) + 'deg) scale(1.08)}85%,100%{transform:rotate(0) scale(1)}', 0.75, t, at(-S / 2, -S / 2,
+        an('fyFadeOut', 0.15, t + 0.68, '<path transform="translate(7 9)" d="' + d + '" fill="#000" opacity=".3"/>', 'linear') + '<g clip-path="url(#fyJg' + i + ')">' + print(list[i], i, FIVE[(col + row * 2) % 5]) + '</g><path d="' + d + '" fill="none" stroke="#fff" stroke-width="3" opacity=".55" transform="translate(1.2 1.4)"/><path d="' + d + '" fill="none" stroke="#1b1b1f" stroke-width="2.4"/>'))), 'ease-out'));
+    });
+    var done = 1.5 + (N - 1) * 0.56 + 1.9;
+    return stage(570, '<defs>' + defs + '</defs>' + rect(0, 0, 1920, 570, '#b98a5a') + each(7, function (i) { return line('M0 ' + (40 + i * 82) + 'Q480 ' + (24 + i * 82) + ' 960 ' + (42 + i * 82) + 'T1920 ' + (36 + i * 82), '#a87a4b', 4, ' opacity=".6"'); }) + clip('fyJw', rect(x0 - 12, y0 - 12, C * S + 24, R * S + 24, '#94683d', 6) + table, 0, 0, 1920, 570) +
+      an('fyIn', 0.9, done, '<g>' + rect(x0, y0, C * S, R * S, CORAL) + at(960, y0 + R * S / 2, logo('lc', 660, PAPER)) + seams + '</g>', 'linear') + burst(960, 280, done + 0.6, 26, 900, FIVE));
   }
 
   // ================= Quirky =================
@@ -357,7 +390,7 @@
     var mon = pics.map(function (p, i) { return at(1010 + i % 2 * 226, 34 + Math.floor(i / 2) * 176, rect(-8, -8, 212, 162, BLACK, 8) + clip('fySd' + i, rect(0, 0, 196, 146, ['#7fb2d8', '#8fbf9a', '#e0b07a', '#b79ad0'][i]) + rect(0, 112, 196, 40, '#5d8a5a') + p, 0, 0, 196, 146)) ; }).join('');
     var box = function (i, a, b) { return show('<rect x="' + (1006 + i % 2 * 226) + '" y="' + (30 + Math.floor(i / 2) * 176) + '" width="204" height="154" rx="6" fill="none" stroke="#ff3b2f" stroke-width="10"/>', a, b); };
     return stage(440, rect(960, 0, 520, 380, '#26262c', 16) + mon + box(0, 0, 5.4) + box(1, 5.4, 8.4) + box(2, 8.4, 11.2) + box(3, 11.2) + at(660, 400, '<g transform="scale(1.35)">' + hop(wool + head, 0.8) + '</g>') + rect(470, 330, 980, 110, '#45454f', 14) + rect(470, 330, 980, 16, '#6a6a76', 8) + each(8, function (i) { return rect(900 + i * 62, 364, 44, 32, i === 2 ? RED : i === 5 ? GREEN : '#26262c', 6); }) + show(at(842, 330, line('M-90-60L20 40', D, 22) + dot(22, 44, 13, INK)), 0) +
-      say(330, 100, 'Stand by.', 1.4, 3.6, 62, true) + say(330, 100, 'Ready two…', 3.8, 5.4, 62, true) + say(330, 100, 'Take two!', 5.5, 8.2, 62, true) + say(330, 100, 'Beautiful.', 8.5, 11, 62, true) + say(330, 100, 'Baa.', 11.3, null, 62, true));
+      say(410, 100, 'Stand by.', 1.4, 3.6, 62, true) + say(410, 100, 'Ready two…', 3.8, 5.4, 62, true) + say(410, 100, 'Take two!', 5.5, 8.2, 62, true) + say(410, 100, 'Beautiful.', 8.5, 11, 62, true) + say(410, 100, 'Baa.', 11.3, null, 62, true));
   }
 
   function gaffRoll() {
@@ -530,7 +563,7 @@
   // Same order as YEAR2, then February, then EVENTS2 in server/festive.js. [scene, seconds, uses the team]
   Y.add([[passport, 16], [cityLights, 15], [doorsOpen, 14], [oneLights, 15], [rings, 16], [emptyChair, 15],
     [shotList, 16], [rackFocus, 13], [faderSky, 15], [beamsL, 14], [slideShuffle, 15], [chordChart, 15], [photoDevelops, 22, 1], [phoneReel, 24, 1], [runOfShow, 15], [rollers, 15],
-    [lineup, 25, 1], [tradingCards, 24, 1], [missionControl, 24, 1], [arrivals, 25, 1], [huddle, 21, 1], [puzzle, 21, 1],
+    [lineup, 25, 1], [tradingCards, 24, 1], [missionControl, 24, 1], [arrivals, 25, 1], [puzzle, 21, 1],
     [sheepDirector, 15], [gaffRoll, 15], [forklift, 15], [micStand, 16], [haze, 15],
     [loveNotes, 15], [candyHearts, 13], [paperHearts, 15], [valentines, 25, 1], [balloon, 15], [heartbeat, 14],
     [radiantFlowers, 14], [baptismRipples, 14], [graffiti, 15], [scoreboard, 15], [skateboard, 15], [relationship, 14], [shieldWall, 15], [forged, 15], [communion, 14], [allIn, 14], [annualReport, 14], [vinyl, 15]]);

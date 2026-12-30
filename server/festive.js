@@ -51,7 +51,7 @@ const EVENTS = [
 const YEAR2 = [
   ['Passport', 'brand'], ['City lights', 'brand'], ['Doors open', 'brand'], ['One lights many', 'brand'], ['City, Crowd, Church, Core', 'brand'], ['Empty chair', 'brand'],
   ['Shot list', 'creative'], ['Rack focus', 'creative'], ['Fader skyline', 'creative'], ['Beams make the L', 'creative'], ['Slide shuffle', 'creative'], ['Chord chart', 'creative'], ['Photo develops', 'team'], ['Phone reel', 'team'], ['Run of show', 'creative'], ['Paint rollers', 'creative'],
-  ['Starting lineup', 'team'], ['Trading cards', 'team'], ['Mission control', 'team'], ['Arrivals board', 'team'], ['Team huddle', 'team'], ['Puzzle', 'team'],
+  ['Starting lineup', 'team'], ['Trading cards', 'team'], ['Mission control', 'team'], ['Arrivals board', 'team'], ['Puzzle', 'team'],
   ['Sheep calls the show', 'quirky'], ['Runaway gaff roll', 'quirky'], ['Tiny forklift', 'quirky'], ['Droopy mic stand', 'quirky'], ['Haze machine', 'quirky'],
 ];
 // Each month adds a theme on top of the rest: in that month every fifth turn is one of its own.
@@ -323,7 +323,7 @@ function groups(dateKey, all) {
   const year = (title, a, b, c, d) => ({ title, items: [...list(YEAR_FIRST + a, b - a), ...(d ? list(YEAR2_FIRST + c, d - c) : [])] });
   return [
     ...EVENTS.filter((e) => dateKey <= e.until).sort((x, y) => (x.until < y.until ? -1 : 1)).map((e) => ({ title: e.name, items: e.ids.map((id) => ({ id, name: NAMES[id] })) })),
-    year('Mission Mentality', 0, 8), year('Love Church', 8, 21, 0, 6), year('Creative departments', 21, 33, 6, 16), year('Team faces', 0, 0, 16, 22), year('Quirky', 33, YEAR.length, 22, YEAR2.length),
+    year('Mission Mentality', 0, 8), year('Love Church', 8, 21, 0, 6), year('Creative departments', 21, 33, 6, 16), year('Team faces', 0, 0, 16, 21), year('Quirky', 33, YEAR.length, 21, YEAR2.length),
     ...Object.keys(MONTHS).filter((k) => MONTHS[k].ids.length && (all || k === dateKey.slice(5, 7))).sort().map((k) => ({ title: `${new Date(2027, k - 1, 1).toLocaleString('en-US', { month: 'long' })}: ${MONTHS[k].theme}`, items: MONTHS[k].ids.map((id) => ({ id, name: NAMES[id] })) })),
     { title: 'Christmas', items: list(0, YEAR_FIRST) },
   ];
