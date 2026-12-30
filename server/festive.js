@@ -40,7 +40,7 @@ const YEAR = [
 // runs (same as in public/festive-year.js).
 // day: the date it has its own Encounter or event night; then it leads the rotation.
 const EVENTS = [
-  { name: 'Prayer & Fasting, Jan 6–13', starts: '2027-01-06', until: '2027-01-13', scenes: ['Prayer & Fasting'], secs: 15 },
+  { name: 'Prayer & Fasting, Jan 5–7', starts: '2027-01-05', until: '2027-01-07', scenes: ['Prayer & Fasting'], secs: 15 },
   { name: 'Sending Sunday, Jan 10', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'], secs: 14 },
   { name: 'Radiant, Jan 14', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'], secs: 14 },
   { name: 'Baptism Sunday, Jan 17', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'], secs: 14 },

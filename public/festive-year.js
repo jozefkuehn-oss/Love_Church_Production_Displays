@@ -415,7 +415,7 @@
     var flame = '<g class="fx-flame">' + shape('M0 0C-20-6-17-34 0-62C17-34 20-6 0 0Z', '#f3a24a') + shape('M0-3C-9-7-8-22 0-36C8-22 9-7 0-3Z', '#fff1c9') + '</g>';
     return stage(400, '<defs><radialGradient id="fyWarm"><stop offset="0" stop-color="#e97654" stop-opacity=".55"/><stop offset="1" stop-color="#e97654" stop-opacity="0"/></radialGradient></defs>' + rect(0, 0, 1920, 400, '#0b0a09') + '<clipPath id="fyPF"><rect width="1920" height="400"/></clipPath><g clip-path="url(#fyPF)">' + each(3, function (i) { return at(1400 + i * 160, 210 - i % 2 * 40, an('fyIn', 2, 2.4 + i * 1.6, '<g class="fx-glow"><circle r="250" fill="url(#fyWarm)"/></g>')); }) + '</g>' +
       each(3, function (i) { return at(1400 + i * 160, 400, rect(-32, -170 + i % 2 * -40, 64, 180 + i % 2 * 40, '#e9e0cf', 6) + line('M0 ' + (-170 - i % 2 * 40) + 'v-14', '#3a2a1c', 5) + at(0, -182 - i % 2 * 40, an('fyIn', 1.2, 2.4 + i * 1.6, flame, 'ease-in'))); }) +
-      at(110, 178, an('fyIn', 1.5, 1, type('awe', '7 Days of Prayer', 150, 0, 0, PAPER, -20))) + at(110, 306, an('fyIn', 1.5, 1.8, type('awe', '& Fasting', 150, 0, 0, PAPER, -20))) + at(790, 306, an('fyIn', 1.5, 3, type('rom', 'January 6-13', 56, 0, 0, PAPER, -30))));
+      at(110, 178, an('fyIn', 1.5, 1, type('awe', '3 Days of Prayer', 150, 0, 0, PAPER, -20))) + at(110, 306, an('fyIn', 1.5, 1.8, type('awe', '& Fasting', 150, 0, 0, PAPER, -20))) + at(790, 306, an('fyIn', 1.5, 3, type('rom', 'January 5-7', 56, 0, 0, PAPER, -30))));
   }
 
   function sending() {
