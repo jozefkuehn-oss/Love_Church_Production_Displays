@@ -158,7 +158,7 @@
     var pos = job(p) || 'Team', n = p.name || 'You', tag = '#7d7466';
     return rect(0, 0, 560, 270, CREAM, 18) + shape('M18 0H542Q560 0 560 18V58H0V18Q0 0 18 0Z', LIME) + type('sans', 'BOARDING PASS', 34, 22, 43, INK) + at(500, 14, arrow(32, INK)) +
       '<g transform="translate(92 164) scale(2)">' + face(p, i) + '</g>' +
-      txt(186, 92, 15, tag, 'NAME', 'start') + txt(186, 124, 31, INK, n, 'start', 250) + txt(186, 154, 15, tag, 'POSITION', 'start') + txt(186, 182, 24, INK, pos, 'start', 250) + txt(186, 212, 15, tag, 'FROM', 'start') + txt(186, 242, 25, INK, 'OMAHA', 'start') + txt(320, 212, 15, tag, 'TO', 'start') + txt(320, 242, 25, INK, 'SENT', 'start') +
+      txt(186, 92, 15, tag, 'NAME', 'start') + txt(186, 124, 31, INK, n, 'start', 250) + txt(186, 154, 15, tag, 'POSITION', 'start') + txt(186, 182, 24, INK, pos, 'start', 250) + txt(186, 212, 15, tag, 'FROM', 'start') + txt(186, 242, 25, INK, 'OMAHA', 'start') + txt(320, 212, 15, tag, 'TO', 'start') +
       line('M458 68V262', '#b9ad98', 4, ' stroke-dasharray="1 12"') + each(15, function (b) { return rect(482, 78 + b * 11.6, 56, [8, 4, 6, 3, 7][(b + i) % 5], INK); });
   }
   // People in groups that hold still long enough to read: a whole group glides in, stays, and makes way for the next.
@@ -173,12 +173,30 @@
     }
     return out;
   }
+  // Its own keyframes, like mv() in festive-year2.js.
+  var nMove = 0;
+  function move(css, secs, late, body, ease) { var id = 'fw' + (++nMove); return '<style>@keyframes ' + id + '{' + css + '}</style><g style="animation:' + id + ' ' + secs + 's ' + (ease || 'ease-in-out') + ' ' + late.toFixed(2) + 's both">' + body + '</g>'; }
+  // Tossed in like cards, stamped SENT, held still to read, then each one folds into a paper airplane and takes off.
   function passes(snap) {
-    var s = 1.06, W = 640, H = 306;
-    return stage(2 * H + 8, pages(T.mix(snap, 24), 6, 4, function (six, first) {
-      var rows = six.length > 3 ? 2 : 1;
-      return six.map(function (p, i) { var row = Math.floor(i / 3), inRow = Math.min(3, six.length - row * 3), x = (1920 - inRow * W) / 2 + i % 3 * W + (W - 560 * s) / 2; return at(x, 10 + (row + 2 - rows) * H, pass(p, first + i), s); }).join('');
-    }));
+    var s = 1.03, W = 640, H = 306, list = T.mix(snap, 18), n = Math.max(1, Math.min(3, Math.ceil(list.length / 6))), turn = (LEN - 1.2) / n, out = '';
+    var TILT = [-4, 3, -2.5, 3.5, -3, 4], FROM = [[-1500, 500, -200], [300, 900, 160], [1500, 400, 220], [-1400, 700, 180], [-200, 900, -170], [1500, 600, -210]];
+    var stampArt = '<g transform="rotate(-9)"><rect x="-68" y="-25" width="136" height="50" rx="7" fill="none" stroke="' + PINK + '" stroke-width="6"/>' + type('sans', 'SENT', 40, -wide('sans', 'SENT', 40, 40) / 2, 14, PINK, 40) + '</g>';
+    var plane = shape('M150-150L-110-40L-30 6Z', WHITE) + shape('M150-150L-30 6L4 86Z', '#d9dde6') + shape('M150-150L-30 6L-24 62L-4 26Z', '#aab1c0') + shape('M150-150L-110-40L-100-28L-38 4Z', LIME);
+    var trail = line('M-60 60L-190 190M-10 90L-110 190M-100 10L-200 110', 'rgba(255,255,255,.65)', 8, ' stroke-dasharray="34 22"');
+    for (var g = 0; g < n; g++) {
+      var six = list.slice(g * 6, g * 6 + 6), rows = six.length > 3 ? 2 : 1, t0 = 0.2 + g * turn, go = t0 + turn - 1.5;
+      out += six.map(function (p, i) {
+        var row = Math.floor(i / 3), inRow = Math.min(3, six.length - row * 3), cx = (1920 - inRow * W) / 2 + (i % 3 + 0.5) * W, cy = 14 + (row + 2 - rows + 0.5) * H, f = FROM[i], late = t0 + i * 0.16, off = go + (i * 5 % 6) * 0.13, tilt = TILT[(i + g) % 6];
+        var card = '<g transform="scale(' + s + ') translate(-280 -135)">' + pass(p, g * 6 + i) + at(388, 238, an('fyStampIn', 0.3, t0 + 1.75 + i * 0.17, stampArt, 'ease-in')) + '</g>';
+        var tossed = move('0%{transform:translate(' + f[0] + 'px,' + f[1] + 'px) rotate(' + f[2] + 'deg) scale(1.25)}72%{transform:translate(0,-10px) rotate(' + tilt * 1.8 + 'deg) scale(1.05)}88%{transform:translate(0,4px) rotate(' + tilt * 0.7 + 'deg) scale(.985)}100%{transform:translate(0,0) rotate(' + tilt + 'deg) scale(1)}', 0.85, late, card, 'ease-out');
+        // The thump of its own stamp, then the fold.
+        var thump = move('0%,100%{transform:scale(1)}40%{transform:translateY(7px) scale(.97)}', 0.26, t0 + 1.93 + i * 0.17, tossed);
+        var fold = show(move('0%{transform:scale(1)}30%{transform:scale(1.05,1)}100%{transform:scale(.24,.1) rotate(-45deg)}', 0.36, off, thump, 'ease-in'), late, off + 0.36);
+        var fly = show(move('0%{transform:translate(0,0) scale(.7) rotate(14deg)}22%{transform:translate(-46px,40px) scale(1.05) rotate(8deg)}100%{transform:translate(' + (2100 - cx * 0.4).toFixed(0) + 'px,' + (-1250 - row * 120) + 'px) scale(.8) rotate(-6deg)}', 1.15, off + 0.32, an('fyIn', 0.25, off + 0.6, trail) + plane, 'ease-in'), off + 0.32, off + 1.5);
+        return at(cx, cy, fold + fly);
+      }).join('');
+    }
+    return stage(2 * H + 28, out, true);
   }
 
   // ================= Love Church, all year =================
