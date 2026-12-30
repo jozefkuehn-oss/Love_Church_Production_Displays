@@ -74,7 +74,7 @@ if (!db.data.sunday2027Times) {
   sch.encounters = [
     { label: '8:00', start: '08:00', streamStart: '07:50', streamEnd: '09:15', preshowEnd: '07:59:30' },
     { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '10:45', preshowEnd: '09:29:30' },
-    { label: '11:00', start: '11:00', streamStart: '', streamEnd: '' },
+    { label: '11:00', start: '11:00', streamStart: '', streamEnd: '', preshowEnd: '10:59:30' },
   ];
   db.data.sunday2027Times = true;
   db.save();
@@ -92,6 +92,15 @@ if (!db.data.sunday2027Fix3) {
     }
   }
   db.data.sunday2027Fix3 = true;
+  db.save();
+}
+// The 11:00 runs a preshow on the screens though it isn't streamed yet (Jozef,
+// Dec 29, 2026: it will likely be streamed in Season 2). Added once.
+if (!db.data.preshowAt11) {
+  for (const e of (db.data.schedule && db.data.schedule.encounters) || []) {
+    if (e.start === '11:00' && !e.preshowEnd) e.preshowEnd = '10:59:30';
+  }
+  db.data.preshowAt11 = true;
   db.save();
 }
 // Song bank from the Broadcast Notes song repository (progression + feel).

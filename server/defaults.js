@@ -650,7 +650,7 @@ const dbDefaults = {
       // Resi's stream times: pre-roll 10 minutes before (from Jan 3, 2027). The 11:00 isn't live.
       { label: '8:00', start: '08:00', streamStart: '07:50', streamEnd: '09:15', preshowEnd: '07:59:30' },
       { label: '9:30', start: '09:30', streamStart: '09:20', streamEnd: '10:45', preshowEnd: '09:29:30' },
-      { label: '11:00', start: '11:00', streamStart: '', streamEnd: '' },
+      { label: '11:00', start: '11:00', streamStart: '', streamEnd: '', preshowEnd: '10:59:30' },
     ],
     positions: '08:15', // "Positions in" countdown (optional widget)
     // Displays set to Automatic switch to their Live layout this many minutes
