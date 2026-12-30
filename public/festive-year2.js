@@ -540,9 +540,9 @@
       at(80, 178, an('fyUp', 0.9, 1, type('awe', 'Communion', 190, 0, 0, PAPER, -20))) + at(80, 336, an('fyUp', 0.9, 1.5, type('awe', 'Sunday', 190, 0, 0, PAPER, -20))) + at(690, 330, an('fyIn', 1, 2.6, type('rom', 'Sunday, February 21', 54, 0, 0, PAPER, -30))));
   }
 
-  function allIn() {
+  function allIn(date) {
     var a = each(12, function (i) { var q = i / 12 * 6.283 + 0.26, x = Math.cos(q) * 1150, y = Math.sin(q) * 420; return at(960, 176, mv('0%{opacity:0;transform:translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)}20%{opacity:1}100%{opacity:0;transform:translate(' + (x * 0.1).toFixed(0) + 'px,' + (y * 0.1).toFixed(0) + 'px)}', 1.7, 0.8 + i % 4 * 0.35, '<g transform="rotate(' + (q * 57.3 + 180 + 45).toFixed(0) + ')">' + at(-45, -45, arrow(100, [CORAL, PINK, GOLD, PAPER][i % 4])) + '</g>', 'ease-in')); });
-    return stage(430, rect(0, 0, 1920, 430, INK) + rect(0, 0, 1920, 6, CORAL) + clip('fyAi', a, 0, 6, 1920, 424) + at(960, 220, an('fyStampIn', 0.45, 3, mid('awe', 'All-In', 260, 0, 0, CORAL, -20), 'ease-in')) + at(960, 326, an('fyUp', 0.7, 3.8, mid('awe', 'Leadership Night', 110, 0, 0, CREAM, -20))) + at(960, 396, an('fyIn', 0.8, 4.8, mid('rom', 'Thursday, February 25', 54, 0, 0, CREAM, -30))));
+    return stage(430, rect(0, 0, 1920, 430, INK) + rect(0, 0, 1920, 6, CORAL) + clip('fyAi', a, 0, 6, 1920, 424) + at(960, 220, an('fyStampIn', 0.45, 3, mid('awe', 'All-In', 260, 0, 0, CORAL, -20), 'ease-in')) + at(960, 326, an('fyUp', 0.7, 3.8, mid('awe', 'Leadership Night', 110, 0, 0, CREAM, -20))) + at(960, 396, an('fyIn', 0.8, 4.8, mid('rom', typeof date === 'string' ? date : 'Thursday, February 25', 54, 0, 0, CREAM, -30))));
   }
 
   function annualReport() {
@@ -558,6 +558,10 @@
     var notes = each(9, function (i) { return at(930 + (i * 97) % 380, 190, mv('0%{opacity:0;transform:translate(0,60px)}20%{opacity:1}100%{opacity:0;transform:translate(' + (i % 2 ? 60 : -30) + 'px,-190px)}', 3, 4 + i * 1.1, '<ellipse rx="19" ry="14" fill="' + [CORAL, GOLD, PINK][i % 3] + '" transform="rotate(-18)"/>' + line('M17-6V-76', [CORAL, GOLD, PINK][i % 3], 6), 'ease-out')); });
     return stage(560, rect(0, 0, 1920, 560, '#24424c') + rect(90, 20, 760, 560, '#7a4a28', 22) + rect(110, 38, 720, 560, '#8f5a33', 14) + at(400, 300, '<g style="animation:fxwheel 5s linear infinite">' + disc + '</g>') + at(742, 110, mv('0%,12%{transform:rotate(-24deg)}26%,100%{transform:rotate(6deg)}', 14, 0.6, armA)) + notes + at(940, 284, an('fyUp', 0.8, 2.6, type('awe', 'Heart & Soul', 170, 0, 0, PAPER, -20))) + at(944, 384, an('fyIn', 0.9, 3.6, type('awe', 'Good Friday Worship Night', 78, 0, 0, '#f6b7a1', -20))) + at(944, 470, an('fyIn', 0.9, 4.4, type('rom', 'Friday, March 26', 62, 0, 0, PAPER, -30))));
   }
+
+  // For festive-year3.js. revOn: a REV scene with another date.
+  Y.more2 = { mv: mv, mid: mid, fit: fit, clip: clip, names: names, heartArt: heartArt, star: star, burst: burst, flower: flower, say: say, allIn: allIn, scoreboard: scoreboard, skateboard: skateboard,
+    revOn: function (date, scene) { var was = REVD, h; REVD = date; h = scene(); REVD = was; return h; } };
 
   // Same order as YEAR2, then February, then EVENTS2 in server/festive.js. [scene, seconds, uses the team]
   Y.add([[passport, 16], [cityLights, 15], [doorsOpen, 14], [oneLights, 15], [rings, 16], [emptyChair, 15],

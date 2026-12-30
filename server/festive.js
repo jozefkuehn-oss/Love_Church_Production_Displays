@@ -59,8 +59,18 @@ const YEAR2 = [
 const MONTHS = {
   '01': { theme: 'Sent', scenes: [] }, // the Mission Mentality scenes
   '02': { theme: 'Love People', scenes: ['Love notes', 'Candy hearts', 'Paper hearts', 'Team valentines', 'Heart balloon', 'Heartbeat'] },
-  '03': { theme: 'He Is Risen', scenes: [] }, '04': { theme: 'New Life', scenes: [] }, '05': { theme: 'Surrounded', scenes: [] }, '06': { theme: 'Strength', scenes: [] },
-  '07': { theme: 'On the Road', scenes: [] }, '08': { theme: 'Get in the Game', scenes: [] }, '09': { theme: 'Self-Fed', scenes: [] }, '10': { theme: 'Harvest', scenes: [] }, '11': { theme: 'Grateful', scenes: [] },
+};
+// March to November, in the order of public/festive-year3.js.
+const MONTHS_MORE = {
+  '03': { theme: 'He Is Risen', scenes: ['Sunrise', 'Stone rolled away', 'Three crosses', 'Lilies', 'Hosanna', 'Friday, Saturday, Sunday'] },
+  '04': { theme: 'New Life', scenes: ['Seed to flower', 'April showers', 'Wildflowers', 'Butterfly', 'Rainbow', 'Planted here'] },
+  '05': { theme: 'Surrounded', scenes: ['Porch lights', 'Saved you a seat', 'Circle of faces', 'String lights', 'Group chat', 'Triple-braided cord'] },
+  '06': { theme: 'Strength', scenes: ['Workshop', 'Campfire', 'To the summit', 'Stronger together', 'Rooted', 'Iron sharpens iron'] },
+  '07': { theme: 'On the Road', scenes: ['Road trip', 'Postcards', 'Fireworks', '5S highway exits', 'Map route', 'Road cases'] },
+  '08': { theme: 'Get in the Game', scenes: ['Playbook', 'Stadium lights', 'Locker room', 'It’s good', 'Back to school', 'The wave'] },
+  '09': { theme: 'Self-Fed', scenes: ['Open Bible', 'S.O.A.P. notebook', 'Morning coffee', '66 books', 'Highlighter', 'Team mugs'] },
+  '10': { theme: 'Harvest', scenes: ['Wheat field', 'Falling leaves', 'Pumpkin patch', 'Pumpkin stack', 'Hayride', 'Apple basket'] },
+  '11': { theme: 'Grateful', scenes: ['Long table', 'Thank-you notes', 'Thankful jar', 'Turkey on comms', 'Give thanks', 'Pie to share'] },
 };
 // More events (dates: Planning Center and Creative's SZN 27.1 folders). `event`: more scenes for one above.
 const EVENTS2 = [
@@ -74,10 +84,27 @@ const EVENTS2 = [
   { name: 'Annual Report Sunday, Feb 28', until: '2027-02-28', day: '2027-02-28', scenes: ['Annual Report Sunday'], secs: 14 },
   { name: 'Heart & Soul, Mar 26', until: '2027-03-26', day: '2027-03-26', scenes: ['Heart & Soul vinyl'], secs: 15 },
 ];
+// After February, in the order of public/festive-year3.js. Dates: Creative's SZN 27.1 folders (Dec 2026); not in
+// Planning Center yet, so check them there before they start. Holidays (from the calendar) only play the week before.
+const EVENTS3 = [
+  { name: 'REV Baptism Night, Mar 10', until: '2027-03-10', day: '2027-03-10', scenes: ['REV Baptism Night pool', 'REV old life, new life'], secs: 15 },
+  { name: 'Baby Dedication Sunday, Mar 14', until: '2027-03-14', day: '2027-03-14', scenes: ['Baby Dedication Sunday'], secs: 14 },
+  { name: 'Palm Sunday, Mar 21', until: '2027-03-21', day: '2027-03-21', scenes: ['Palm Sunday'], secs: 14 },
+  { name: 'Easter Team Rally, Mar 25', until: '2027-03-25', day: '2027-03-25', scenes: ['Easter Team Rally'], secs: 14 },
+  { name: 'Easter Sunday, Mar 28', until: '2027-03-28', day: '2027-03-28', scenes: ['Easter sunrise', 'Easter stone rolled away', 'Easter lilies'], secs: 15 },
+  { name: 'REV Rally, Apr 7', until: '2027-04-07', day: '2027-04-07', scenes: ['REV scoreboard, April', 'REV skateboard drop, April'], secs: 15 },
+  { name: 'Next Steps Sunday, Apr 11', until: '2027-04-11', day: '2027-04-11', scenes: ['Next Steps Sunday'], secs: 14 },
+  { name: 'Next Gen Sunday, Apr 18', until: '2027-04-18', day: '2027-04-18', scenes: ['Next Gen Sunday'], secs: 14 },
+  { name: 'All-In Leadership Night, Apr 22', until: '2027-04-22', day: '2027-04-22', scenes: ['All-In Leadership Night, April'], secs: 14 },
+  { name: 'Mother’s Day, May 9', until: '2027-05-09', day: '2027-05-09', scenes: ['Mother’s Day'], secs: 14, weeks: 1 },
+  { name: 'Father’s Day, Jun 20', until: '2027-06-20', day: '2027-06-20', scenes: ['Father’s Day'], secs: 14, weeks: 1 },
+  { name: 'Fourth of July', until: '2027-07-04', day: '2027-07-04', scenes: ['Fourth of July'], secs: 15, weeks: 1 },
+  { name: 'Thanksgiving, Nov 25', until: '2027-11-25', day: '2027-11-25', scenes: ['Thanksgiving'], secs: 15, weeks: 1 },
+];
 const EVENT_WEEKS = 6; // Jozef, Dec 29, 2026
 for (const e of EVENTS) setFrom(e);
 function setFrom(e) {
-  e.from = new Date(Date.parse((e.starts || e.until) + 'T12:00:00Z') - EVENT_WEEKS * 7 * 86400e3).toISOString().slice(0, 10);
+  e.from = new Date(Date.parse((e.starts || e.until) + 'T12:00:00Z') - (e.weeks || EVENT_WEEKS) * 7 * 86400e3).toISOString().slice(0, 10);
 }
 const KIND = {}; // scene number -> kind
 const idOf = (list) => list.map((n) => NAMES.push(n) - 1);
@@ -91,6 +118,8 @@ for (const e of EVENTS2) {
   if (!e.event) { EVENTS.push({ ...e, ids }); setFrom(EVENTS[EVENTS.length - 1]); }
   else EVENTS.find((x) => x.name === e.event).ids.push(...ids);
 }
+for (const k of Object.keys(MONTHS_MORE).sort()) MONTHS[k] = { ...MONTHS_MORE[k], ids: idOf(MONTHS_MORE[k].scenes) };
+for (const e of EVENTS3) { EVENTS.push({ ...e, ids: idOf(e.scenes) }); setFrom(EVENTS[EVENTS.length - 1]); }
 const yearOf = (kind) => Object.keys(KIND).filter((id) => KIND[id] === kind).map(Number);
 const monthOf = (dateKey) => (MONTHS[String(dateKey).slice(5, 7)] || { ids: [] }).ids;
 const SCENES = NAMES.length;

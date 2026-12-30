@@ -176,19 +176,24 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   the joke scenes.
 - **Year-round animations** (Dec 29, 2026; Settings → **Screen animations**): outside the Christmas season the screens play
   `YEAR` + `YEAR2` + `MONTHS` + `EVENTS`/`EVENTS2` from `server/festive.js`; art in `public/festive-year.js` (YEAR, then EVENTS) and
-  `public/festive-year2.js` (YEAR2, months, EVENTS2), **same order**. Rotation: team, brand, creative, quirky, then this month's theme. Quirky ones stay out of Live. Never in Preshow.
+  `public/festive-year2.js` (YEAR2, February, EVENTS2) and
+  `public/festive-year3.js` (March–November, EVENTS3), **same order**. Rotation: team, brand, creative, quirky, then this month's theme. Quirky ones stay out of Live. Never in Preshow.
   - **Monthly themes** (Jozef approved the calendar in `MONTHS`; October includes pumpkins): a month's scenes only exist **in that month**, not even
-    under Play one now before it. February (Love People) is built; March (He Is Risen) through November are still to be drawn.
+    under Play one now before it. All built: February in festive-year2.js, March–November
+    (6 scenes each, `MONTHS_MORE`) in festive-year3.js. January uses the Mission Mentality scenes, December is Christmas.
   - **Hard rule (Jozef): no animation in Preshow, ever.** Pre-Encounter and Live only. Checked on the server and again on each screen.
   - **Event announcements**: all upcoming events play **back to back**, soonest first, timed so the last one ends as preshow starts
     (`snap.nextPreshowMs`), and every 10 minutes (`eventMinutes`) counted back from there, in Pre-Encounter and Live (`eventRun`).
     "N to preshow" warnings in the message bar don't stop a run (it sits above the bar); producer messages and mic changes do.
     Events get no extra turns on their day; an event with several scenes (REV) shows them all in the run that day.
   - **Special events** (Jozef): the date must be on the art, they may play up to and including the day, and **never after**
-    (`until`), starting **6 weeks out** (`EVENT_WEEKS`, Jozef). A changed date needs new art. Built through Feb 28 plus Heart & Soul Mar 26.
-    Next needed, by the date their 6 weeks start: REV Baptism Night Mar 10 (Jan 27), Baby Dedication Mar 14 (Jan 31), Palm Sunday Mar 21 (Feb 7),
-    Easter Team Rally Mar 25 (Feb 11), Easter Mar 28 (Feb 14). Dates: Planning Center first (Creative's dated SZN folders in Drive can be out of date: the fast moved
+    (`until`), starting **6 weeks out** (`EVENT_WEEKS`, Jozef). A changed date needs new art. Built through Apr 22 (`EVENTS3`).
+    March and April dates come from Creative's folders and were **not in Planning Center yet on Dec 29: check each there before it starts** (REV Baptism Night
+    Mar 10 starts Jan 27). Mother's Day, Father's Day, July 4 and Thanksgiving only play the week before (`weeks: 1`). Not built: LOL events (Jozef cut
+    Love Out Loud), Vision Sunday Nov 14 and later SZN dates.
+    Dates: Planning Center first (Creative's dated SZN folders in Drive can be out of date: the fast moved
     from 7 days, Jan 6-13, to 3 days, Jan 5-7, on Dec 27, and the folder names never changed).
+  - **Verses** on the art are NLT, word for word (checked Dec 29, 2026).
   - **Real places** (Jozef, Dec 29): City lights and Fader skyline show the real downtown Omaha (Fader skyline to one height scale); keep the Mutual of Omaha
     tower off to the side, never the focus. No WOODMEN lettering on that tower (Jozef, Dec 29); no building names in Fader skyline. Doors open shows the real LCES front (from photos) with the official sign logo (`logos.loveChurch`). Number charts write minor as `6m`.
   - **REV** uses REV's own art (`public/festive-img`: sneaker and Earth from their Good News Shoes set; crown and hand logos in festive-art.js). VALOR uses its own mark and lettering.
