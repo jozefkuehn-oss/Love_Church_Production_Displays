@@ -173,9 +173,14 @@
     }
     return out;
   }
-  // Its own keyframes, like mv() in festive-year2.js.
+  // Its own keyframes, like mv() in festive-year2.js, but on a <div>: a whole pass or plane is one picture the graphics
+  // chip moves, which stays smooth where moving parts inside one big drawing would not. px = 1/1920 of the screen's width.
   var nMove = 0;
-  function move(css, secs, late, body, ease) { var id = 'fw' + (++nMove); return '<style>@keyframes ' + id + '{' + css + '}</style><g style="animation:' + id + ' ' + secs + 's ' + (ease || 'ease-in-out') + ' ' + late.toFixed(2) + 's both">' + body + '</g>'; }
+  function vw(px) { return (px / 19.2).toFixed(3) + 'vw'; }
+  function move(css, secs, late, body, ease) { var id = 'fw' + (++nMove); return '<style>@keyframes ' + id + '{' + css.replace(/(-?[\d.]+)px/g, function (x, n) { return vw(n); }) + '}</style><div style="position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform;animation:' + id + ' ' + secs + 's ' + (ease || 'ease-in-out') + ' ' + late.toFixed(2) + 's both">' + body + '</div>'; }
+  function between(from, to, body) { return '<div style="position:absolute;left:0;top:0;animation:fxout .05s linear ' + to.toFixed(2) + 's both"><div style="animation:fxswap .05s linear ' + from.toFixed(2) + 's both">' + body + '</div></div>'; }
+  // A drawing w x h (its own units), centered on the spot, `s` times life size.
+  function sheet(x0, y0, w, h, s, body) { return '<div style="position:absolute;left:' + vw(x0 * s) + ';top:' + vw(y0 * s) + ';width:' + vw(w * s) + ';height:' + vw(h * s) + '"><svg viewBox="' + x0 + ' ' + y0 + ' ' + w + ' ' + h + '" style="display:block;width:100%;height:100%">' + body + '</svg></div>'; }
   // Tossed in like cards, stamped SENT, held still to read, then each one folds into a paper airplane and takes off.
   function passes(snap) {
     var s = 1.03, W = 640, H = 306, list = T.mix(snap, 18), n = Math.max(1, Math.min(3, Math.ceil(list.length / 6))), turn = (LEN - 1.2) / n, out = '';
@@ -187,16 +192,16 @@
       var six = list.slice(g * 6, g * 6 + 6), rows = six.length > 3 ? 2 : 1, t0 = 0.2 + g * turn, go = t0 + turn - 1.5;
       out += six.map(function (p, i) {
         var row = Math.floor(i / 3), inRow = Math.min(3, six.length - row * 3), cx = (1920 - inRow * W) / 2 + (i % 3 + 0.5) * W, cy = 14 + (row + 2 - rows + 0.5) * H, f = FROM[i], late = t0 + i * 0.16, off = go + (i * 5 % 6) * 0.13, tilt = TILT[(i + g) % 6];
-        var card = '<g transform="scale(' + s + ') translate(-280 -135)">' + pass(p, g * 6 + i) + at(388, 238, an('fyStampIn', 0.3, t0 + 1.75 + i * 0.17, stampArt, 'ease-in')) + '</g>';
+        var card = sheet(-300, -150, 600, 320, s, at(-280, -135, pass(p, g * 6 + i) + at(388, 238, an('fyStampIn', 0.3, t0 + 1.75 + i * 0.17, stampArt, 'ease-in'))));
         var tossed = move('0%{transform:translate(' + f[0] + 'px,' + f[1] + 'px) rotate(' + f[2] + 'deg) scale(1.25)}72%{transform:translate(0,-10px) rotate(' + tilt * 1.8 + 'deg) scale(1.05)}88%{transform:translate(0,4px) rotate(' + tilt * 0.7 + 'deg) scale(.985)}100%{transform:translate(0,0) rotate(' + tilt + 'deg) scale(1)}', 0.85, late, card, 'ease-out');
         // The thump of its own stamp, then the fold.
         var thump = move('0%,100%{transform:scale(1)}40%{transform:translateY(7px) scale(.97)}', 0.26, t0 + 1.93 + i * 0.17, tossed);
-        var fold = show(move('0%{transform:scale(1)}30%{transform:scale(1.05,1)}100%{transform:scale(.24,.1) rotate(-45deg)}', 0.36, off, thump, 'ease-in'), late, off + 0.36);
-        var fly = show(move('0%{transform:translate(0,0) scale(.7) rotate(14deg)}22%{transform:translate(-46px,40px) scale(1.05) rotate(8deg)}100%{transform:translate(' + (2100 - cx * 0.4).toFixed(0) + 'px,' + (-1250 - row * 120) + 'px) scale(.8) rotate(-6deg)}', 1.15, off + 0.32, an('fyIn', 0.25, off + 0.6, trail) + plane, 'ease-in'), off + 0.32, off + 1.5);
-        return at(cx, cy, fold + fly);
+        var fold = between(late, off + 0.36, move('0%{transform:scale(1)}30%{transform:scale(1.05,1)}100%{transform:scale(.24,.1) rotate(-45deg)}', 0.36, off, thump, 'ease-in'));
+        var fly = between(off + 0.32, off + 1.5, move('0%{transform:translate(0,0) scale(.7) rotate(14deg)}22%{transform:translate(-46px,40px) scale(1.05) rotate(8deg)}100%{transform:translate(' + (2100 - cx * 0.4).toFixed(0) + 'px,' + (-1250 - row * 120) + 'px) scale(.8) rotate(-6deg)}', 1.15, off + 0.32, sheet(-220, -170, 400, 390, 1, an('fyIn', 0.25, off + 0.6, trail) + plane), 'ease-in'));
+        return '<div style="position:absolute;left:' + vw(cx) + ';top:' + vw(cy) + '">' + fold + fly + '</div>';
       }).join('');
     }
-    return stage(2 * H + 28, out, true);
+    return '<div class="fy-stage" style="height:' + vw(2 * H + 28) + '">' + out + '</div>';
   }
 
   // ================= Love Church, all year =================
