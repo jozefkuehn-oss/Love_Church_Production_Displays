@@ -568,6 +568,5 @@
     [shotList, 16], [rackFocus, 13], [faderSky, 15], [beamsL, 14], [slideShuffle, 15], [chordChart, 15], [photoDevelops, 22, 1], [phoneReel, 24, 1], [runOfShow, 15], [rollers, 15],
     [lineup, 25, 1], [tradingCards, 24, 1], [missionControl, 24, 1], [arrivals, 25, 1], [puzzle, 21, 1],
     [sheepDirector, 15], [gaffRoll, 15], [forklift, 15], [micStand, 16], [haze, 15],
-    [loveNotes, 15], [candyHearts, 13], [paperHearts, 15], [valentines, 25, 1], [balloon, 15], [heartbeat, 14],
-    [radiantFlowers, 14], [baptismRipples, 14], [graffiti, 15], [scoreboard, 15], [skateboard, 15], [relationship, 14], [shieldWall, 15], [forged, 15], [communion, 14], [allIn, 14], [annualReport, 14], [vinyl, 15]]);
+    [loveNotes, 15], [candyHearts, 13], [paperHearts, 15], [valentines, 25, 1], [balloon, 15], [heartbeat, 14]].concat(Y.quick([[radiantFlowers, 14], [baptismRipples, 14], [graffiti, 15], [scoreboard, 15], [skateboard, 15], [relationship, 14], [shieldWall, 15], [forged, 15], [communion, 14], [allIn, 14], [annualReport, 14], [vinyl, 15]])));
 })();

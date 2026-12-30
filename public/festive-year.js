@@ -490,16 +490,22 @@
   // [scene, seconds, uses the team]
   function add(list) {
     list.forEach(function (d) {
-      var fn = function (snap, turn) { LEN = d[1]; if (d[2]) T.startAt(turn); return d[0](snap || {}); };
-      fn.ms = d[1] * 1000;
+      var fn = function (snap, turn) {
+        LEN = d[1]; if (d[2]) T.startAt(turn);
+        var html = d[0](snap || {});
+        return d[3] ? html.replace(/animation(-duration|-delay)?:[^;"}]+/g, function (a) { return a.replace(/(-?\d*\.?\d+)s\b/g, function (x, n) { return (n * d[3] / d[1]).toFixed(3) + 's'; }); }) : html;
+      };
+      fn.ms = (d[3] || d[1]) * 1000;
       F.scenes.push(fn);
     });
   }
+  // Event announcements run back to back, so they play quicker than they were drawn (Jozef, Dec 29, 2026):
+  // 10 seconds each, 18 with faces. Same seconds as EVENTS in server/festive.js.
+  function quick(list) { return list.map(function (d) { return [d[0], d[1], d[2], d[1] > 20 ? 18 : 10]; }); }
   // For festive-year2.js.
-  F.year = { an: an, loop: loop, show: show, pop: pop, word: word, adv: adv, wide: wide, type: type, stage: stage, arrow: arrow, edge: edge, across: across, txt: txt, swing: swing, hop: hop, drawn: drawn, face: face, headset: headset, glove: glove, sleeve: sleeve, shoe: shoe, person: person, job: job, isCrew: isCrew, logo: logo, badge: badge, words: words, awe: awe, sans: sans, mover: mover, revDate: revDate, img: img, shoeGuy: shoeGuy, earthGuy: earthGuy, strut: strut, L_UP: L_UP, L_OVER: L_OVER, add: add };
+  F.year = { an: an, loop: loop, show: show, pop: pop, word: word, adv: adv, wide: wide, type: type, stage: stage, arrow: arrow, edge: edge, across: across, txt: txt, swing: swing, hop: hop, drawn: drawn, face: face, headset: headset, glove: glove, sleeve: sleeve, shoe: shoe, person: person, job: job, isCrew: isCrew, logo: logo, badge: badge, words: words, awe: awe, sans: sans, mover: mover, revDate: revDate, img: img, shoeGuy: shoeGuy, earthGuy: earthGuy, strut: strut, L_UP: L_UP, L_OVER: L_OVER, add: add, quick: quick };
   // Same order as YEAR and EVENTS in server/festive.js, which decide when each one plays.
   add([[launch, 15], [paperPlane, 15], [globe, 15], [lcMark, 14], [missionMentality, 13], [howSent, 14], [ride, 22, 1], [passes, 26, 1], [moreToLife, 13], [godsBest, 14], [www, 14], [fiveS, 16], [thanks, 24, 1], [getTo, 13], [belong, 15], [heart, 22, 1], [essentials, 16], [gameplan, 16], [loveLove, 13], [prayer, 14], [reach, 15],
     [crewScene('worship'), 24, 1], [crewScene('broadcast'), 24, 1], [crewScene('production'), 24, 1], [crewScene('content'), 24, 1], [tally, 16], [soundcheck, 15], [spotlight, 15], [typo, 15], [photoWall, 24, 1], [stopwatch, 15], [build, 16], [credits, 26, 1],
-    [runaway, 14], [cable, 15], [coffee, 15], [sheepShot, 15], 
-    [prayerFasting, 15], [sending, 14], [radiant, 14], [baptism, 14], [leaders, 26, 1], [function () { return revDate(sneakers()); }, 15], [function () { return revDate(revLetters()); }, 15], [function () { return revDate(confetti()); }, 15]]);
+    [runaway, 14], [cable, 15], [coffee, 15], [sheepShot, 15]].concat(quick([[prayerFasting, 15], [sending, 14], [radiant, 14], [baptism, 14], [leaders, 26, 1], [function () { return revDate(sneakers()); }, 15], [function () { return revDate(revLetters()); }, 15], [function () { return revDate(confetti()); }, 15]])));
 })();

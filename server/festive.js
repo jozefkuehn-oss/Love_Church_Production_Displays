@@ -37,15 +37,15 @@ const YEAR = [
 // They play from EVENT_WEEKS before the event (its `starts` if it runs several days, else
 // `until`) through `until` (the event's day) and never after it.
 // All the ones that are on play back to back, every eventMinutes, ending as preshow starts. secs = how long its scene
-// runs (same as in public/festive-year.js).
+// runs (same as quick() in public/festive-year.js).
 // day: the date it has its own Encounter or event night; then it leads the rotation.
 const EVENTS = [
-  { name: 'Prayer & Fasting, Jan 5–7', starts: '2027-01-05', until: '2027-01-07', scenes: ['Prayer & Fasting'], secs: 15 },
-  { name: 'Sending Sunday, Jan 10', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'], secs: 14 },
-  { name: 'Radiant, Jan 14', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'], secs: 14 },
-  { name: 'Baptism Sunday, Jan 17', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'], secs: 14 },
-  { name: 'Leader Appreciation, Jan 21', until: '2027-01-21', day: '2027-01-21', scenes: ['Leader Appreciation'], secs: 26, faces: true },
-  { name: 'REV Rally, Jan 6', until: '2027-01-06', day: '2027-01-06', scenes: ['REV sneakers', 'REV RALLY letters', 'REV confetti'], secs: 15 },
+  { name: 'Prayer & Fasting, Jan 5–7', starts: '2027-01-05', until: '2027-01-07', scenes: ['Prayer & Fasting'], secs: 10 },
+  { name: 'Sending Sunday, Jan 10', until: '2027-01-10', day: '2027-01-10', scenes: ['Sending Sunday'], secs: 10 },
+  { name: 'Radiant, Jan 14', until: '2027-01-14', day: '2027-01-14', scenes: ['Radiant'], secs: 10 },
+  { name: 'Baptism Sunday, Jan 17', until: '2027-01-17', day: '2027-01-17', scenes: ['Baptism Sunday'], secs: 10 },
+  { name: 'Leader Appreciation, Jan 21', until: '2027-01-21', day: '2027-01-21', scenes: ['Leader Appreciation'], secs: 18, faces: true },
+  { name: 'REV Rally, Jan 6', until: '2027-01-06', day: '2027-01-06', scenes: ['REV sneakers', 'REV RALLY letters', 'REV confetti'], secs: 10 },
 ];
 // The second set, in the order of public/festive-year2.js.
 const YEAR2 = [
@@ -76,30 +76,30 @@ const MONTHS_MORE = {
 const EVENTS2 = [
   { event: 'Radiant, Jan 14', scenes: ['Radiant flowers'] },
   { event: 'Baptism Sunday, Jan 17', scenes: ['Baptism ripples'] },
-  { name: 'REV Rally, Feb 10', until: '2027-02-10', day: '2027-02-10', scenes: ['REV graffiti wall', 'REV scoreboard', 'REV skateboard drop'], secs: 15 },
-  { name: 'Relationship Sunday, Feb 14', until: '2027-02-14', day: '2027-02-14', scenes: ['Relationship Sunday'], secs: 14 },
-  { name: 'VALOR Night, Feb 18', until: '2027-02-18', day: '2027-02-18', scenes: ['VALOR shield wall', 'VALOR forged'], secs: 15 },
-  { name: 'Communion Sunday, Feb 21', until: '2027-02-21', day: '2027-02-21', scenes: ['Communion Sunday'], secs: 14 },
-  { name: 'All-In Leadership Night, Feb 25', until: '2027-02-25', day: '2027-02-25', scenes: ['All-In Leadership Night'], secs: 14 },
-  { name: 'Annual Report Sunday, Feb 28', until: '2027-02-28', day: '2027-02-28', scenes: ['Annual Report Sunday'], secs: 14 },
-  { name: 'Heart & Soul, Mar 26', until: '2027-03-26', day: '2027-03-26', scenes: ['Heart & Soul vinyl'], secs: 15 },
+  { name: 'REV Rally, Feb 10', until: '2027-02-10', day: '2027-02-10', scenes: ['REV graffiti wall', 'REV scoreboard', 'REV skateboard drop'], secs: 10 },
+  { name: 'Relationship Sunday, Feb 14', until: '2027-02-14', day: '2027-02-14', scenes: ['Relationship Sunday'], secs: 10 },
+  { name: 'VALOR Night, Feb 18', until: '2027-02-18', day: '2027-02-18', scenes: ['VALOR shield wall', 'VALOR forged'], secs: 10 },
+  { name: 'Communion Sunday, Feb 21', until: '2027-02-21', day: '2027-02-21', scenes: ['Communion Sunday'], secs: 10 },
+  { name: 'All-In Leadership Night, Feb 25', until: '2027-02-25', day: '2027-02-25', scenes: ['All-In Leadership Night'], secs: 10 },
+  { name: 'Annual Report Sunday, Feb 28', until: '2027-02-28', day: '2027-02-28', scenes: ['Annual Report Sunday'], secs: 10 },
+  { name: 'Heart & Soul, Mar 26', until: '2027-03-26', day: '2027-03-26', scenes: ['Heart & Soul vinyl'], secs: 10 },
 ];
 // After February, in the order of public/festive-year3.js. Dates: Creative's SZN 27.1 folders (Dec 2026); not in
 // Planning Center yet, so check them there before they start. Holidays (from the calendar) only play the week before.
 const EVENTS3 = [
-  { name: 'REV Baptism Night, Mar 10', until: '2027-03-10', day: '2027-03-10', scenes: ['REV Baptism Night pool', 'REV old life, new life'], secs: 15 },
-  { name: 'Baby Dedication Sunday, Mar 14', until: '2027-03-14', day: '2027-03-14', scenes: ['Baby Dedication Sunday'], secs: 14 },
-  { name: 'Palm Sunday, Mar 21', until: '2027-03-21', day: '2027-03-21', scenes: ['Palm Sunday'], secs: 14 },
-  { name: 'Easter Team Rally, Mar 25', until: '2027-03-25', day: '2027-03-25', scenes: ['Easter Team Rally'], secs: 14 },
-  { name: 'Easter Sunday, Mar 28', until: '2027-03-28', day: '2027-03-28', scenes: ['Easter sunrise', 'Easter stone rolled away', 'Easter lilies'], secs: 15 },
-  { name: 'REV Rally, Apr 7', until: '2027-04-07', day: '2027-04-07', scenes: ['REV scoreboard, April', 'REV skateboard drop, April'], secs: 15 },
-  { name: 'Next Steps Sunday, Apr 11', until: '2027-04-11', day: '2027-04-11', scenes: ['Next Steps Sunday'], secs: 14 },
-  { name: 'Next Gen Sunday, Apr 18', until: '2027-04-18', day: '2027-04-18', scenes: ['Next Gen Sunday'], secs: 14 },
-  { name: 'All-In Leadership Night, Apr 22', until: '2027-04-22', day: '2027-04-22', scenes: ['All-In Leadership Night, April'], secs: 14 },
-  { name: 'Mother’s Day, May 9', until: '2027-05-09', day: '2027-05-09', scenes: ['Mother’s Day'], secs: 14, weeks: 1 },
-  { name: 'Father’s Day, Jun 20', until: '2027-06-20', day: '2027-06-20', scenes: ['Father’s Day'], secs: 14, weeks: 1 },
-  { name: 'Fourth of July', until: '2027-07-04', day: '2027-07-04', scenes: ['Fourth of July'], secs: 15, weeks: 1 },
-  { name: 'Thanksgiving, Nov 25', until: '2027-11-25', day: '2027-11-25', scenes: ['Thanksgiving'], secs: 15, weeks: 1 },
+  { name: 'REV Baptism Night, Mar 10', until: '2027-03-10', day: '2027-03-10', scenes: ['REV Baptism Night pool', 'REV old life, new life'], secs: 10 },
+  { name: 'Baby Dedication Sunday, Mar 14', until: '2027-03-14', day: '2027-03-14', scenes: ['Baby Dedication Sunday'], secs: 10 },
+  { name: 'Palm Sunday, Mar 21', until: '2027-03-21', day: '2027-03-21', scenes: ['Palm Sunday'], secs: 10 },
+  { name: 'Easter Team Rally, Mar 25', until: '2027-03-25', day: '2027-03-25', scenes: ['Easter Team Rally'], secs: 10 },
+  { name: 'Easter Sunday, Mar 28', until: '2027-03-28', day: '2027-03-28', scenes: ['Easter sunrise', 'Easter stone rolled away', 'Easter lilies'], secs: 10 },
+  { name: 'REV Rally, Apr 7', until: '2027-04-07', day: '2027-04-07', scenes: ['REV scoreboard, April', 'REV skateboard drop, April'], secs: 10 },
+  { name: 'Next Steps Sunday, Apr 11', until: '2027-04-11', day: '2027-04-11', scenes: ['Next Steps Sunday'], secs: 10 },
+  { name: 'Next Gen Sunday, Apr 18', until: '2027-04-18', day: '2027-04-18', scenes: ['Next Gen Sunday'], secs: 10 },
+  { name: 'All-In Leadership Night, Apr 22', until: '2027-04-22', day: '2027-04-22', scenes: ['All-In Leadership Night, April'], secs: 10 },
+  { name: 'Mother’s Day, May 9', until: '2027-05-09', day: '2027-05-09', scenes: ['Mother’s Day'], secs: 10, weeks: 1 },
+  { name: 'Father’s Day, Jun 20', until: '2027-06-20', day: '2027-06-20', scenes: ['Father’s Day'], secs: 10, weeks: 1 },
+  { name: 'Fourth of July', until: '2027-07-04', day: '2027-07-04', scenes: ['Fourth of July'], secs: 10, weeks: 1 },
+  { name: 'Thanksgiving, Nov 25', until: '2027-11-25', day: '2027-11-25', scenes: ['Thanksgiving'], secs: 10, weeks: 1 },
 ];
 const EVENT_WEEKS = 6; // Jozef, Dec 29, 2026
 for (const e of EVENTS) setFrom(e);
@@ -207,7 +207,7 @@ function teamTime(night, snap, every, callMs) {
 // soonest first, timed so the last one ENDS just as preshow starts, and every
 // `eventMinutes` counted back from there. One scene each, always (Jozef, Dec 29, 2026),
 // also on the event's own day; an event with several takes turns from run to run.
-const EVENT_GAP_MS = 1000; // screens hear from the Mac once a second, so the next one starts right after
+const EVENT_GAP_MS = 0; // no pause: the next one slides in as the last one slides out (Jozef, Dec 29, 2026)
 const EVENT_END_MS = 1000; // the last one is off the screen this long before preshow
 const runLength = (list) => list.reduce((ms, e) => ms + e.secs * 1000 + EVENT_GAP_MS, -EVENT_GAP_MS);
 // The run that ends at `endMs`: [{ scene, from, to }] in clock time. It's settled when it

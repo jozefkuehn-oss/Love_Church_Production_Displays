@@ -360,10 +360,9 @@
     [playbook, 15], [stadium, 14], [lockers, 24, 1], [uprights, 14], [backToSchool, 14], [theWave, 15],
     [bibleOpens, 15], [soap, 16], [coffeeWord, 14], [sixtySix, 15], [highlighter, 15], [mugs, 24, 1],
     [wheat, 15], [leaves, 15], [patch, 14], [pumpkinStack, 16], [hayride, 25, 1], [apples, 14],
-    [function () { return longTable('Grateful'); }, 15], [thankNotes, 25, 1], [jar, 15], [turkey, 15], [giveThanks, 15], [pie, 15],
-    [revPool, 15], [revStory, 15], [babyDed, 14], [palmSunday, 14], [easterRally, 14],
+    [function () { return longTable('Grateful'); }, 15], [thankNotes, 25, 1], [jar, 15], [turkey, 15], [giveThanks, 15], [pie, 15]].concat(Y.quick([[revPool, 15], [revStory, 15], [babyDed, 14], [palmSunday, 14], [easterRally, 14],
     [function () { return sunrise('He Is Risen', 'Easter Sunday · March 28', 1); }, 15], [function () { return stone('He Is Risen', 'Easter Sunday · March 28', 1); }, 15], [easterLilies, 15],
     [function () { return Z.revOn('Wednesday, April 7', Z.scoreboard); }, 15], [function () { return Z.revOn('Wednesday, April 7', Z.skateboard); }, 15],
     [nextSteps, 14], [nextGen, 14], [function () { return Z.allIn('Thursday, April 22'); }, 14],
-    [mothers, 14], [fathers, 14], [fourth, 15], [function () { return longTable('Happy Thanksgiving', 'Thursday, November 25'); }, 15]]);
+    [mothers, 14], [fathers, 14], [fourth, 15], [function () { return longTable('Happy Thanksgiving', 'Thursday, November 25'); }, 15]])));
 })();
