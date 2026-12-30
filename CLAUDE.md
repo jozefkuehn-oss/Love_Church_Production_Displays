@@ -201,6 +201,7 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
     Use Creative's official logo files, never redraw them. In the L the up arrow is taller than the side arrow.
   - **Type**: Awesome Serif Bold Regular + Neue Haas, stored as finished phrases in `public/festive-art.js`. Jozef says logos and
     fonts are cleared for this (Dec 29). Still never add the font files to the repo. New wording needs the fonts from Jozef again.
+  - **Names must be readable** (Jozef, Dec 29): show people in groups that hold still (`pages()` in festive-year.js), never as a fast scrolling strip.
   - **Faces** include the Content team's video and photo positions (`people.content`, not the photo booth); no photo = initials.
   - Church appropriate only (no potty humor, nothing scary, no jokes about Jesus, Scripture, worship, prayer or baptism). Jozef cut: Serve One
     Sit One, the outreach boats, Love Out Loud, the team huddle. "The Gameplan is Simple." is about Self-Fed and studying the Bible, not ESSENTIALS.

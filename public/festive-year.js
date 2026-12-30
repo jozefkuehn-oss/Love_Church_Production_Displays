@@ -161,10 +161,24 @@
       txt(186, 92, 15, tag, 'NAME', 'start') + txt(186, 124, 31, INK, n, 'start', 250) + txt(186, 154, 15, tag, 'POSITION', 'start') + txt(186, 182, 24, INK, pos, 'start', 250) + txt(186, 212, 15, tag, 'FROM', 'start') + txt(186, 242, 25, INK, 'OMAHA', 'start') + txt(320, 212, 15, tag, 'TO', 'start') + txt(320, 242, 25, INK, 'SENT', 'start') +
       line('M458 68V262', '#b9ad98', 4, ' stroke-dasharray="1 12"') + each(15, function (b) { return rect(482, 78 + b * 11.6, 56, [8, 4, 6, 3, 7][(b + i) % 5], INK); });
   }
+  // People in groups that hold still long enough to read: a whole group glides in, stays, and makes way for the next.
+  // Only one or two things move at a time, which keeps it smooth on the TVs too.
+  function pages(list, per, most, draw) {
+    var n = Math.max(1, Math.min(most, Math.ceil(list.length / per))), each1 = (LEN - 1) / n, ease = 'cubic-bezier(.45,0,.2,1)';
+    var slide = function (from, to, late, body) { return '<g style="--a:' + from + 'px;--b:' + to + 'px;animation:fySlide 1.1s ' + ease + ' ' + late.toFixed(2) + 's both">' + body + '</g>'; };
+    var out = '';
+    for (var g = 0; g < n; g++) {
+      var t = 0.4 + g * each1, body = draw(list.slice(g * per, (g + 1) * per), g * per);
+      out += show(slide(1960, 0, t, g < n - 1 ? slide(0, -1960, t + each1, body) : body), g ? t : 0, g < n - 1 ? t + each1 + 1.2 : null);
+    }
+    return out;
+  }
   function passes(snap) {
-    var list = T.mix(snap, 54), two = list.length > 9, half = two ? Math.ceil(list.length / 2) : list.length, sc = two ? 0.86 : 1, step = 590 * sc;
-    var strip = function (l, y, back) { var w = Math.round(l.length * step); return '<g style="--a:' + (back ? -w : 1920) + 'px;--b:' + (back ? 1920 : -w) + 'px;animation:fySlide ' + (LEN - 1.2) + 's linear .5s both">' + l.map(function (p, i) { return at(i * step, y, '<g transform="rotate(' + (i % 2 ? 1.2 : -1.2) + ')">' + pass(p, i) + '</g>', sc); }).join('') + '</g>'; };
-    return stage(two ? 530 : 310, strip(list.slice(0, half), 16) + (two ? strip(list.slice(half), 276, true) : ''), true);
+    var s = 1.06, W = 640, H = 306;
+    return stage(2 * H + 8, pages(T.mix(snap, 24), 6, 4, function (six, first) {
+      var rows = six.length > 3 ? 2 : 1;
+      return six.map(function (p, i) { var row = Math.floor(i / 3), inRow = Math.min(3, six.length - row * 3), x = (1920 - inRow * W) / 2 + i % 3 * W + (W - 560 * s) / 2; return at(x, 10 + (row + 2 - rows) * H, pass(p, first + i), s); }).join('');
+    }));
   }
 
   // ================= Love Church, all year =================
@@ -312,11 +326,13 @@
   }
 
   function photoWall(snap) {
-    var list = T.mix(snap, 30), step = 236, w = list.length * step;
-    var strip = list.map(function (p, i) { var b = (p.name || 'You').split(' '), f = b.shift(), y = 52 + Math.sin(i * 1.1) * 10; return at(i * step + 118, y, '<g class="fx-sweep2" style="animation:fySwing ' + (1.5 + i % 3 * 0.3) + 's ease-in-out -' + (i % 5) * 0.4 + 's infinite alternate">' + rect(-98, 8, 196, 252, '#fbfaf5', 5) + rect(-84, 22, 168, 156, [PINK, '#2f6fae', LIME, SUN, '#6b4a86'][i % 5], 3) + at(0, 102, '<g transform="scale(1.75)">' + face(p, i) + '</g>') + txt(0, 209, 25, INK, f, 'middle', 180) + txt(0, 238, 25, INK, b.join(' '), 'middle', 180) + rect(-8, -14, 16, 38, '#c98f52', 3) + '</g>'); }).join('');
+    var list = T.mix(snap, 24), turns = Math.max(1, Math.min(4, Math.ceil(list.length / 6)));
+    var photo = function (p, i) { var b = (p.name || 'You').split(' '), f = b.shift(); return '<g transform="scale(1.32)"><g style="animation:fySwing ' + (2.2 + i % 3 * 0.3) + 's ease-in-out -' + (i % 5) * 0.4 + 's infinite alternate">' + rect(-98, 8, 196, 252, '#fbfaf5', 5) + rect(-84, 22, 168, 156, [PINK, '#2f6fae', LIME, SUN, '#6b4a86'][i % 5], 3) + at(0, 102, '<g transform="scale(1.75)">' + face(p, i) + '</g>') + txt(0, 209, 25, INK, f, 'middle', 180) + txt(0, 238, 25, INK, b.join(' '), 'middle', 180) + rect(-8, -14, 16, 38, '#c98f52', 3) + '</g></g>'; };
+    // Three on each side of the photographer.
+    var strip = pages(list, 6, 4, function (six, first) { return six.map(function (p, i) { return at([690, 1230, 415, 1505, 140, 1780][i], [58, 58, 54, 54, 48, 48][i], photo(p, first + i)); }).join(''); });
     var snapper = at(960, 560, '<g transform="scale(1.35)">' + person({}, 3, { shirt: PINK, arms: sleeve('M-26-98L-46-116L-20-134M26-98L46-116L20-134', PINK) }) + rect(-32, -160, 64, 40, BLACK, 7) + rect(-12, -168, 24, 10, BLACK, 3) + '<circle cy="-140" r="16" fill="#55555f" stroke="#c9ccd3" stroke-width="4"/>' + dot(0, -140, 8, '#2f5f92') + glove(-32, -136) + glove(32, -136) + '</g>');
-    var flash = [2.5, 6.5, 10.5, 14.5, 18.5].map(function (t) { return at(960, 330, '<g style="animation:fxpoofs .5s ease-out ' + t + 's both">' + shape('M0-150Q14-14 150 0Q14 14 0 150Q-14 14-150 0Q-14-14 0-150', WHITE) + '</g>'); }).join('');
-    return stage(560, line('M-20 44Q960 74 1940 44', '#d8c39a', 5) + '<g style="--a:1920px;--b:' + -w + 'px;animation:fySlide ' + (LEN - 1) + 's linear .4s both">' + strip + '</g>' + snapper + flash);
+    var flash = [0, 1, 2, 3].slice(0, turns).map(function (g) { var t = 1.7 + g * (LEN - 1) / turns; return at(960, 330, '<g style="animation:fxpoofs .5s ease-out ' + t + 's both">' + shape('M0-150Q14-14 150 0Q14 14 0 150Q-14 14-150 0Q-14-14 0-150', WHITE) + '</g>'); }).join('');
+    return stage(560, line('M-20 44Q960 74 1940 44', '#d8c39a', 5) + strip + snapper + flash);
   }
 
   function stopwatch() {
@@ -436,9 +452,10 @@
   }
 
   function leaders(snap) {
-    var list = T.mix(snap, 30), step = 300, w = list.length * step, cols = [SBLUE, SGREEN, LIME, SPINK];
-    var cards = list.map(function (p, i) { var b = (p.name || 'You').split(' '), f = b.shift(); return at(i * step, 210, '<g transform="translate(130 0) rotate(' + [-4, 3, -2, 5][i % 4] + ')">' + rect(-122, 0, 244, 300, cols[i % 4]) + at(0, 112, '<g transform="scale(2.1)">' + face(p, i) + '</g>') + txt(0, 232, 33, i % 4 === 3 ? INK : PAPER, f, 'middle', 224) + txt(0, 270, 33, i % 4 === 3 ? INK : PAPER, b.join(' '), 'middle', 224) + '</g>'); }).join('');
-    return stage(560, rect(0, 0, 1920, 560, CREAM) + at(80, 152, an('fyUp', 0.6, 0.9, type('awe', 'Thank You, Leaders', 152, 0, 0, INK, -20))) + at(1330, 88, an('fyIn', 0.8, 1.8, type('rom', 'All-In Leadership Night', 42, 0, 0, INK, -30))) + at(1330, 142, an('fyIn', 0.8, 2, type('rom', 'Thursday, January 21', 42, 0, 0, INK, -30))) + '<g style="--a:1920px;--b:' + -w + 'px;animation:fySlide ' + (LEN - 1.5) + 's linear 1s both">' + cards + '</g>');
+    var cols = [SBLUE, SGREEN, LIME, SPINK];
+    var card = function (p, i) { var b = (p.name || 'You').split(' '), f = b.shift(), c = i % 4 === 3 ? INK : PAPER; return '<g transform="rotate(' + [-3, 2, -2, 3][i % 4] + ')">' + rect(-138, 0, 276, 330, cols[i % 4]) + at(0, 124, '<g transform="scale(2.4)">' + face(p, i) + '</g>') + txt(0, 256, 38, c, f, 'middle', 252) + txt(0, 300, 38, c, b.join(' '), 'middle', 252) + '</g>'; };
+    return stage(560, rect(0, 0, 1920, 560, CREAM) + at(80, 152, an('fyUp', 0.6, 0.9, type('awe', 'Thank You, Leaders', 152, 0, 0, INK, -20))) + at(1330, 88, an('fyIn', 0.8, 1.8, type('rom', 'All-In Leadership Night', 42, 0, 0, INK, -30))) + at(1330, 142, an('fyIn', 0.8, 2, type('rom', 'Thursday, January 21', 42, 0, 0, INK, -30))) +
+      pages(T.mix(snap, 18), 6, 3, function (six, first) { return six.map(function (p, i) { return at(960 + (i - (six.length - 1) / 2) * 312, 204, card(p, first + i)); }).join(''); }));
   }
 
   // ================= REV Rally =================
