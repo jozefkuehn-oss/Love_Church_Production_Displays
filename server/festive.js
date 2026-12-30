@@ -205,8 +205,8 @@ function teamTime(night, snap, every, callMs) {
 }
 // Event announcements have their own clock: all the upcoming events play back to back,
 // soonest first, timed so the last one ENDS just as preshow starts, and every
-// `eventMinutes` counted back from there. One scene each; on its own day an event shows
-// all its scenes.
+// `eventMinutes` counted back from there. One scene each, always (Jozef, Dec 29, 2026),
+// also on the event's own day; an event with several takes turns from run to run.
 const EVENT_GAP_MS = 1000; // screens hear from the Mac once a second, so the next one starts right after
 const EVENT_END_MS = 1000; // the last one is off the screen this long before preshow
 const runLength = (list) => list.reduce((ms, e) => ms + e.secs * 1000 + EVENT_GAP_MS, -EVENT_GAP_MS);
@@ -217,7 +217,7 @@ function eventRun(night, endMs, everyMs, now, dateKey) {
   const key = 'e' + endMs;
   const list = EVENTS.filter((x) => eventOn(x, dateKey))
     .sort((a, b) => (a.until < b.until ? -1 : 1))
-    .flatMap((e) => (e.day === dateKey ? e.ids.map((id) => ({ secs: e.secs, id })) : [{ secs: e.secs, e }]));
+    .map((e) => ({ secs: e.secs, e }));
   const stop = endMs - EVENT_END_MS;
   while (list.length && runLength(list) > everyMs - EVENT_END_MS) list.pop();
   if (key in night.picks) return { run: night.picks[key], from: night.picks[key].length ? night.picks[key][0].from : stop };
@@ -227,7 +227,7 @@ function eventRun(night, endMs, everyMs, now, dateKey) {
   const run = list.map((x) => {
     const from = at;
     at += x.secs * 1000 + EVENT_GAP_MS;
-    return { scene: x.id == null ? draw(night, 'ev:' + x.e.name, x.e.ids) : x.id, from, to: from + x.secs * 1000 };
+    return { scene: draw(night, 'ev:' + x.e.name, x.e.ids), from, to: from + x.secs * 1000 };
   });
   remember(night, key, run);
   return { run, from: run.length ? run[0].from : stop, fresh: true };

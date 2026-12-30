@@ -185,7 +185,7 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   - **Event announcements**: all upcoming events play **back to back**, soonest first, timed so the last one ends as preshow starts
     (`snap.nextPreshowMs`), and every 10 minutes (`eventMinutes`) counted back from there, in Pre-Encounter and Live (`eventRun`).
     "N to preshow" warnings in the message bar don't stop a run (it sits above the bar); producer messages and mic changes do.
-    Events get no extra turns on their day; an event with several scenes (REV) shows them all in the run that day.
+    **One animation per event in each run, always** (Jozef, Dec 29), also on its own day; an event with several (REV, Easter) takes turns from run to run.
   - **Special events** (Jozef): the date must be on the art, they may play up to and including the day, and **never after**
     (`until`), starting **6 weeks out** (`EVENT_WEEKS`, Jozef). A changed date needs new art. Built through Apr 22 (`EVENTS3`).
     March and April dates come from Creative's folders and were **not in Planning Center yet on Dec 29: check each there before it starts** (REV Baptism Night
