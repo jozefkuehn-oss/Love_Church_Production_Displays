@@ -199,8 +199,7 @@
     B.forEach(function (q, i) {
       var w = q[2], h = q[1] * S, late = 1.2 + order.indexOf(i) * 0.42, rise = function (body) { return mv('from{transform:translateY(' + (h - 6).toFixed(0) + 'px)}78%{transform:translateY(-9px)}to{transform:translateY(0)}', 1.1, late, body, 'ease-out'); };
       strips += at(x, 0, an('fyFadeOut', 1, off, rect(w / 2 - 5, 50, 10, G - 54, '#08080a', 4) + each(10, function (n) { return line('M' + (w / 2 - 34) + ' ' + (62 + n * 42) + 'h20M' + (w / 2 + 14) + ' ' + (62 + n * 42) + 'h20', '#4a4a55', 3); }), 'linear') + '<clipPath id="fyFk' + i + '"><rect x="-8" y="-20" width="' + (w + 16) + '" height="' + (G + 20) + '"/></clipPath><g clip-path="url(#fyFk' + i + ')">' + rise(at(0, G - h, q[3](w, h) + an('fyIn', 0.9, off + 0.5 + i % 4 * 0.35, q[4](w, h)) + (q[5] ? an('fyIn', 0.6, off + 0.4, q[5](w)) : ''))) + '</g>' +
-        an('fyFadeOut', 0.7, off, rise(at(0, G - h, rect(w / 2 - 46, -10, 92, 34, i % 3 ? CREAM : CORAL, 8) + line('M' + (w / 2 - 38) + ' 7H' + (w / 2 + 38), INK, 4))), 'linear') +
-        an('fyFadeOut', 1, off, txt(w / 2, G + 29, 19, '#b9b9c2', q[0], 'middle', w + gap - 6), 'linear'));
+        an('fyFadeOut', 0.7, off, rise(at(0, G - h, rect(w / 2 - 46, -10, 92, 34, i % 3 ? CREAM : CORAL, 8) + line('M' + (w / 2 - 38) + ' 7H' + (w / 2 + 38), INK, 4))), 'linear'));
       x += w + gap;
     });
     // The Bob Kerrey bridge closes the scene, over the river.
