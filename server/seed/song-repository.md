@@ -391,3 +391,11 @@ aliases: [song bank, worship song repository, song bank for broadcast notes]
 ## Let The Church Sing
 - Progression (PCO: Tauren Wells, Key C, 96 tempo, 4/4): Needs progression
 - Feel: Needs feel
+
+## Trust In God
+- Progression (PCO: Elevation Worship, Key C, 74 tempo, 6/8): Needs progression
+- Feel: Needs feel
+
+## The Name Of Jesus
+- Progression (PCO: Red Worship, Key Fm, 78 tempo, 4/4): Needs progression
+- Feel: Needs feel

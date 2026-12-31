@@ -1,21 +1,22 @@
 # Song Pending List
-Updated 2026-12-26 14:38 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
+Updated 2026-12-31 14:38 Central. Fix songs in server/seed/song-repository.md (Song Workspace). This file is rebuilt automatically; don't edit it by hand.
 
 ## Coming up in the next 2 weeks
-- Sun Dec 27 · LCNO | Ezekiel — [Flow] Jesus At The Center: Feel doesn't start with a number tempo
-- Sun Dec 27 · LCNO | Ezekiel — Believe For It: needs progression; needs feel
-- Sun Dec 27 · LCNO | Ezekiel — But God: needs progression; needs feel; also Sun Jan 3
-- Sun Dec 27 · LCNO | Ezekiel — He Shall Be Praised: Feel doesn't start with a number tempo
-- Sun Dec 27 · LCNO | Ezekiel — Mighty Name Of Jesus: Feel doesn't start with a number tempo
 - Sun Jan 3 · ES | Sunday Encounters — AMAZING!: says "four-on-the-floor" (should be "steady kick-driven groove")
-- Sun Jan 3 · ES | Sunday Encounters — Let The Church Sing: needs progression; needs feel
+- Sun Jan 3 · ES | Sunday Encounters — Let The Church Sing: needs progression; needs feel; also Sun Jan 10
 - Sun Jan 3 · ES | Sunday Encounters — New Thing Coming (feat. Tiffany Hudson & Steven Furtick): needs progression; needs feel
 - Sun Jan 3 · ES | Sunday Encounters — Same God: needs progression; needs feel
+- Sun Jan 3 · LCNO | Ezekiel — Believe For It: needs progression; needs feel
+- Sun Jan 3 · LCNO | Ezekiel — But God: needs progression; needs feel; also Sun Jan 10
 - Wed Jan 6 · REV Rally — Wild Rushing Wind: Feel doesn't start with a number tempo
+- Sun Jan 10 · ES | Sunday Encounters — Praise You Now: needs feel
+- Sun Jan 10 · ES | Sunday Encounters — The Name Of Jesus: needs progression; needs feel
+- Sun Jan 10 · ES | Sunday Encounters — Trust In God: needs progression; needs feel
 
 ## Other incomplete songs
 - (Shortened) TAKEOVER: needs progression; needs feel
 - (Shortened) TAKEOVER PT. 2: needs progression; needs feel
+- [Flow] Jesus At The Center: Feel doesn't start with a number tempo
 - [Flow] The Blood: needs progression; needs feel
 - [Shortened] Jireh: needs progression; needs feel
 - [Shortened] Touch of Heaven: needs progression; needs feel
@@ -37,6 +38,7 @@ Updated 2026-12-26 14:38 Central. Fix songs in server/seed/song-repository.md (S
 - God I'm Just Grateful: Feel doesn't start with a number tempo
 - GOODBYE YESTERDAY: needs progression; needs feel
 - Goodness of God: Feel doesn't start with a number tempo
+- He Shall Be Praised: Feel doesn't start with a number tempo
 - Holy Forever (Live): needs progression; needs feel
 - How Awesome: Feel doesn't start with a number tempo
 - How Great Is Our God: needs progression; needs feel
@@ -48,12 +50,12 @@ Updated 2026-12-26 14:38 Central. Fix songs in server/seed/song-repository.md (S
 - Living Hope: Feel doesn't start with a number tempo
 - Marvelous: needs progression; needs feel
 - Midst (Live): needs feel
+- Mighty Name Of Jesus: Feel doesn't start with a number tempo
 - Move Your Heart: needs progression; needs feel
 - No Body: Feel doesn't start with a number tempo
 - No One Like The Lord (Live): needs progression; needs feel
 - No One Like The Lord / What A Beautiful Name: Feel doesn't start with a number tempo
 - Praise: Feel doesn't start with a number tempo
-- Praise You Now: needs feel
 - Reckless Love - Tag: needs progression; needs feel
 - Room: needs progression; needs feel
 - Shout to the Lord: Feel doesn't start with a number tempo
