@@ -247,10 +247,9 @@ function pickYear(night, turn, live, faces, month, off = []) {
   const key = (live ? 'l' : 'y') + turn;
   if (key in night.picks) return night.picks[key];
   const on = (c) => !off.includes(c);
-  const mission = (id) => id < YEAR_FIRST + MISSION;
   const bags = {
     yTeam: on('team') && faces ? yearOf('team') : [],
-    yBrand: yearOf('brand').filter((id) => on(mission(id) ? 'mission' : 'love')),
+    yBrand: yearOf('brand').filter((id) => on(catOf(id))),
     yCreative: on('creative') ? yearOf('creative') : [],
     yQuirky: on('quirky') && !live ? yearOf('quirky') : [],
     yMonth: on('month') ? month : [],
@@ -359,20 +358,32 @@ function lastsMs(id) {
   const e = EVENTS.find((x) => x.ids.includes(id));
   return e ? e.secs * 1000 : TEAM_ALL.includes(id) || KIND[id] === 'team' ? TEAM_MS : 16e3;
 }
+const catOf = (id) => (KIND[id] !== 'brand' ? KIND[id] : id < YEAR_FIRST + MISSION ? 'mission' : 'love');
 // For the Animations page: every animation that can play now, by kind. Events that are over, the other months
 // and Christmas outside December are left out (all: previews only).
 function groups(dateKey, all) {
   const list = (from, n) => range(n).map((i) => ({ id: from + i, name: NAMES[from + i] }));
-  const year = (cat, title, a, b, c, d) => ({ cat, title, items: [...list(YEAR_FIRST + a, b - a), ...(d ? list(YEAR2_FIRST + c, d - c) : [])] });
+  // Listed under the switch that controls it: one with the team's faces is always under Team faces.
+  const kinds = () => [['mission', 'Mission Mentality'], ['love', 'Love Church'], ['creative', 'Creative departments'], ['team', 'Team faces'], ['quirky', 'Quirky']]
+    .map(([cat, title]) => ({ cat, title, items: Object.keys(KIND).map(Number).filter((id) => catOf(id) === cat).map((id) => ({ id, name: NAMES[id] })) }));
   const month = (k) => `${new Date(2027, k - 1, 1).toLocaleString('en-US', { month: 'long' })}: ${MONTHS[k].theme}`;
   return [
     ...EVENTS.filter((e) => dateKey <= e.until).sort((x, y) => (x.until < y.until ? -1 : 1)).map((e) => ({ cat: 'events', title: e.name, from: e.from, until: e.until, on: eventOn(e, dateKey), items: e.ids.map((id) => ({ id, name: NAMES[id] })) })),
-    year('mission', 'Mission Mentality', 0, MISSION), year('love', 'Love Church', MISSION, 21, 0, 6), year('creative', 'Creative departments', 21, 33, 6, 16), year('team', 'Team faces', 0, 0, 16, 21), year('quirky', 'Quirky', 33, YEAR.length, 21, YEAR2.length),
+...kinds(),
     ...Object.keys(MONTHS).filter((k) => MONTHS[k].ids.length && (all || k === dateKey.slice(5, 7))).sort().map((k) => ({ cat: 'month', title: month(k), items: MONTHS[k].ids.map((id) => ({ id, name: NAMES[id] })) })),
     ...(all || isDecember(dateKey) ? [{ cat: 'christmas', title: 'Christmas', items: list(0, YEAR_FIRST) }] : []),
   ];
 }
+// The next month with its own animations: { month: 'February', theme: 'Love People' }
+function nextTheme(dateKey) {
+  const m = Number(String(dateKey).slice(5, 7));
+  for (let i = 1; i <= 12; i++) {
+    const k = ((m - 1 + i) % 12) + 1, t = MONTHS[String(k).padStart(2, '0')];
+    if (t && t.ids.length) return { month: new Date(2027, k - 1, 1).toLocaleString('en-US', { month: 'long' }), theme: t.theme };
+  }
+  return null;
+}
 // "Love People", or '' for a month without its own animations.
 const monthTheme = (dateKey) => { const m = MONTHS[String(dateKey).slice(5, 7)]; return m && m.ids.length ? m.theme : ''; };
 
-module.exports = { wrongMonth, MONTHS, YEAR2, YEAR, YEAR_FIRST, EVENTS, isOver, groups, DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean, lastsMs, monthTheme, isDecember, TEST_MS, runMs: (dateKey) => runLength(EVENTS.filter((e) => eventOn(e, dateKey))) };
+module.exports = { wrongMonth, MONTHS, YEAR2, YEAR, YEAR_FIRST, EVENTS, isOver, groups, DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean, lastsMs, nextTheme, monthTheme, isDecember, TEST_MS, runMs: (dateKey) => runLength(EVENTS.filter((e) => eventOn(e, dateKey))) };

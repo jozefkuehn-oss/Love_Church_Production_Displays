@@ -1037,7 +1037,7 @@ app.post('/api/festive/test', auth.requireAdmin, (req, res) => {
 // Everything the Animations page shows.
 app.get('/api/festive', auth.requireAdmin, (req, res) => {
   const snap = engine.snapshot();
-  ok(res, { settings: festive.clean(config.data.festive), groups: festive.groups(todayKey()), theme: festive.monthTheme(todayKey()), december: festive.isDecember(todayKey()), people: snap.people || {}, status: festiveStatus(snap) });
+  ok(res, { settings: festive.clean(config.data.festive), groups: festive.groups(todayKey()), theme: festive.monthTheme(todayKey()), nextTheme: festive.nextTheme(todayKey()), december: festive.isDecember(todayKey()), people: snap.people || {}, status: festiveStatus(snap) });
 });
 app.get('/api/festive/status', auth.requireAdmin, (req, res) => ok(res, festiveStatus(engine.snapshot())));
 app.post('/api/festive/stop', auth.requireAdmin, (req, res) => {

@@ -2321,7 +2321,7 @@
     let d = await api('/api/festive');
     let s = d.settings;
     let pick = null; // the animation in the little screen
-    let cat = d.groups.some((g) => g.cat === 'events' && g.on) ? 'events' : 'mission';
+    let cat = 'love';
     let ready = false;
     const by = (c) => d.groups.filter((g) => g.cat === c);
     const count = (c) => by(c).reduce((n, g) => n + g.items.length, 0);
@@ -2329,16 +2329,17 @@
     const day = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
     const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
     const airing = by('events').filter((g) => g.on);
-    const CAT = { events: 'Events', mission: 'Mission Mentality', love: 'Love Church', creative: 'Creative departments', team: 'Team faces', quirky: 'Quirky', month: d.theme || 'This month', christmas: 'Christmas' };
+    const CAT = { love: 'Love Church', mission: 'Mission Mentality', team: 'Team faces', creative: 'Creative departments', quirky: 'Quirky', month: 'Monthly theme', events: 'Events', christmas: 'Christmas' };
     const sw = (id, v, label) => `<label class="sw" aria-label="${esc(label)}"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}><span></span></label>`;
+    // Jozef's order (Jan 2, 2027): the everyday ones on top, months and events below.
     const ROWS = [
-      ['events', `${airing.length} coming up. They play one after another, ending right as Preshow starts.`],
-      ['mission', 'This year’s theme. Plays all year.'],
       ['love', 'Who we are and what we say.'],
-      ['creative', 'Broadcast, audio, lighting, worship and the rest of Creative.'],
+      ['mission', 'This year’s theme. Plays all year.'],
       ['team', 'The people serving today, with their photos.'],
+      ['creative', 'Broadcast, audio, lighting, worship and the rest of Creative.'],
       ['quirky', 'The sheep, the forklift, the haze machine…'],
-      ...(d.theme ? [['month', 'This month’s theme. It changes by itself on the 1st.']] : []),
+      ['month', `${d.theme ? `This month: ${d.theme}. ` : ''}${d.nextTheme ? `Next: ${d.nextTheme.theme}, starting ${d.nextTheme.month} 1.` : ''}`],
+      ['events', `${airing.length} coming up. They play one after another, ending right as Preshow starts.`],
       ...(d.december ? [['christmas', 'December only. The regular ones take over on January 1.']] : []),
     ];
     const pills = (name, list, v, unit) => `<div class="chips">${[...new Set([...list, v])].sort((a, b) => a - b).map((n) => `<button class="chip ${n === v ? 'on' : ''}" data-${name}="${n}">${n} ${unit}</button>`).join('')}</div>`;
@@ -2348,7 +2349,7 @@
       <div class="fx-cols">
         <div class="card"><h2 style="margin:0">What plays</h2>
           <p class="dim" style="margin:0">Before and during an Encounter. Never in Preshow.</p>
-          <div>${ROWS.map(([id, text]) => `<div class="fx-row"><div class="grow"><b>${esc(CAT[id])}</b><div class="dim">${esc(text)}</div></div>${sw('fx_' + id, on(id), CAT[id])}</div>${id === 'quirky' ? `<div class="fx-row sub" data-sub="quirky"><div class="grow">Also during the Encounter<div class="dim">Off: only before it starts.</div></div>${sw('fx_ql', s.quirkyInLive, 'Quirky ones during the Encounter')}</div>` : ''}${id === 'christmas' ? `<div class="fx-row sub" data-sub="christmas"><div class="grow">Silly ones and team elves during the Encounter</div>${sw('fx_sl', s.sillyInLive, 'Silly Christmas ones during the Encounter')}</div>` : ''}`).join('')}</div>
+          <div>${ROWS.map(([id, text]) => `${id === 'month' ? '<h3 class="fx-h">Months and events</h3>' : ''}<div class="fx-row"><div class="grow"><b>${esc(CAT[id])}</b><div class="dim">${esc(text)}</div></div>${sw('fx_' + id, on(id), CAT[id])}</div>${id === 'quirky' ? `<div class="fx-row sub" data-sub="quirky"><div class="grow">Also during the Encounter<div class="dim">Off: only before it starts.</div></div>${sw('fx_ql', s.quirkyInLive, 'Quirky ones during the Encounter')}</div>` : ''}${id === 'christmas' ? `<div class="fx-row sub" data-sub="christmas"><div class="grow">Silly ones and team elves during the Encounter</div>${sw('fx_sl', s.sillyInLive, 'Silly Christmas ones during the Encounter')}</div>` : ''}`).join('')}</div>
           ${d.december ? '' : '<p class="dim" style="margin:0">Christmas comes back by itself on December 1.</p>'}</div>
         <div class="card"><h2 style="margin:0">How often</h2>
           <div><b>One animation every</b>${pills('every', [1, 2, 3, 5, 10], s.everyMinutes, 'min')}</div>

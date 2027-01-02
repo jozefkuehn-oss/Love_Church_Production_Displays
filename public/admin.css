@@ -213,7 +213,8 @@ details summary { cursor: pointer; color: var(--muted); font-weight: 600; paddin
 .fx-now .row { gap: 14px; }
 .fx-cols { display: grid; gap: 14px; margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
 .fx-row { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); }
-.fx-row:first-child { border-top: 0; }
+.fx-row:first-child, .fx-h + .fx-row { border-top: 0; }
+.fx-h { margin: 12px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); }
 .fx-row.sub { padding-left: 18px; border-top: 0; padding-top: 0; font-size: 15px; }
 .fx-row[hidden] { display: none; }
 .fx-cols .chips { margin-top: 8px; }
