@@ -329,7 +329,7 @@ function makeEngine({ config, db, clock, log }) {
     if (cfg().sampleMode) return [];
     if (!sch && Math.abs(now - attCache.at) < 5000) return attCache.list;
     const last = parts(now + 7 * 86400e3, cfg().timezone).dateKey;
-    const got = attention({ days: daysAhead(sch, now).filter((x) => x.date <= last), songs: d().songs, songKey, hidden: d().attentionHidden, pcoError: planError });
+    const got = attention({ days: daysAhead(sch, now).filter((x) => x.date <= last), songs: d().songs, songKey, hidden: d().attentionHidden, off: (sch || d().schedule || {}).attentionOff, pcoError: planError });
     if (!sch) attCache = { at: now, list: got };
     return got;
   }
@@ -1083,7 +1083,7 @@ function makeEngine({ config, db, clock, log }) {
       recording: rec ? { label: rec.label } : null,
       isLive: !!liveEnc,
       isPreshow: !!preshowEnc,
-      attention: needsAttention(null, stampNow).filter((x) => !x.hidden),
+      attention: needsAttention(null, stampNow).filter((x) => !x.hidden && !x.off),
       ranLong: liveEnc ? Math.round(liveEnc.longMs / 60e3) : 0,
       // When the next preshow begins. An event night without one: 5 minutes before the start.
       // The event announcements are timed to end right then (server/festive.js).

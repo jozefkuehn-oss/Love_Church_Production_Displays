@@ -274,7 +274,8 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
   display.html): yellow bar on top, dashboard shrinks under it. Only profile `broadcast`, only Pre-Encounter and
   Midweek, never Preshow or Live. Next 7 days: PCO not connecting, unconfirmed Resi estimates, unknown Encounter,
   streamed without a preshow, start different from PCO; today/tomorrow: message notes missing, songs without a
-  progression or feel. "Ignore" on the Schedule page hides one. Off in sample mode.
+  progression or feel. "Ignore" on the Schedule page hides one; Schedule → More settings turns whole kinds off for the banner
+  (`schedule.attentionOff`, kinds in `ATTENTION_KINDS`), and the Schedule page still lists them. Off in sample mode.
 - **"+5 minutes"** (Live tab, while Live): keeps the screens Live longer for that Encounter (`db.runLong`).
 - **Timing (Nov 15, 2026):** screens get the Mac's time (Mac clock checked: correct, network
   time on). Pushes are lined up to the second (`schedulePush`), screens skip stale snapshots, and

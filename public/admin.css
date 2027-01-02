@@ -199,3 +199,4 @@ details summary { cursor: pointer; color: var(--muted); font-weight: 600; paddin
   .sc-seg button { padding: 12px 8px; font-size: 14px; }
   .line > b { flex: 0 0 100%; }
 }
+.sc-kind { display: flex; flex-direction: row; align-items: center; gap: 12px; color: var(--text); font-size: 15px; cursor: pointer; }

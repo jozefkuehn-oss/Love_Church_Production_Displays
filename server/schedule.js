@@ -80,13 +80,17 @@ function dayRows({ schedule, date, times, typeId, isEvent }) {
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const missing = (v) => !String(v || '').trim() || /^needs?\b/i.test(String(v).trim());
 
+// The kinds of reminder. Schedule → More settings picks which ones show on
+// Broadcast Top (schedule.attentionOff); the Schedule page always lists them all.
+const ATTENTION_KINDS = ['stream', 'unknown', 'preshow', 'start', 'notes', 'songs', 'pco'];
+
 // days: [{ date, name, when, rows, times, isEvent, plan, notes(label) }], soonest
 // first; `plan` only for the plan that is loaded. soon = today or tomorrow.
-function attention({ days, songs, songKey, hidden, pcoError }) {
+function attention({ days, songs, songKey, hidden, off, pcoError }) {
   const out = [];
   const add = (day, kind, text, where) => {
     const key = `${day ? day.date : ''}|${kind}`;
-    out.push({ key, date: day ? day.date : '', when: day ? `${day.when} · ${day.name}` : '', text, where, hidden: !!(hidden || {})[key] });
+    out.push({ key, date: day ? day.date : '', when: day ? `${day.when} · ${day.name}` : '', text, where, hidden: !!(hidden || {})[key], off: !!(off || {})[kind.split(':')[0]] });
   };
   if (pcoError) add(null, 'pco', 'Planning Center isn’t connecting, so times may be old.', 'Settings');
   for (const day of days) {
@@ -117,4 +121,4 @@ function attention({ days, songs, songKey, hidden, pcoError }) {
   return out;
 }
 
-module.exports = { dayRows, attention, presetsOf, EVENT_PRESETS, usualPreshowEnd, plus, toMin, nameOf };
+module.exports = { dayRows, attention, ATTENTION_KINDS, presetsOf, EVENT_PRESETS, usualPreshowEnd, plus, toMin, nameOf };

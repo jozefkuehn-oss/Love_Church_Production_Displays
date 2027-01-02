@@ -1677,7 +1677,7 @@
       return `${x ? `<div class="row sp"><strong>Next up: ${esc(x.when)} · ${esc(x.name)}</strong>${att.filter((q) => !q.hidden).length ? '' : '<span class="sc-ok">Nothing needed</span>'}</div>
         <p class="dim" style="margin:4px 0 10px">What the screens will do. ${x.times && !x.override ? 'Start times come from Planning Center.' : x.override ? 'You changed this date.' : 'Not in Planning Center yet.'}</p>
         ${x.rows.map((r) => `<div class="nx"><b>${esc(r.label)}</b>${cell('Stream', r.streamStart ? `${tod(r.streamStart)}<br>to ${tod(r.streamEnd)}${r.guessed ? '<br><span class="sc-warn">estimate</span>' : ''}` : '<span class="sc-off">Not streamed</span>')}${cell('Preshow', r.preshowEnd ? `${tod(sec(r.preshowEnd) - lenOf(r))}<br>to ${tod(r.preshowEnd)}` : '<span class="sc-off">None</span>')}${cell('Live', tod(r.start))}</div>`).join('')}` : '<p class="dim" style="margin:0">Waiting for Planning Center.</p>'}
-        ${att.map((q) => `<div class="sc-note ${q.hidden ? 'hid' : ''}"><span>${q.when ? `<b>${esc(q.when)}</b><br>` : ''}${esc(q.text)}</span><button class="small ghost" data-hide="${esc(q.key)}" data-on="${q.hidden ? '' : 1}">${q.hidden ? 'Show again' : 'Ignore'}</button></div>`).join('')}`;
+        ${att.map((q) => `<div class="sc-note ${q.hidden ? 'hid' : ''}"><span>${q.when ? `<b>${esc(q.when)}</b><br>` : ''}${esc(q.text)}${q.off && !q.hidden ? '<br><span class="dim">Not shown on Broadcast Top</span>' : ''}</span><button class="small ghost" data-hide="${esc(q.key)}" data-on="${q.hidden ? '' : 1}">${q.hidden ? 'Show again' : 'Ignore'}</button></div>`).join('')}`;
     };
     function wireNext() {
       $$('[data-hide]').forEach((b) => (b.onclick = async () => {
@@ -1726,7 +1726,18 @@
         }).join('') || '<p class="dim">Nothing in the next 60 days.</p>'}
         ${past.length ? `<details><summary>Past dates (${past.length})</summary>${past.map((d) => `<div class="row sp" style="padding:10px 0;border-top:1px solid var(--line)"><span>${day(d)} · ${s.overrides[d].name ? esc(s.overrides[d].name) + ' · ' : ''}${s.overrides[d].encounters.map((e) => esc(e.label)).join(', ')}</span><button class="small danger" data-back="${d}">Remove</button></div>`).join('')}</details>` : ''}`;
     };
-    const more = () => `<div class="card"><h3 style="margin:0">Preshow</h3><div class="grid2"><label>Usual length (m:ss)<input data-g="preshowSeconds" value="${mss(std())}"></label><label>Sunday screens go to Preshow (minutes before the start)<input type="number" min="0" max="60" data-g="preshowLeadMinutes" value="${esc(s.preshowLeadMinutes ?? 5)}"></label></div></div>
+    // What the yellow message on Broadcast Top may show (server/schedule.js ATTENTION_KINDS).
+    const KINDS = [
+      ['stream', 'Resi times to check', 'The screens are using an estimate'],
+      ['start', 'Start times that don’t match', 'Planning Center and the Schedule disagree'],
+      ['unknown', 'A new Encounter', 'The app doesn’t know if it’s streamed'],
+      ['preshow', 'Streamed without a preshow', ''],
+      ['notes', 'Message notes missing', 'The day before and the day of'],
+      ['songs', 'Songs missing a progression or feel', 'The day before and the day of'],
+      ['pco', 'Planning Center not connecting', 'Times may be old'],
+    ];
+    const more = () => `<div class="card"><h3 style="margin:0">“Needs you” on Broadcast Top</h3><p class="dim" style="margin:0">Pick what the yellow message can show. Anything turned off is still listed at the top of this page.</p>${KINDS.map(([k, t, d]) => `<label class="sc-kind"><input type="checkbox" class="sw" data-kind="${k}" ${(s.attentionOff || {})[k] ? '' : 'checked'}><span>${t}${d ? `<br><span class="dim">${d}</span>` : ''}</span></label>`).join('')}</div>
+      <div class="card" style="margin-top:12px"><h3 style="margin:0">Preshow</h3><div class="grid2"><label>Usual length (m:ss)<input data-g="preshowSeconds" value="${mss(std())}"></label><label>Sunday screens go to Preshow (minutes before the start)<input type="number" min="0" max="60" data-g="preshowLeadMinutes" value="${esc(s.preshowLeadMinutes ?? 5)}"></label></div></div>
       <div class="card" style="margin-top:12px"><h3 style="margin:0">Team</h3><div class="grid2"><label>Positions (huddle countdown)<input type="time" data-g="positions" value="${esc(s.positions || '')}"></label><label>Band to stage (minutes before the start)<input type="number" min="0" data-g="bandToStageMinutes" value="${esc(s.bandToStageMinutes ?? 4)}"></label></div></div>
       <div class="card" style="margin-top:12px"><h3 style="margin:0">After the Encounter</h3><div class="grid2"><label>Back to Pre-Encounter (minutes after it ends)<input type="number" min="0" max="60" data-g="liveTailMinutes" value="${esc(s.liveTailMinutes ?? 5)}"></label></div></div>`;
     function draw() {
@@ -1781,6 +1792,7 @@
         else s[g] = Math.max(0, Math.min(60, Number(el.value) || 0));
         changed();
       }));
+      $$('[data-kind]').forEach((el) => (el.onchange = () => { s.attentionOff = { ...(s.attentionOff || {}) }; if (el.checked) delete s.attentionOff[el.dataset.kind]; else s.attentionOff[el.dataset.kind] = true; changed(); }));
       $$('[data-del]').forEach((b) => (b.onclick = () => { const [l, i] = at(b.dataset.del); if (l.length < 2) return toast('Keep at least one Encounter.', true); l.splice(i, 1); ui.open = null; changed(); }));
       $$('[data-add]').forEach((b) => (b.onclick = () => { const l = listFor(b.dataset.add, true); l.push({ label: '12:00', start: '12:00', streamStart: '', streamEnd: '', preshowEnd: '' }); ui.open = `${b.dataset.add}|${l.length - 1}`; changed(); }));
       $$('[data-back]').forEach((b) => (b.onclick = () => { delete s.overrides[b.dataset.back]; ui.open = null; changed(); }));

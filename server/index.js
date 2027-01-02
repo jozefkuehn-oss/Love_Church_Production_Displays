@@ -12,6 +12,7 @@ const { configDefaults, dbDefaults, LOCATIONS, LAYOUT_REVISIONS, preshowFrom } =
 const { makeAuth } = require('./auth');
 const { makeClock, parts, zoned } = require('./time');
 const { makeEngine } = require('./engine');
+const { ATTENTION_KINDS } = require('./schedule');
 const photos = require('./photos');
 const { makeStreams } = require('./stream');
 const { makeTvs } = require('./tvs');
@@ -1101,6 +1102,7 @@ app.put('/api/schedule', auth.requireAdmin, (req, res) => {
   const err = scheduleError(s);
   if (err) return bad(res, err);
   if (s.preshowSeconds != null) s.preshowSeconds = Math.max(30, Math.min(1800, Number(s.preshowSeconds) || 270));
+  if (s.attentionOff) s.attentionOff = Object.fromEntries(ATTENTION_KINDS.filter((k) => s.attentionOff[k]).map((k) => [k, true]));
   db.data.schedule = { ...db.data.schedule, ...s };
   db.save();
   pushNow();
