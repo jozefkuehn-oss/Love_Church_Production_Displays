@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation preview</title>
+<link rel="stylesheet" href="/static/display.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0e0f; }
+  .p { position: absolute; background: #1a1a1c; border-radius: 1vw; }
+  .p i { position: absolute; left: 1.4vw; height: 1vw; border-radius: 1vw; background: #333338; }
+</style>
+</head>
+<body>
+<div class="p" style="left:2vw;top:2vw;width:22vw;height:9vw"><i style="top:2vw;width:9vw;background:#e6007e"></i><i style="top:5vw;width:16vw"></i></div>
+<div class="p" style="left:26vw;top:2vw;width:34vw;height:9vw"><i style="top:3.6vw;width:22vw;height:2.4vw"></i></div>
+<div class="p" style="left:62vw;top:2vw;width:36vw;height:9vw"><i style="top:3.6vw;width:18vw;height:2.4vw"></i></div>
+<div class="p" style="left:2vw;top:13vw;width:22vw;height:41vw"><i style="top:3vw;width:14vw"></i><i style="top:7vw;width:17vw"></i><i style="top:11vw;width:12vw"></i><i style="top:15vw;width:16vw"></i><i style="top:19vw;width:10vw"></i></div>
+<div class="p" style="left:26vw;top:13vw;width:34vw;height:41vw"><i style="top:3vw;width:20vw"></i><i style="top:7vw;width:28vw"></i></div>
+<div class="p" style="left:62vw;top:13vw;width:36vw;height:41vw"><i style="top:3vw;width:26vw"></i><i style="top:7vw;width:30vw"></i><i style="top:11vw;width:22vw"></i></div>
+<script src="/static/festive.js"></script>
+<script src="/static/festive-more.js"></script>
+<script src="/static/festive-extra.js"></script>
+<script src="/static/festive-silly.js"></script>
+<script src="/static/festive-team.js"></script>
+<script src="/static/festive-art.js"></script>
+<script src="/static/festive-year.js"></script>
+<script src="/static/festive-year2.js"></script>
+<script src="/static/festive-year3.js"></script>
+<script>
+  // The Animations page asks for one: { fx: scene number, people }. Answers when it's ready and when it's done.
+  var timer, n = 0;
+  addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.fx == null) return;
+    clearTimeout(timer);
+    [].forEach.call(document.querySelectorAll('#festive'), function (x) { x.remove(); });
+    var scene = LCDFestive.scenes[e.data.fx];
+    if (!scene) return;
+    LCDFestive.update({ turn: 'p' + ++n, scene: e.data.fx, into: 0 }, { people: e.data.people || {}, now: Date.now() }, 'live');
+    timer = setTimeout(function () { LCDFestive.update(null); parent.postMessage({ fxDone: e.data.fx }, location.origin); }, scene.ms || 15000);
+  });
+  parent.postMessage({ fxReady: 1 }, location.origin);
+</script>
+</body>
+</html>

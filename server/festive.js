@@ -3,7 +3,9 @@
 // and special events up to their day. This decides when. They play only in
 // Pre-Encounter and Live: never in Preshow, and not on the Midweek dashboard.
 // Every screen gets the same turn number, so they all play together.
-const DEFAULTS = { enabled: true, everyMinutes: 3, from: '12-01', to: '12-31', sillyInLive: true, yearRound: true, quirkyInLive: false, eventMinutes: 10 }; // from/to: the Christmas season, month-day, both included
+// off: kinds switched off on the Animations page (see CATS). Christmas has no dates to set: it's December, always.
+const DEFAULTS = { enabled: true, everyMinutes: 3, sillyInLive: true, quirkyInLive: false, eventMinutes: 10, off: [] };
+const CATS = ['events', 'mission', 'love', 'creative', 'team', 'quirky', 'month', 'christmas'];
 // Same order as the scenes in public/festive.js, festive-more.js, then festive-extra.js.
 const NAMES = [
   'Snow', 'Santa’s sleigh', 'Fireplace', 'The star', 'Three kings', 'The manger', 'Hot cocoa', 'Elves', 'Reindeer', 'Snowballs', 'Lights', 'Train',
@@ -123,11 +125,12 @@ for (const e of EVENTS3) { EVENTS.push({ ...e, ids: idOf(e.scenes) }); setFrom(E
 const yearOf = (kind) => Object.keys(KIND).filter((id) => KIND[id] === kind).map(Number);
 const monthOf = (dateKey) => (MONTHS[String(dateKey).slice(5, 7)] || { ids: [] }).ids;
 const SCENES = NAMES.length;
+const MISSION = 8; // the first scenes of YEAR are Mission Mentality, the other brand ones Love Church
 // An event's scenes are off before it opens and for good once its day is over.
 const eventOn = (e, dateKey) => dateKey >= e.from && dateKey <= e.until;
 const isOver = (scene, dateKey) => EVENTS.some((e) => e.ids.includes(scene) && dateKey > e.until);
 // A month's own scenes only exist in that month: not in the rotation and not under Play one now.
-const wrongMonth = (scene, dateKey) => Object.keys(MONTHS).some((k) => MONTHS[k].ids.includes(scene) && k !== String(dateKey).slice(5, 7));
+const wrongMonth = (scene, dateKey) => (scene < YEAR_FIRST && String(dateKey).slice(5, 7) !== '12') || Object.keys(MONTHS).some((k) => MONTHS[k].ids.includes(scene) && k !== String(dateKey).slice(5, 7));
 
 const FIRST_TEAM = CALM + SILLY.length;
 const TEAM_ALL = TEAM.map((n, i) => FIRST_TEAM + i);
@@ -240,17 +243,26 @@ function remember(night, key, value) {
 
 // The year-round set between events: a turn each for the team, the brand, a creative
 // department, a quirky one and, if this month has its own scenes, the month's theme.
-function pickYear(night, turn, live, faces, month) {
+function pickYear(night, turn, live, faces, month, off = []) {
   const key = (live ? 'l' : 'y') + turn;
   if (key in night.picks) return night.picks[key];
-  const slots = ['team', 'brand', 'creative', 'fun', ...(month.length ? ['month'] : [])];
-  const slot = slots[(night.step = (night.step || 0) + 1) % slots.length];
-  let scene;
-  if (slot === 'team' && faces) scene = draw(night, 'yTeam', yearOf('team'));
-  else if (slot === 'month') scene = draw(night, 'yMonth', month);
-  else if (slot === 'creative') scene = draw(night, 'yCreative', yearOf('creative'));
-  else if (slot === 'fun' && !live) scene = draw(night, 'yQuirky', yearOf('quirky'));
-  else scene = draw(night, 'yBrand', yearOf('brand'));
+  const on = (c) => !off.includes(c);
+  const mission = (id) => id < YEAR_FIRST + MISSION;
+  const bags = {
+    yTeam: on('team') && faces ? yearOf('team') : [],
+    yBrand: yearOf('brand').filter((id) => on(mission(id) ? 'mission' : 'love')),
+    yCreative: on('creative') ? yearOf('creative') : [],
+    yQuirky: on('quirky') && !live ? yearOf('quirky') : [],
+    yMonth: on('month') ? month : [],
+  };
+  const slots = ['yTeam', 'yBrand', 'yCreative', 'yQuirky', ...(bags.yMonth.length ? ['yMonth'] : [])];
+  let slot = slots[(night.step = (night.step || 0) + 1) % slots.length];
+  // Nothing of that kind right now: one of the others instead.
+  if (!bags[slot].length) slot = ['yBrand', 'yCreative', 'yMonth', 'yTeam', 'yQuirky'].find((k) => bags[k].length);
+  if (!slot) return null;
+  // A kind just switched off leaves the bag too.
+  night.bags[slot] = (night.bags[slot] || []).filter((id) => bags[slot].includes(id));
+  const scene = draw(night, slot, bags[slot]);
   remember(night, key, scene);
   return scene;
 }
@@ -259,10 +271,10 @@ const TEAM_STOP_MS = 5 * 60e3; // team elves pause 5 min before the start (6:25 
 const TEST_MS = 60e3;
 const PRESHOW_GUARD_MS = 60e3; // only the event run may use the last minute before preshow
 
-function inSeason(f, dateKey) {
-  const md = String(dateKey || '').slice(5);
-  return f.from <= f.to ? md >= f.from && md <= f.to : md >= f.from || md <= f.to; // may cross New Year
-}
+// Christmas is December by the calendar, and nothing can stretch it: not a saved date, and not a rehearsal
+// on a December day (Jan 2, 2027: they were still playing). `today` is the real date, when known.
+const isDecember = (dateKey) => String(dateKey || '').slice(5, 7) === '12';
+const inSeason = (dateKey, today) => isDecember(dateKey) && isDecember(today || dateKey);
 
 // Jozef's hard rule: NO animation in Preshow, ever. Only Pre-Encounter and Live. The screens
 // check it again themselves (public/festive.js).
@@ -286,8 +298,8 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   const f = { ...DEFAULTS, ...(settings || {}) };
   if (!f.enabled || midweek || !['pre', 'live'].includes(mode) ) return null;
   const dateKey = (snap.date && snap.date.key) || '';
-  const christmas = inSeason(f, dateKey);
-  if (!christmas && !f.yearRound) return null;
+  const off = Array.isArray(f.off) ? f.off : [];
+  const christmas = inSeason(dateKey, night.today) && !off.includes('christmas');
   const every = Math.max(1, Number(f.everyMinutes) || 3) * 60e3;
   const turn = Math.floor(snap.now / every);
   const n = nightFor(night.store, dateKey);
@@ -302,7 +314,7 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
     (mode === 'live' || !start || start - (turn * every + TEAM_MS) >= TEAM_STOP_MS);
   const t0 = turn * every;
   // Events first: they own the screens while their run lasts, in any season.
-  if (f.yearRound && EVENTS.some((e) => eventOn(e, dateKey))) {
+  if (!off.includes('events') && EVENTS.some((e) => eventOn(e, dateKey))) {
     const ev = Math.max(1, Number(f.eventMinutes) || 10) * 60e3;
     if (Number.isFinite(snap.nextPreshowMs)) n.evAnchor = snap.nextPreshowMs; // after the last preshow, keep the same rhythm
     const anchor = n.evAnchor || 0;
@@ -320,9 +332,9 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   if (nearPreshow(snap, mode)) return null;
   if (!christmas) {
     const before = n.step;
-    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, faces, monthOf(dateKey));
+    const s = pickYear(n, turn, mode === 'live' && !f.quirkyInLive, faces, monthOf(dateKey), off);
     if (n.step !== before && night.save) night.save();
-    return { turn, scene: s, into: snap.now - t0 };
+    return s == null ? null : { turn, scene: s, into: snap.now - t0 };
   }
   const teamTurn = kind === 'a' && faces && teamTime(n, snap, every, night.callMs);
   const scene = pick(n, turn, kind, teamTurn);
@@ -331,31 +343,36 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
 }
 
 function clean(v) {
-  const md = (x, d) => (/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x) ? x : d);
   const b = v || {};
   return {
     enabled: b.enabled !== false,
     everyMinutes: Math.max(1, Math.min(60, Number(b.everyMinutes) || DEFAULTS.everyMinutes)),
-    from: md(b.from, DEFAULTS.from),
-    to: md(b.to, DEFAULTS.to),
     sillyInLive: b.sillyInLive !== false,
-    yearRound: b.yearRound !== false,
     quirkyInLive: b.quirkyInLive === true,
     eventMinutes: Math.max(3, Math.min(60, Number(b.eventMinutes) || DEFAULTS.eventMinutes)),
+    off: CATS.filter((c) => Array.isArray(b.off) && b.off.includes(c)),
   };
 }
 
-// Buttons for Settings, in groups. Events that are over are left out.
-// all: also the other months' scenes (previews only).
+// About how long a scene is on the screen (the screens know exactly; faces run longer).
+function lastsMs(id) {
+  const e = EVENTS.find((x) => x.ids.includes(id));
+  return e ? e.secs * 1000 : TEAM_ALL.includes(id) || KIND[id] === 'team' ? TEAM_MS : 16e3;
+}
+// For the Animations page: every animation that can play now, by kind. Events that are over, the other months
+// and Christmas outside December are left out (all: previews only).
 function groups(dateKey, all) {
   const list = (from, n) => range(n).map((i) => ({ id: from + i, name: NAMES[from + i] }));
-  const year = (title, a, b, c, d) => ({ title, items: [...list(YEAR_FIRST + a, b - a), ...(d ? list(YEAR2_FIRST + c, d - c) : [])] });
+  const year = (cat, title, a, b, c, d) => ({ cat, title, items: [...list(YEAR_FIRST + a, b - a), ...(d ? list(YEAR2_FIRST + c, d - c) : [])] });
+  const month = (k) => `${new Date(2027, k - 1, 1).toLocaleString('en-US', { month: 'long' })}: ${MONTHS[k].theme}`;
   return [
-    ...EVENTS.filter((e) => dateKey <= e.until).sort((x, y) => (x.until < y.until ? -1 : 1)).map((e) => ({ title: e.name, items: e.ids.map((id) => ({ id, name: NAMES[id] })) })),
-    year('Mission Mentality', 0, 8), year('Love Church', 8, 21, 0, 6), year('Creative departments', 21, 33, 6, 16), year('Team faces', 0, 0, 16, 21), year('Quirky', 33, YEAR.length, 21, YEAR2.length),
-    ...Object.keys(MONTHS).filter((k) => MONTHS[k].ids.length && (all || k === dateKey.slice(5, 7))).sort().map((k) => ({ title: `${new Date(2027, k - 1, 1).toLocaleString('en-US', { month: 'long' })}: ${MONTHS[k].theme}`, items: MONTHS[k].ids.map((id) => ({ id, name: NAMES[id] })) })),
-    { title: 'Christmas', items: list(0, YEAR_FIRST) },
+    ...EVENTS.filter((e) => dateKey <= e.until).sort((x, y) => (x.until < y.until ? -1 : 1)).map((e) => ({ cat: 'events', title: e.name, from: e.from, until: e.until, on: eventOn(e, dateKey), items: e.ids.map((id) => ({ id, name: NAMES[id] })) })),
+    year('mission', 'Mission Mentality', 0, MISSION), year('love', 'Love Church', MISSION, 21, 0, 6), year('creative', 'Creative departments', 21, 33, 6, 16), year('team', 'Team faces', 0, 0, 16, 21), year('quirky', 'Quirky', 33, YEAR.length, 21, YEAR2.length),
+    ...Object.keys(MONTHS).filter((k) => MONTHS[k].ids.length && (all || k === dateKey.slice(5, 7))).sort().map((k) => ({ cat: 'month', title: month(k), items: MONTHS[k].ids.map((id) => ({ id, name: NAMES[id] })) })),
+    ...(all || isDecember(dateKey) ? [{ cat: 'christmas', title: 'Christmas', items: list(0, YEAR_FIRST) }] : []),
   ];
 }
+// "Love People", or '' for a month without its own animations.
+const monthTheme = (dateKey) => { const m = MONTHS[String(dateKey).slice(5, 7)]; return m && m.ids.length ? m.theme : ''; };
 
-module.exports = { wrongMonth, MONTHS, YEAR2, YEAR, YEAR_FIRST, EVENTS, isOver, groups, DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean };
+module.exports = { wrongMonth, MONTHS, YEAR2, YEAR, YEAR_FIRST, EVENTS, isOver, groups, DEFAULTS, NAMES, CALM, SCENES, FIRST_TEAM, TEAM_ALL, TEAM_ROLES, TEAM_MIXED, festiveFor, played, clean, lastsMs, monthTheme, isDecember, TEST_MS, runMs: (dateKey) => runLength(EVENTS.filter((e) => eventOn(e, dateKey))) };

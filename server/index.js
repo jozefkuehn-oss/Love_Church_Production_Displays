@@ -45,7 +45,7 @@ if (!config.data.specialEventsAdded) {
   config.save();
 }
 // Dec 23, 2026: every Christmas animation may play in Live too. Turned on once;
-// unticking it in Settings afterwards sticks.
+// switching it off on the Animations page afterwards sticks.
 if (!config.data.festiveAllInLive) {
   config.data.festive = { ...(config.data.festive || {}), sillyInLive: true };
   config.data.festiveAllInLive = true;
@@ -449,6 +449,8 @@ app.use('/seed-photos', express.static(path.join(__dirname, 'seed', 'photos'), {
 app.get('/', (req, res) => res.redirect('/admin'));
 app.get('/admin', legacy.sendPage(path.join(PUBLIC, 'admin.html'), { raw: true }));
 app.get('/display', legacy.sendPage(path.join(PUBLIC, 'chooser.html')));
+// The little screen on the Animations page in the control app.
+app.get('/fx-preview', legacy.sendPage(path.join(PUBLIC, 'fx-preview.html'), { raw: true }));
 app.get('/display/:profile', legacy.sendPage(path.join(PUBLIC, 'display.html')));
 
 const ok = (res, body = { ok: true }) => res.json(body);
@@ -1013,25 +1015,71 @@ const MASK = '••••••••';
 app.get('/api/config', auth.requireAdmin, (req, res) => {
   const c = structuredClone(config.data);
   for (const [a, b] of SECRET_FIELDS) if (c[a][b]) c[a][b] = MASK;
-  c.festiveGroups = festive.groups(todayKey());
   ok(res, c);
 });
 
 const todayKey = () => new Date().toLocaleDateString('en-CA', { timeZone: config.data.timezone || 'America/Chicago' });
 // Play one animation on every screen now (not on screens in Preshow).
 let festiveTest = null;
+let festiveStop = 0; // "Stop": nothing plays until then
+const STOP_MS = 2 * 60e3;
 app.post('/api/festive/test', auth.requireAdmin, (req, res) => {
   const scene = Number((req.body || {}).scene);
   if (!(scene >= 0 && scene < festive.SCENES)) return bad(res, 'Pick an animation.');
   if (festive.isOver(Math.floor(scene), todayKey())) return bad(res, 'That event is over, so its animation is off.');
   if (festive.wrongMonth(Math.floor(scene), todayKey())) return bad(res, 'That one belongs to another month. It unlocks when that month starts.');
+  if (inPreshow(engine.snapshot())) return bad(res, 'Preshow is on. Nothing plays until it’s over.');
+  festiveStop = 0;
   festiveTest = { at: Date.now(), scene: Math.floor(scene) };
   ok(res);
 });
 
-// The Screen animations card saves by itself, without the ProPresenter reconnect a full settings save does.
+// Everything the Animations page shows.
+app.get('/api/festive', auth.requireAdmin, (req, res) => {
+  const snap = engine.snapshot();
+  ok(res, { settings: festive.clean(config.data.festive), groups: festive.groups(todayKey()), theme: festive.monthTheme(todayKey()), december: festive.isDecember(todayKey()), people: snap.people || {}, status: festiveStatus(snap) });
+});
+app.get('/api/festive/status', auth.requireAdmin, (req, res) => ok(res, festiveStatus(engine.snapshot())));
+app.post('/api/festive/stop', auth.requireAdmin, (req, res) => {
+  festiveTest = null;
+  festiveStop = Date.now() + STOP_MS;
+  pushNow();
+  ok(res, festiveStatus(engine.snapshot()));
+});
+// Also when someone put the screens in Preshow by hand.
+const inPreshow = (snap) => snap.isPreshow || snap.modes.broadcast === 'preshow';
+// What the screens are doing, in words. { state, scene, name, at, until, text, run }
+function festiveStatus(snap) {
+  const s = festive.clean(config.data.festive);
+  const now = Date.now();
+  const mode = snap.modes.broadcast || 'live';
+  const testing = festiveTest && now - festiveTest.at < festive.TEST_MS;
+  const out = { now: snap.now, rehearsal: !!snap.rehearsal };
+  // When the next event run ends and starts, if one is set to end at a coming preshow.
+  if (Number.isFinite(snap.nextPreshowMs) && !s.off.includes('events')) {
+    const every = s.eventMinutes * 60e3, len = festive.runMs(snap.date.key);
+    if (len > 0) {
+      let end = snap.nextPreshowMs - Math.floor((snap.nextPreshowMs - snap.now) / every) * every;
+      if (end - len < snap.now) end += every;
+      if (end <= snap.nextPreshowMs) out.run = end - 1000 - len;
+    }
+  }
+  const f = now < festiveStop ? null : festive.festiveFor(config.data.festive, festiveTest, snap, mode, snap.midweek, festiveNight());
+  if (f) Object.assign(out, { scene: f.scene, name: festive.NAMES[f.scene], into: f.into, test: !!testing });
+  const showing = f && f.into < festive.lastsMs(f.scene);
+  if (inPreshow(snap)) out.state = 'preshow';
+  else if (testing && showing) out.state = 'playing';
+  else if (!s.enabled) out.state = 'off';
+  else if (now < festiveStop) Object.assign(out, { state: 'stopped', until: festiveStop - now + snap.now });
+  else if (snap.midweek) out.state = 'midweek';
+  else out.state = showing ? 'playing' : 'waiting';
+  return out;
+}
+
+// Saves by itself, without the ProPresenter reconnect a full settings save does.
 app.put('/api/festive', auth.requireAdmin, (req, res) => {
-  config.data.festive = festive.clean(req.body);
+  // Only what was sent changes.
+  config.data.festive = festive.clean({ ...config.data.festive, ...req.body });
   config.saveNow();
   ok(res, config.data.festive);
 });
@@ -1042,7 +1090,6 @@ app.put('/api/config', auth.requireAdmin, (req, res) => {
   const wasSample = config.data.sampleMode;
   const allowed = ['sampleMode', 'demoStart', 'timezone', 'campusLabel', 'pco', 'slack', 'propresenter', 'leaderRoles', 'onlyScheduledLeaders', 'messageDefaultSeconds', 'hideItems', 'midweek', 'streamLeadSeconds'];
   for (const k of allowed) if (k in body) config.data[k] = body[k];
-  if ('festive' in body) config.data.festive = festive.clean(body.festive);
   config.saveNow();
   engine.restartProPresenter();
   if (wasSample !== config.data.sampleMode || body.pco) engine.refreshPlan().then(engine.refreshHosts).then(engine.refreshPhotos);
@@ -1598,7 +1645,7 @@ wss.on('connection', (ws, req) => {
 // Which animations have played tonight (server/festive.js).
 function festiveNight() {
   const call = engine.firstCallToday();
-  return { store: (db.data.festiveNights = db.data.festiveNights || {}), callMs: call && call.ms, save: () => db.save() };
+  return { store: (db.data.festiveNights = db.data.festiveNights || {}), callMs: call && call.ms, save: () => db.save(), today: todayKey() };
 }
 
 function sendTo(ws, snap) {
@@ -1616,7 +1663,7 @@ function sendTo(ws, snap) {
       // Never during Preshow or Live.
       attention: ws.profile === 'broadcast' && (mid || mode === 'pre') ? snap.attention : [],
       sentAt: Date.now(), // the screen echoes this back once drawn (see ws 'message')
-      festive: festive.festiveFor(config.data.festive, festiveTest, snap, mode, snap.midweek || ws.profile === 'midweek', festiveNight()),
+      festive: Date.now() < festiveStop ? null : festive.festiveFor(config.data.festive, festiveTest, snap, mode, snap.midweek || ws.profile === 'midweek', festiveNight()),
       profile: { id: ws.profile, name: src.name, location: p.location || '', mode, style: src.style || {}, layout: src.layouts[mode] || src.layouts.live },
       snap,
     })

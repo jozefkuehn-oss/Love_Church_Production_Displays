@@ -196,7 +196,7 @@
         { id: 'schedule', name: 'Schedule' },
         { id: 'wireless', name: 'Wireless' }
       );
-    if (S.me && S.me.role === 'admin') t.push({ id: 'perms', name: 'Permissions' });
+    if (S.me && S.me.role === 'admin') t.push({ id: 'animations', name: 'Animations' }, { id: 'perms', name: 'Permissions' });
     if (perms.includes('roles')) t.push({ id: 'accounts', name: 'Roles & PINs' });
     if (S.me && S.me.role === 'admin') t.push({ id: 'settings', name: 'Settings' });
     return t;
@@ -2227,7 +2227,6 @@
   async function viewSettings() {
     const [c, h, quick] = await Promise.all([api('/api/config'), api('/api/health'), api('/api/quick')]);
     setTimeout(drawUpdates, 0);
-    const fx = c.festive || {};
     const st = (ok, txt, warn) => `<span class="status"><span class="dot ${ok ? 'ok' : warn ? 'warn' : 'bad'}"></span>${esc(txt)}</span>`;
     const pp = (x) => (!x.enabled ? st(false, 'Not set up', true) : x.connected ? st(true, 'Connected' + (x.presentation ? ' · ' + x.presentation : '')) : st(false, x.error || 'Not reachable'));
     app.innerHTML = `<h1>Settings</h1>
@@ -2247,17 +2246,6 @@
         <label>Time zone<input id="c_tz" value="${esc(c.timezone)}"></label>
         <label>Messages clear after (seconds, default)<input type="number" id="c_msgsec" value="${esc(c.messageDefaultSeconds)}"></label>
         <label>Roku picture runs ahead by (seconds) — the Roku TV (Broadcast Top) plays a video that arrives a few seconds late, so its clocks and countdowns are drawn this far ahead. If it still runs behind your watch, raise this; if ahead, lower it.<input type="number" min="0" max="30" step="0.5" id="c_lead" value="${esc(c.streamLeadSeconds ?? 5)}"></label></div></div>
-
-      <div class="card" style="margin-top:14px"><h2 style="margin:0">Screen animations</h2>
-        <label class="inline"><input type="checkbox" id="c_fx" ${fx.enabled !== false ? 'checked' : ''}> Play a short animation across every screen in Pre-Encounter and Live. Never in Preshow, and they stay out of the way of messages.</label>
-        <label class="inline"><input type="checkbox" id="c_fxy" ${fx.yearRound !== false ? 'checked' : ''}> All year: Mission Mentality, Love Church, creative departments, team faces and quirky ones, each month’s theme (only in its month), plus special events from 6 weeks before up to and including their day. Unticked, only the Christmas ones play, in their season.</label>
-        <label class="inline"><input type="checkbox" id="c_fxq" ${fx.quirkyInLive ? 'checked' : ''}> Let the quirky ones (camera cart, gaff roll, haze machine, sheep…) play in Live too. Unticked, they only play in Pre-Encounter.</label>
-        <label class="inline"><input type="checkbox" id="c_fxs" ${fx.sillyInLive !== false ? 'checked' : ''}> Christmas: let the silly ones (elf toot, cat, yeti…) and the team elves play in Live too.</label>
-        <div class="grid2"><label>One animation every (minutes)<input type="number" min="1" max="60" id="c_fxe" value="${esc(fx.everyMinutes || 3)}"></label>
-        <label>Event announcements every (minutes), all back to back, ending as Preshow starts<input type="number" min="3" max="60" id="c_fxv" value="${esc(fx.eventMinutes || 10)}"></label>
-        <label>Christmas ones: first day (MM-DD)<input id="c_fxf" value="${esc(fx.from || '12-01')}"></label>
-        <label>Christmas ones: last day (MM-DD)<input id="c_fxt" value="${esc(fx.to || '12-31')}"></label></div>
-        <p class="dim" style="margin:0">Changes in this card save right away. An event drops off this list the day after it, and a month’s theme only shows in its month. Play one now:</p>${(c.festiveGroups || []).map((g) => `<details><summary style="cursor:pointer;padding:6px 0">${esc(g.title)}</summary><div class="row" style="flex-wrap:wrap">${g.items.map((x) => `<button class="small" data-fx="${x.id}">${esc(x.name)}</button>`).join('')}</div></details>`).join('')}</div>
 
       <div class="card" style="margin-top:14px"><h2 style="margin:0">Planning Center</h2>
         <p class="dim">A Planning Center admin creates a Personal Access Token at api.planningcenteronline.com (Developers → Personal Access Tokens) and enters the Client ID (Application ID) and Secret here. The Secret starts with pco_pat_. Read-only.</p>
@@ -2295,16 +2283,11 @@
       await api('/api/refresh', { body: {} }).catch(fail);
       viewSettings();
     };
-    $$('[data-fx]').forEach((b) => (b.onclick = () => api('/api/festive/test', { body: { scene: Number(b.dataset.fx) } }).then(() => toast('Playing on the screens (not in Preshow)')).catch(fail)));
-    // These save as soon as they change; the Save button is far down the page.
-    const fxNow = () => ({ enabled: $('#c_fx').checked, sillyInLive: $('#c_fxs').checked, yearRound: $('#c_fxy').checked, quirkyInLive: $('#c_fxq').checked, everyMinutes: Number($('#c_fxe').value) || 3, eventMinutes: Number($('#c_fxv').value) || 10, from: $('#c_fxf').value.trim(), to: $('#c_fxt').value.trim() });
-    ['#c_fx', '#c_fxy', '#c_fxq', '#c_fxs', '#c_fxe', '#c_fxv', '#c_fxf', '#c_fxt'].forEach((id) => ($(id).onchange = () => api('/api/festive', { method: 'PUT', body: fxNow() }).then(() => toast('Animations saved')).catch(fail)));
     $('#c_save').onclick = async () => {
       const lines = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
       const body = {
         sampleMode: $('#c_sample').checked,
         midweek: $('#c_midweek').checked,
-        festive: fxNow(),
         demoStart: $('#c_demo').value,
         campusLabel: $('#c_campus').value,
         timezone: $('#c_tz').value,
@@ -2332,6 +2315,125 @@
     };
   }
 
+  // ---------------- Animations (admins) ----------------
+  // What's on the screens now, what may play, how often, and every animation to watch here or send to the screens.
+  async function viewAnimations() {
+    let d = await api('/api/festive');
+    let s = d.settings;
+    let pick = null; // the animation in the little screen
+    let cat = d.groups.some((g) => g.cat === 'events' && g.on) ? 'events' : 'mission';
+    let ready = false;
+    const by = (c) => d.groups.filter((g) => g.cat === c);
+    const count = (c) => by(c).reduce((n, g) => n + g.items.length, 0);
+    const on = (c) => !s.off.includes(c);
+    const day = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+    const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const airing = by('events').filter((g) => g.on);
+    const CAT = { events: 'Events', mission: 'Mission Mentality', love: 'Love Church', creative: 'Creative departments', team: 'Team faces', quirky: 'Quirky', month: d.theme || 'This month', christmas: 'Christmas' };
+    const sw = (id, v, label) => `<label class="sw" aria-label="${esc(label)}"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}><span></span></label>`;
+    const ROWS = [
+      ['events', `${airing.length} coming up. They play one after another, ending right as Preshow starts.`],
+      ['mission', 'This year’s theme. Plays all year.'],
+      ['love', 'Who we are and what we say.'],
+      ['creative', 'Broadcast, audio, lighting, worship and the rest of Creative.'],
+      ['team', 'The people serving today, with their photos.'],
+      ['quirky', 'The sheep, the forklift, the haze machine…'],
+      ...(d.theme ? [['month', 'This month’s theme. It changes by itself on the 1st.']] : []),
+      ...(d.december ? [['christmas', 'December only. The regular ones take over on January 1.']] : []),
+    ];
+    const pills = (name, list, v, unit) => `<div class="chips">${[...new Set([...list, v])].sort((a, b) => a - b).map((n) => `<button class="chip ${n === v ? 'on' : ''}" data-${name}="${n}">${n} ${unit}</button>`).join('')}</div>`;
+
+    app.innerHTML = `<h1>Animations</h1>
+      <div class="card fx-now" id="fx_now"></div>
+      <div class="fx-cols">
+        <div class="card"><h2 style="margin:0">What plays</h2>
+          <p class="dim" style="margin:0">Before and during an Encounter. Never in Preshow.</p>
+          <div>${ROWS.map(([id, text]) => `<div class="fx-row"><div class="grow"><b>${esc(CAT[id])}</b><div class="dim">${esc(text)}</div></div>${sw('fx_' + id, on(id), CAT[id])}</div>${id === 'quirky' ? `<div class="fx-row sub" data-sub="quirky"><div class="grow">Also during the Encounter<div class="dim">Off: only before it starts.</div></div>${sw('fx_ql', s.quirkyInLive, 'Quirky ones during the Encounter')}</div>` : ''}${id === 'christmas' ? `<div class="fx-row sub" data-sub="christmas"><div class="grow">Silly ones and team elves during the Encounter</div>${sw('fx_sl', s.sillyInLive, 'Silly Christmas ones during the Encounter')}</div>` : ''}`).join('')}</div>
+          ${d.december ? '' : '<p class="dim" style="margin:0">Christmas comes back by itself on December 1.</p>'}</div>
+        <div class="card"><h2 style="margin:0">How often</h2>
+          <div><b>One animation every</b>${pills('every', [1, 2, 3, 5, 10], s.everyMinutes, 'min')}</div>
+          <div><b>Event announcements every</b>${pills('ev', [5, 10, 15, 20], s.eventMinutes, 'min')}</div>
+          <h2 style="margin:8px 0 0">Coming up</h2>
+          ${airing.length ? `<ol class="fx-list">${airing.map((g) => `<li>${esc(g.title)}</li>`).join('')}</ol><p class="dim" style="margin:0">This is the order they play in. Each one leaves the day after it happens, and the next joins 6 weeks before its date.</p>` : '<p class="dim" style="margin:0">No events in the next 6 weeks.</p>'}</div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2 style="margin:0">Watch and play</h2>
+        <p class="dim" style="margin:0">Tap one to watch it here. Nothing goes to the screens until you press <b>Play on all screens</b>.</p>
+        <div class="fx-watch"><div class="fx-screen"><iframe id="fx_if" src="/fx-preview" title="Animation preview"></iframe><div id="fx_ph">Tap an animation below</div></div>
+          <div class="row sp"><b id="fx_name">Nothing picked yet</b><div class="row"><button class="small ghost" id="fx_again" disabled>Watch again</button><button class="primary" id="fx_play" disabled>Play on all screens</button></div></div></div>
+        <div class="chips" id="fx_cats">${Object.keys(CAT).filter((c) => by(c).length).map((c) => `<button class="chip" data-cat="${c}">${esc(CAT[c])} <span class="n">${count(c)}</span></button>`).join('')}</div>
+        <div id="fx_items"></div></div>`;
+
+    const frame = $('#fx_if');
+    const watch = () => {
+      if (!pick) return;
+      $('#fx_ph').hidden = true;
+      $('#fx_name').textContent = pick.name;
+      $('#fx_play').disabled = $('#fx_again').disabled = false;
+      if (ready) frame.contentWindow.postMessage({ fx: pick.id, people: d.people }, location.origin);
+    };
+    const onMsg = (e) => {
+      if (!frame.isConnected) return window.removeEventListener('message', onMsg);
+      if (e.source !== frame.contentWindow || !e.data || !e.data.fxReady) return;
+      ready = true;
+      watch();
+    };
+    window.addEventListener('message', onMsg);
+    $('#fx_again').onclick = watch;
+    $('#fx_play').onclick = () => pick && api('/api/festive/test', { body: { scene: pick.id } }).then(() => { toast(`“${pick.name}” is playing on the screens`); tick(); }).catch(fail);
+
+    const drawItems = () => {
+      $$('[data-cat]').forEach((b) => b.classList.toggle('on', b.dataset.cat === cat));
+      const btn = (x) => `<button class="fx-item ${pick && pick.id === x.id ? 'on' : ''}" data-fx="${x.id}"><span>▶</span>${esc(x.name)}</button>`;
+      const block = (g) => `${cat === 'events' ? `<h3>${esc(g.title)} <span class="dim">${g.on ? 'playing now through ' + day(g.until) : 'starts ' + day(g.from)}</span></h3>` : ''}<div class="fx-grid">${g.items.map(btn).join('')}</div>`;
+      const now = by(cat).filter((g) => cat !== 'events' || g.on), later = by(cat).filter((g) => !now.includes(g));
+      $('#fx_items').innerHTML = now.map(block).join('') + (later.length ? `<details ${now.length ? '' : 'open'}><summary>Later this year (${later.length} events)</summary>${later.map(block).join('')}</details>` : '');
+      $$('[data-fx]').forEach((b) => (b.onclick = () => {
+        pick = d.groups.flatMap((g) => g.items).find((x) => x.id === Number(b.dataset.fx));
+        $$('[data-fx]').forEach((x) => x.classList.toggle('on', x === b));
+        watch();
+        // Under the tabs, which stay put at the top.
+        const top = $('.fx-watch').getBoundingClientRect().top - tabsEl.getBoundingClientRect().bottom - 10;
+        if (top < 0) window.scrollBy({ top, behavior: 'smooth' });
+      }));
+    };
+    $$('[data-cat]').forEach((b) => (b.onclick = () => { cat = b.dataset.cat; drawItems(); }));
+    drawItems();
+
+    // Everything here saves as soon as it changes.
+    const save = (body, msg) => api('/api/festive', { method: 'PUT', body }).then((r) => { s = r; toast(msg); subs(); tick(); }).catch((e) => { fail(e); viewAnimations(); });
+    const subs = () => $$('[data-sub]').forEach((x) => (x.hidden = !on(x.dataset.sub)));
+    ROWS.forEach(([id]) => ($('#fx_' + id).onchange = (e) => save({ off: e.target.checked ? s.off.filter((c) => c !== id) : [...s.off, id] }, `${CAT[id]} ${e.target.checked ? 'on' : 'off'}`)));
+    $('#fx_ql').onchange = (e) => save({ quirkyInLive: e.target.checked }, 'Saved');
+    if ($('#fx_sl')) $('#fx_sl').onchange = (e) => save({ sillyInLive: e.target.checked }, 'Saved');
+    const choose = (name, key) => $$(`[data-${name}]`).forEach((b) => (b.onclick = () => { $$(`[data-${name}]`).forEach((x) => x.classList.toggle('on', x === b)); save({ [key]: Number(b.dataset[name]) }, `Every ${b.dataset[name]} min`); }));
+    choose('every', 'everyMinutes');
+    choose('ev', 'eventMinutes');
+    subs();
+
+    const drawNow = (t) => {
+      const next = t.run ? ` Next event run: <b>${clock(t.run)}</b>.` : '';
+      const W = {
+        playing: ['ok', 'On the screens', `<b>${esc(t.name || '')}</b>${next}`],
+        waiting: ['ok', 'On', `${t.name ? `Last one: <b>${esc(t.name)}</b>.` : 'Waiting for the next one.'}${next}`],
+        preshow: ['warn', 'Paused for Preshow', 'Nothing plays until Preshow is over.'],
+        midweek: ['warn', 'Resting until the next Encounter', 'The screens are on the Midweek dashboard. You can still play one yourself below.'],
+        stopped: ['warn', 'Stopped', `They start again by themselves at <b>${clock(t.until || t.now)}</b>.`],
+        off: ['bad', 'All animations are off', 'Nothing plays by itself. Flip the switch to turn them back on.'],
+      }[t.state];
+      const box = $('#fx_now');
+      if (!box || !W) return;
+      const html = `<div class="row nowrap sp"><div class="row nowrap grow"><span class="dot ${W[0]}"></span><div class="grow"><div class="t">${W[1]}${t.rehearsal ? ' <span class="dim">(rehearsal)</span>' : ''}</div><div class="muted">${W[2]}</div></div></div>${t.state === 'playing' ? '<button class="danger" id="fx_stop">Stop</button>' : ''}${sw('fx_on', s.enabled, 'All animations')}</div>`;
+      if (box.dataset.h === html) return;
+      box.dataset.h = html;
+      box.innerHTML = html;
+      if ($('#fx_stop')) $('#fx_stop').onclick = () => api('/api/festive/stop', { body: {} }).then((r) => { toast('Stopped for 2 minutes'); drawNow(r); }).catch(fail);
+      $('#fx_on').onchange = (e) => save({ enabled: e.target.checked }, e.target.checked ? 'Animations on' : 'All animations off');
+    };
+    const tick = () => api('/api/festive/status').then(drawNow).catch(() => {});
+    drawNow(d.status);
+    S.timers.push(setInterval(tick, 2000));
+  }
+
   const VIEWS = {
     messages: viewMessages,
     live: viewLive,
@@ -2344,6 +2446,7 @@
     perms: viewPerms,
     accounts: viewAccounts,
     settings: viewSettings,
+    animations: viewAnimations,
   };
 
   boot();
