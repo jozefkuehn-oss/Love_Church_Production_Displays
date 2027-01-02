@@ -177,6 +177,7 @@ can't be edited: make a new profile (LoveChurch2, 3…) reusing
 - **Animations page** (Jan 2, 2027; its own tab in the control app, admins; `viewAnimations` in admin.js): status + Stop (2 min) + master switch,
   a switch per kind (`festive.off`, `CATS`), how often, coming up, and every animation to watch in a little screen (`public/fx-preview.html`)
   before **Play on all screens**. API: `/api/festive`, `/status`, `/test`, `/stop`. Jozef wants controls intuitive: plain words, save on change.
+  "On days without an Encounter" (`festive.midweek`, off by default; Jozef, Jan 2) lets them play on the Midweek dashboard.
   Order (his): Love Church, yearly theme, Team on top, then creative and quirky; months and events below.
   **Christmas is December by the calendar** (`inSeason`, `isDecember`), no dates to set; a rehearsal on a December day outside December doesn't
   bring it back either (on Jan 2 they were still playing; an old saved last day was the likely cause, not confirmed on the Mac).

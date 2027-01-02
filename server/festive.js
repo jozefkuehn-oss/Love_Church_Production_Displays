@@ -1,10 +1,10 @@
 // Animations that cross the screens every few minutes (public/festive*.js draw
 // them): the Christmas ones in season, the year-round ones the rest of the year,
 // and special events up to their day. This decides when. They play only in
-// Pre-Encounter and Live: never in Preshow, and not on the Midweek dashboard.
+// Pre-Encounter and Live: never in Preshow, and on the Midweek dashboard only when switched on.
 // Every screen gets the same turn number, so they all play together.
 // off: kinds switched off on the Animations page (see CATS). Christmas has no dates to set: it's December, always.
-const DEFAULTS = { enabled: true, everyMinutes: 3, sillyInLive: true, quirkyInLive: false, eventMinutes: 10, off: [] };
+const DEFAULTS = { enabled: true, everyMinutes: 3, sillyInLive: true, quirkyInLive: false, eventMinutes: 10, off: [], midweek: false };
 const CATS = ['events', 'mission', 'love', 'creative', 'team', 'quirky', 'month', 'christmas'];
 // Same order as the scenes in public/festive.js, festive-more.js, then festive-extra.js.
 const NAMES = [
@@ -295,8 +295,10 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   // "Play one now" in Settings also works midweek and out of season.
   if (test && realNow - test.at < TEST_MS) return { turn: 'test-' + test.at, scene: test.scene, into: realNow - test.at };
   const f = { ...DEFAULTS, ...(settings || {}) };
-  if (!f.enabled || midweek || !['pre', 'live'].includes(mode) ) return null;
+  if (!f.enabled || (midweek && f.midweek !== true) || !['pre', 'live'].includes(mode)) return null;
   const dateKey = (snap.date && snap.date.key) || '';
+  // On the Midweek dashboard (a switch, off unless Jozef turns it on) everything may play, like before an Encounter.
+  if (midweek) mode = 'pre';
   const off = Array.isArray(f.off) ? f.off : [];
   const christmas = inSeason(dateKey, night.today) && !off.includes('christmas');
   const every = Math.max(1, Number(f.everyMinutes) || 3) * 60e3;
@@ -308,6 +310,8 @@ function festiveFor(settings, test, snap, mode, midweek, night, realNow = Date.n
   const start = snap.nextEncounter && snap.nextEncounter.startMs;
   const faces =
     !!snap.people &&
+    // Midweek the faces are the next team up, never last Sunday's.
+    !(midweek && snap.plan && snap.plan.date < dateKey) &&
     Object.values(snap.people).some((g) => g && g.length) &&
     // Before an Encounter, the whole scene has to fit before the stop.
     (mode === 'live' || !start || start - (turn * every + TEAM_MS) >= TEAM_STOP_MS);
@@ -349,6 +353,7 @@ function clean(v) {
     sillyInLive: b.sillyInLive !== false,
     quirkyInLive: b.quirkyInLive === true,
     eventMinutes: Math.max(3, Math.min(60, Number(b.eventMinutes) || DEFAULTS.eventMinutes)),
+    midweek: b.midweek === true,
     off: CATS.filter((c) => Array.isArray(b.off) && b.off.includes(c)),
   };
 }

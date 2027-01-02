@@ -1071,7 +1071,7 @@ function festiveStatus(snap) {
   else if (testing && showing) out.state = 'playing';
   else if (!s.enabled) out.state = 'off';
   else if (now < festiveStop) Object.assign(out, { state: 'stopped', until: festiveStop - now + snap.now });
-  else if (snap.midweek) out.state = 'midweek';
+  else if (snap.midweek && !s.midweek) out.state = 'midweek';
   else out.state = showing ? 'playing' : 'waiting';
   return out;
 }

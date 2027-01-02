@@ -2350,6 +2350,7 @@
         <div class="card"><h2 style="margin:0">What plays</h2>
           <p class="dim" style="margin:0">Before and during an Encounter. Never in Preshow.</p>
           <div>${ROWS.map(([id, text]) => `${id === 'month' ? '<h3 class="fx-h">Months and events</h3>' : ''}<div class="fx-row"><div class="grow"><b>${esc(CAT[id])}</b><div class="dim">${esc(text)}</div></div>${sw('fx_' + id, on(id), CAT[id])}</div>${id === 'quirky' ? `<div class="fx-row sub" data-sub="quirky"><div class="grow">Also during the Encounter<div class="dim">Off: only before it starts.</div></div>${sw('fx_ql', s.quirkyInLive, 'Quirky ones during the Encounter')}</div>` : ''}${id === 'christmas' ? `<div class="fx-row sub" data-sub="christmas"><div class="grow">Silly ones and team elves during the Encounter</div>${sw('fx_sl', s.sillyInLive, 'Silly Christmas ones during the Encounter')}</div>` : ''}`).join('')}</div>
+          <div class="fx-row" style="border-top:1px solid var(--line)"><div class="grow"><b>On days without an Encounter</b><div class="dim">Play on the Midweek dashboard too. Off: the screens rest until the next Encounter.</div></div>${sw('fx_mid', s.midweek, 'On days without an Encounter')}</div>
           ${d.december ? '' : '<p class="dim" style="margin:0">Christmas comes back by itself on December 1.</p>'}</div>
         <div class="card"><h2 style="margin:0">How often</h2>
           <div><b>One animation every</b>${pills('every', [1, 2, 3, 5, 10], s.everyMinutes, 'min')}</div>
@@ -2404,6 +2405,7 @@
     const save = (body, msg) => api('/api/festive', { method: 'PUT', body }).then((r) => { s = r; toast(msg); subs(); tick(); }).catch((e) => { fail(e); viewAnimations(); });
     const subs = () => $$('[data-sub]').forEach((x) => (x.hidden = !on(x.dataset.sub)));
     ROWS.forEach(([id]) => ($('#fx_' + id).onchange = (e) => save({ off: e.target.checked ? s.off.filter((c) => c !== id) : [...s.off, id] }, `${CAT[id]} ${e.target.checked ? 'on' : 'off'}`)));
+    $('#fx_mid').onchange = (e) => save({ midweek: e.target.checked }, e.target.checked ? 'Playing on days without an Encounter too' : 'Resting on days without an Encounter');
     $('#fx_ql').onchange = (e) => save({ quirkyInLive: e.target.checked }, 'Saved');
     if ($('#fx_sl')) $('#fx_sl').onchange = (e) => save({ sillyInLive: e.target.checked }, 'Saved');
     const choose = (name, key) => $$(`[data-${name}]`).forEach((b) => (b.onclick = () => { $$(`[data-${name}]`).forEach((x) => x.classList.toggle('on', x === b)); save({ [key]: Number(b.dataset[name]) }, `Every ${b.dataset[name]} min`); }));
@@ -2417,7 +2419,7 @@
         playing: ['ok', 'On the screens', `<b>${esc(t.name || '')}</b>${next}`],
         waiting: ['ok', 'On', `${t.name ? `Last one: <b>${esc(t.name)}</b>.` : 'Waiting for the next one.'}${next}`],
         preshow: ['warn', 'Paused for Preshow', 'Nothing plays until Preshow is over.'],
-        midweek: ['warn', 'Resting until the next Encounter', 'The screens are on the Midweek dashboard. You can still play one yourself below.'],
+        midweek: ['warn', 'Resting until the next Encounter', 'No Encounter today, so the screens are on the Midweek dashboard. To have animations there too, turn on “On days without an Encounter” below.'],
         stopped: ['warn', 'Stopped', `They start again by themselves at <b>${clock(t.until || t.now)}</b>.`],
         off: ['bad', 'All animations are off', 'Nothing plays by itself. Flip the switch to turn them back on.'],
       }[t.state];
